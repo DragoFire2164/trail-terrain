@@ -13,7 +13,7 @@ A responsive static gear-guide and retailer referral website for camping, backpa
 - `assets/` — logo, hero and category artwork
 
 ## Add a product
-Open `manage.html`, add/edit products, download `products.json`, then upload that file to the root of the GitHub repository and commit it. Full instructions are in `ADD-PRODUCTS.md`.
+Open `manage.html`, use the dashboard to add/edit/delete products, then choose **Export products.json**. Upload the exported file to the root of the GitHub repository and commit it. The manager saves drafts in the current browser. It cannot publish directly to GitHub without account authorization.
 
 ## Static hosting note
 This is GitHub Pages-compatible. The manager cannot write directly to GitHub because the site has no backend or GitHub credentials. It exports the catalog file for you to commit.
