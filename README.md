@@ -1,22 +1,13 @@
-# Trail & Terrain website
+# Trail & Terrain
 
-A responsive static gear-guide and retailer referral website for camping, backpacking, hunting, shooting-sports accessories and outdoor preparedness.
+A static, owner-managed product directory for camping, hunting and field gear, shooting-sports accessories, and survival/preparedness products.
 
-## Files
-- `index.html` — homepage
-- `shop.html` — dynamic catalog rendered from `products.json`
-- `manage.html` — browser-based product manager
-- `products.json` — product and category data; add/edit entries here or use the manager
-- `catalog.js` — catalog renderer and search/filter behavior
-- `manage.js` — product editor, import/export
-- `styles.css` — design and responsive layout
-- `assets/` — logo, hero and category artwork
+## Important
+- `products.json` intentionally starts empty. Add only the exact products you choose.
+- There are no sponsors, preset retailer listings, affiliate networks or assumed partnerships.
+- Each product may have its own direct product-page URL; the optional brand/seller field is descriptive only.
+- This is not a checkout store. Sellers process orders and shipping on their own websites.
+- No firearms, ammunition or weapon components are listed. Shooting sports is limited to accessories and protective equipment.
 
-## Add a product
-Open `manage.html`, use the dashboard to add/edit/delete products, then choose **Export products.json**. Upload the exported file to the root of the GitHub repository and commit it. The manager saves drafts in the current browser. It cannot publish directly to GitHub without account authorization.
-
-## Static hosting note
-This is GitHub Pages-compatible. The manager cannot write directly to GitHub because the site has no backend or GitHub credentials. It exports the catalog file for you to commit.
-
-## Product policy
-No firearms, ammunition or weapon components. Shooting-sports listings are limited to general accessories and protective/safety equipment. Retailer checkout, prices, stock, shipping and returns are controlled by linked retailers.
+## Manage products
+Open `manage.html`, add products, then export `products.json`. Upload that exported file to the GitHub repository root and commit to update the public catalog. See `ADD-PRODUCTS.md`.

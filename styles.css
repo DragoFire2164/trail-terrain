@@ -48,3 +48,6 @@
 .manage-state.error{color:#a34735}
 @media(max-width:900px){.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.manage-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.catalog-grid{grid-template-columns:1fr}.catalog-image{height:205px}.manage-panel{padding:16px}.manage-form{grid-template-columns:1fr}.manage-field.full{grid-column:auto}.manage-item-actions{flex-direction:column}}
+
+/* Owner-added product catalog */
+.empty-catalog{grid-column:1/-1;text-align:center;background:#f7f5ef;border:1px dashed #c9c4b7;border-radius:18px;padding:48px 22px;color:#233b31}.empty-catalog h2{font-family:Georgia,serif;font-size:clamp(1.7rem,4vw,2.5rem);margin:10px 0}.empty-catalog p{max-width:540px;margin:0 auto 20px;color:#657164}.catalog-no-link{display:inline-block;color:#657164;font-size:.9rem;padding:12px 0}.catalog-card .catalog-note{display:block;margin-top:12px;color:#657164;font-size:.78rem}

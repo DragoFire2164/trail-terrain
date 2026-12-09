@@ -61,12 +61,12 @@
           <article class="stat-card"><span class="stat-icon forest">▦</span><div><span class="stat-label">TOTAL LISTINGS</span><strong id="stat-total">—</strong><small>In your catalog</small></div></article>
           <article class="stat-card"><span class="stat-icon green">✓</span><div><span class="stat-label">PUBLISHED</span><strong id="stat-published">—</strong><small>Visible in the store</small></div></article>
           <article class="stat-card"><span class="stat-icon gold">◷</span><div><span class="stat-label">HIDDEN</span><strong id="stat-hidden">—</strong><small>Saved but not displayed</small></div></article>
-          <article class="stat-card"><span class="stat-icon sand">▤</span><div><span class="stat-label">DEPARTMENTS</span><strong id="stat-depts">4</strong><small>Outdoor collections</small></div></article>
+          <article class="stat-card"><span class="stat-icon sand">▤</span><div><span class="stat-label">DEPARTMENTS</span><strong id="stat-depts">4</strong><small>Departments used</small></div></article>
         </section>
 
         <section class="catalog-panel">
           <div class="catalog-panel-head">
-            <div><h2>Your products</h2><p>Search, edit, or organize your product listings.</p></div>
+            <div><h2>Your products</h2><p>Add the exact items you choose. No sponsors or preset retailer listings.</p></div>
             <div class="catalog-tools">
               <label class="search-box"><span>⌕</span><input id="search-products" type="search" placeholder="Search products…" autocomplete="off"><kbd>⌘ K</kbd></label>
               <button class="icon-button" id="reload-live" type="button" title="Reload published catalog" aria-label="Reload published catalog">↻</button>
@@ -84,7 +84,7 @@
           </div>
           <div class="table-wrap">
             <table class="product-table">
-              <thead><tr><th class="product-col">PRODUCT</th><th>DEPARTMENT</th><th>PRICE</th><th>RETAILER</th><th>STATUS</th><th class="actions-col">ACTIONS</th></tr></thead>
+              <thead><tr><th class="product-col">PRODUCT</th><th>DEPARTMENT</th><th>PRICE</th><th>BRAND / SELLER</th><th>STATUS</th><th class="actions-col">ACTIONS</th></tr></thead>
               <tbody id="product-list"></tbody>
             </table>
             <div class="empty-state" id="empty-state" hidden>
@@ -97,7 +97,7 @@
 
         <section class="publish-strip">
           <div class="publish-mark">↥</div>
-          <div class="publish-copy"><b>Ready to publish your changes?</b><span>Export your updated catalog, then replace <code>products.json</code> in your GitHub repository.</span></div>
+          <div class="publish-copy"><b>Ready to publish your changes?</b><span>Export your product list, then replace <code>products.json</code> in your GitHub repository.</span></div>
           <div class="publish-actions">
             <label class="secondary-button import-button">Import JSON<input id="import-json" type="file" accept=".json,application/json"></label>
             <button class="primary-button" id="download-json" type="button">Export products.json <span>↓</span></button>
@@ -111,35 +111,35 @@
   <dialog class="product-dialog" id="product-dialog" aria-labelledby="dialog-title">
     <form id="product-form" class="product-form" method="dialog">
       <div class="dialog-head">
-        <div><div class="eyebrow">CATALOG EDITOR</div><h2 id="dialog-title">Add a product</h2><p>Enter the product details below.</p></div>
+        <div><div class="eyebrow">CATALOG EDITOR</div><h2 id="dialog-title">Add a product</h2><p>Enter the specific product you want to show in your store.</p></div>
         <button class="dialog-close" id="close-dialog" type="button" aria-label="Close">×</button>
       </div>
       <input type="hidden" id="edit-id">
       <div class="form-layout">
         <div class="form-fields">
           <div class="form-section-title">PRODUCT DETAILS</div>
-          <div class="form-field full"><label for="name">Product name <b>*</b></label><input id="name" required maxlength="100" placeholder="e.g. 20L waterproof dry bag"></div>
+          <div class="form-field full"><label for="name">Product name <b>*</b></label><input id="name" required maxlength="100" placeholder="Exact product name and model"></div>
           <div class="form-row">
             <div class="form-field"><label for="department">Department <b>*</b></label><select id="department" required><option value="camp">Camping & Backpacking</option><option value="field">Hunting & Field</option><option value="range">Shooting Sports Accessories</option><option value="ready">Survival & Preparedness</option></select></div>
             <div class="form-field"><label for="category">Category</label><input id="category" maxlength="60" placeholder="Storage, lighting…"></div>
+            <div class="form-field"><label for="model">Model / SKU (optional)</label><input id="model" maxlength="80" placeholder="Model number or SKU"></div>
           </div>
-          <div class="form-field full"><label for="description">Description <b>*</b></label><textarea id="description" required maxlength="500" rows="3" placeholder="Describe the product and what it is useful for."></textarea><small>Keep claims factual and based on verified product details.</small></div>
-          <div class="form-field full"><label for="checklist">Specifications / buying notes</label><textarea id="checklist" maxlength="400" rows="2" placeholder="Size, material, compatibility, included items…"></textarea></div>
-          <div class="form-section-title space-top">PRICE & RETAILER</div>
+          <div class="form-field full"><label for="description">Description</label><textarea id="description" maxlength="500" rows="3" placeholder="Short factual description of this exact product."></textarea><small>Keep claims factual and based on verified product details.</small></div>
+          <div class="form-field full"><label for="checklist">Specific details / model specs</label><textarea id="checklist" maxlength="400" rows="2" placeholder="Size, material, compatibility, included items…"></textarea></div>
+          <div class="form-section-title space-top">PRICE & PRODUCT LINK</div>
           <div class="form-row">
             <div class="form-field"><label for="price">Displayed price</label><input id="price" maxlength="40" placeholder="$24.99 or blank"></div>
-            <div class="form-field"><label for="retailer">Retailer / brand <b>*</b></label><input id="retailer" required maxlength="80" placeholder="Retailer name"></div>
+            <div class="form-field"><label for="brand">Brand / seller (optional)</label><input id="brand" maxlength="80" placeholder="Brand or store name"></div>
           </div>
-          <div class="form-field full"><label for="url">Product or retailer link <b>*</b></label><input id="url" type="url" required placeholder="https://…"></div>
+          <div class="form-field full"><label for="url">Exact product page link (optional)</label><input id="url" type="url" placeholder="https://seller.com/the-exact-product"><small>Paste the link to this specific item, use the exact item page, not a category page.</small></div>
           <div class="form-section-title space-top">DISPLAY SETTINGS</div>
           <div class="form-row">
-            <div class="form-field"><label for="type">Listing type</label><select id="type"><option value="product">Individual product</option><option value="collection">Category / collection</option></select></div>
-            <div class="form-field"><label for="active">Visibility</label><select id="active"><option value="true">Published</option><option value="false">Hidden</option></select></div>
+            <div class="form-field"><label for="active">Visibility</label><select id="active"><option value="true">Visible in store</option><option value="false">Keep as draft</option></select></div>
           </div>
         </div>
         <aside class="form-aside">
           <div class="image-preview" id="image-preview"><div class="preview-placeholder"><span>▧</span><b>Product image</b><small>Preview appears here</small></div></div>
-          <div class="form-field"><label for="image">Image URL</label><input id="image" type="url" placeholder="https://image-address.jpg"><small>Use an image you have permission to display.</small></div>
+          <div class="form-field"><label for="image">Image URL (optional)</label><input id="image" type="url" placeholder="https://image-address.jpg"><small>Or upload a product photo from your device.</small></div><div class="form-field"><label for="image-file">Upload product photo</label><input id="image-file" type="file" accept="image/png,image/jpeg,image/webp"><small>Images are resized and included in your exported catalog.</small></div>
           <div class="preview-tip"><b>Image tip</b><p>Use a clear product photo with a simple background. Square or landscape images work best.</p></div>
         </aside>
       </div>
