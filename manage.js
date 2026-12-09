@@ -1,82 +1,653 @@
 (() => {
-  const $ = id => document.getElementById(id);
-  const KEY = 'tt-my-products-draft-v3';
-  const depts = { camp:'Camping', field:'Hunting & Field', range:'Shooting Sports', ready:'Survival' };
-  let products = [], dirty = false, departmentFilter = 'all', selectedImage = '';
-  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const notify = (message, kind='success') => { $('status-text').textContent=message; $('status').className=`manager-alert ${kind}`; $('status').hidden=false; };
-  const persist = () => { try { localStorage.setItem(KEY,JSON.stringify(products)); dirty=true; } catch { notify('Browser storage is full. Export your products now. Try smaller photos.','error'); } updateStats(); };
-  const money = value => value ? esc(value) : '<span class="price-empty">Not entered</span>';
-  function visibleProducts(){
-    const term=$('search-products').value.trim().toLowerCase(), status=$('status-filter').value;
-    return products.filter(p=>{const hay=[p.name,p.description,p.category,p.brand,p.department,p.model].join(' ').toLowerCase();return (departmentFilter==='all'||p.department===departmentFilter)&&(status==='all'||(status==='published'?p.active!==false:p.active===false))&&(!term||hay.includes(term));});
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const SITE_NAMESPACE = location.pathname.split('/').filter(Boolean)[0] || 'root';
+  const DB_NAME = `trail-terrain-catalog-${SITE_NAMESPACE}`;
+  const FALLBACK_KEY = `tt-products-fallback-v1-${SITE_NAMESPACE}`;
+  const DB_VERSION = 1;
+  const STORE_NAME = 'state';
+  const RECORD_KEY = 'products';
+  const LEGACY_KEYS = ['tt-my-products-draft-v3'];
+  const MAX_PRODUCTS = 500;
+  const MAX_IMAGE_UPLOAD = 12 * 1024 * 1024;
+  const MAX_EMBEDDED_IMAGE = 480 * 1024;
+  const MAX_CATALOG_BYTES = 15 * 1024 * 1024;
+  const DEPARTMENTS = {
+    camp: 'Camping & Backpacking',
+    field: 'Hunting & Field',
+    range: 'Shooting Sports Accessories',
+    ready: 'Survival & Preparedness'
+  };
+
+  let products = [];
+  let departmentFilter = 'all';
+  let selectedImage = '';
+  let originalImage = '';
+  let dbPromise;
+  let saveChain = Promise.resolve();
+  let statusTimer;
+
+  const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+
+  const makeId = () => {
+    if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+    return `product-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  };
+
+  function setStatus(message, type = 'success', persistent = false) {
+    const status = $('status');
+    $('status-text').textContent = message;
+    status.className = `manager-alert ${type}`;
+    status.hidden = false;
+    const icon = status.querySelector('.alert-icon');
+    if (icon) icon.textContent = type === 'error' ? '!' : type === 'warning' ? 'i' : '✓';
+    clearTimeout(statusTimer);
+    if (!persistent) statusTimer = setTimeout(() => { status.hidden = true; }, 9000);
   }
-  function updateStats(){ $('stat-total').textContent=products.length; $('stat-published').textContent=products.filter(p=>p.active!==false).length; $('stat-hidden').textContent=products.filter(p=>p.active===false).length; $('count-all').textContent=products.length; $('stat-depts').textContent=new Set(products.map(p=>p.department).filter(Boolean)).size; }
-  function draw(){
-    const filtered=visibleProducts();
-    $('product-list').innerHTML=filtered.map(p=>{
-      const image=p.image||`assets/catalog-${p.department||'camp'}.svg`, statusClass=p.active===false?'hidden':'published', statusText=p.active===false?'Draft':'Visible';
-      return `<tr><td><div class="table-product"><img src="${esc(image)}" alt=""><div><b>${esc(p.name)}</b><small>${esc(p.category||'Product')}${p.model?' · '+esc(p.model):''} · ${esc(p.id)}</small></div></div></td><td><span class="department-pill ${esc(p.department)}">${esc(depts[p.department]||'Outdoor')}</span></td><td class="price-cell">${money(p.price)}</td><td class="retailer-cell">${esc(p.brand||'—')}</td><td><span class="status-pill ${statusClass}"><i></i>${statusText}</span></td><td><div class="row-actions"><button class="row-action edit" data-edit="${esc(p.id)}" type="button">Edit</button><button class="row-action delete" data-delete="${esc(p.id)}" type="button" aria-label="Delete ${esc(p.name)}">Delete</button></div></td></tr>`;
+
+  function openDatabase() {
+    if (!('indexedDB' in window)) return Promise.reject(new Error('IndexedDB is unavailable'));
+    if (!dbPromise) {
+      dbPromise = new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error('Could not open local catalog storage'));
+        request.onblocked = () => reject(new Error('Catalog storage is blocked by another browser tab'));
+      });
+    }
+    return dbPromise;
+  }
+
+  async function readDatabaseDraft() {
+    const db = await openDatabase();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const request = tx.objectStore(STORE_NAME).get(RECORD_KEY);
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error || new Error('Could not read local catalog'));
+    });
+  }
+
+  async function writeDatabaseDraft(snapshot) {
+    const db = await openDatabase();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put(snapshot, RECORD_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error || new Error('Could not save local catalog'));
+      tx.onabort = () => reject(tx.error || new Error('Catalog save was interrupted'));
+    });
+  }
+
+  async function deleteDatabaseDraft() {
+    try {
+      const db = await openDatabase();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(RECORD_KEY);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+      });
+    } catch { /* The fallback store is cleared below. */ }
+    try { localStorage.removeItem(FALLBACK_KEY); } catch { /* ignore */ }
+    LEGACY_KEYS.forEach((key) => { try { localStorage.removeItem(key); } catch { /* ignore */ } });
+  }
+
+  function safeExternalURL(value) {
+    const text = String(value ?? '').trim();
+    if (!text) return '';
+    try {
+      const url = new URL(text);
+      return url.protocol === 'https:' ? url.href : '';
+    } catch { return ''; }
+  }
+
+  function safeImageValue(value) {
+    const text = String(value ?? '').trim();
+    if (!text) return '';
+    if (/^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(text)) return text;
+    const external = safeExternalURL(text);
+    if (external) return external;
+    if (/^(?:assets|images)\/[a-z0-9._/-]+$/i.test(text) && !text.includes('..')) return text;
+    return '';
+  }
+
+  function tidyText(value, max = 500) {
+    return String(value ?? '').replace(/\u0000/g, '').trim().slice(0, max);
+  }
+
+  function normalizeProduct(raw, index, usedIds) {
+    const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    const name = tidyText(source.name || source.title, 100);
+    if (!name) return { error: `Row ${index + 1}: product name is required.` };
+    const departmentText = tidyText(source.department || 'camp', 80).toLowerCase();
+    const departmentAliases = {
+      camp: 'camp', camping: 'camp', 'camping & backpacking': 'camp', 'camping and backpacking': 'camp',
+      field: 'field', hunting: 'field', 'hunting & field': 'field', 'hunting and field': 'field',
+      range: 'range', 'shooting sports': 'range', 'shooting sports accessories': 'range',
+      ready: 'ready', survival: 'ready', preparedness: 'ready', 'survival & preparedness': 'ready'
+    };
+    const department = departmentAliases[departmentText];
+    if (!department) return { error: `Row ${index + 1}: unknown department “${departmentText}”.` };
+    let id = tidyText(source.id, 100) || makeId();
+    if (usedIds.has(id)) id = makeId();
+    usedIds.add(id);
+    const rawURL = String(source.url || source.productUrl || source.product_url || '').trim();
+    const url = safeExternalURL(rawURL);
+    const rawImage = String(source.image || source.imageUrl || source.image_url || '').trim();
+    const image = safeImageValue(rawImage);
+    const warnings = [];
+    if (rawURL && !url) warnings.push(`Row ${index + 1}: non-HTTPS or invalid product link was cleared.`);
+    if (rawImage && !image) warnings.push(`Row ${index + 1}: unsupported or invalid image value was cleared.`);
+    return {
+      product: {
+        id,
+        name,
+        department,
+        category: tidyText(source.category, 60),
+        model: tidyText(source.model || source.sku, 80),
+        description: tidyText(source.description, 600),
+        checklist: tidyText(source.checklist || source.specs || source.details, 600),
+        price: tidyText(source.price, 40),
+        brand: tidyText(source.brand || source.seller || source.retailer, 80),
+        url,
+        image,
+        active: !(source.active === false || source.active === 'false' || source.active === 0 || source.status === 'draft'),
+        featured: source.featured === true || source.featured === 'true' || source.featured === 1,
+        createdAt: tidyText(source.createdAt, 40) || new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      },
+      warnings
+    };
+  }
+
+  function normalizeList(input) {
+    const list = Array.isArray(input) ? input : input?.products;
+    if (!Array.isArray(list)) throw new Error('This file does not contain a product list. Import a products.json file or the CSV exported by this manager.');
+    if (list.length > MAX_PRODUCTS) throw new Error(`The catalog contains more than ${MAX_PRODUCTS} items. Split it into smaller imports.`);
+    const usedIds = new Set();
+    const normalized = [];
+    const errors = [];
+    const warnings = [];
+    list.forEach((item, index) => {
+      const result = normalizeProduct(item, index, usedIds);
+      if (result.error) errors.push(result.error);
+      else {
+        normalized.push(result.product);
+        warnings.push(...result.warnings);
+      }
+    });
+    if (list.length && normalized.length === 0) throw new Error(`No valid products found. ${errors[0] || ''}`);
+    return { products: normalized, skipped: errors.length, warnings };
+  }
+
+  function getFilteredProducts() {
+    const query = $('search-products').value.trim().toLowerCase();
+    const status = $('status-filter').value;
+    return products.filter((product) => {
+      const searchFields = [product.name, product.description, product.category, product.brand, product.department, product.model, product.id, product.checklist].join(' ').toLowerCase();
+      const departmentMatches = departmentFilter === 'all' || product.department === departmentFilter;
+      const statusMatches = status === 'all' || (status === 'active' ? product.active : !product.active);
+      return departmentMatches && statusMatches && (!query || searchFields.includes(query));
+    });
+  }
+
+  function updateStats() {
+    $('stat-total').textContent = String(products.length);
+    $('stat-published').textContent = String(products.filter((product) => product.active).length);
+    $('stat-hidden').textContent = String(products.filter((product) => !product.active).length);
+    $('count-all').textContent = String(products.length);
+    $('stat-depts').textContent = String(new Set(products.map((product) => product.department)).size);
+    const visible = products.filter((product) => product.active).length;
+    $('store-count').textContent = `${visible} active in draft`; 
+  }
+
+  function productImage(product) {
+    return product.image || `assets/catalog-${product.department || 'camp'}.svg`;
+  }
+
+  function renderProducts() {
+    const filtered = getFilteredProducts();
+    const body = $('product-list');
+    body.innerHTML = filtered.map((product) => {
+      const statusClass = product.active ? 'published' : 'hidden';
+      const statusText = product.active ? 'Active' : 'Hidden';
+      const image = escapeHTML(productImage(product));
+      return `<tr>
+        <td data-label="Product"><div class="table-product"><img src="${image}" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/catalog-${product.department}.svg'"><div><b>${escapeHTML(product.name)}</b><small>${escapeHTML(product.category || 'Uncategorized')}${product.model ? ` · ${escapeHTML(product.model)}` : ''}${product.featured ? ' · Featured on home' : ''}</small></div></div></td>
+        <td data-label="Department"><span class="department-pill ${product.department}">${escapeHTML(DEPARTMENTS[product.department])}</span></td>
+        <td data-label="Price" class="price-cell">${product.price ? escapeHTML(product.price) : '<span class="price-empty">Not set</span>'}</td>
+        <td data-label="Brand / seller" class="retailer-cell">${escapeHTML(product.brand || '—')}</td>
+        <td data-label="Status"><span class="status-pill ${statusClass}"><i></i>${statusText}</span></td>
+        <td data-label="Actions"><div class="row-actions"><button class="row-action edit" data-edit="${escapeHTML(product.id)}" type="button">Edit</button><button class="row-action delete" data-delete="${escapeHTML(product.id)}" type="button" aria-label="Delete ${escapeHTML(product.name)}">Delete</button></div></td>
+      </tr>`;
     }).join('');
-    $('empty-state').hidden=filtered.length!==0; $('results-label').textContent=`Showing ${filtered.length} of ${products.length} products`;
-    $('product-list').querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>editProduct(b.dataset.edit)));
-    $('product-list').querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>deleteProduct(b.dataset.delete)));
+    $('empty-state').hidden = filtered.length !== 0;
+    $('results-label').textContent = `Showing ${filtered.length} of ${products.length} products`;
+    body.querySelectorAll('[data-edit]').forEach((button) => button.addEventListener('click', () => editProduct(button.dataset.edit)));
+    body.querySelectorAll('[data-delete]').forEach((button) => button.addEventListener('click', () => deleteProduct(button.dataset.delete)));
     updateStats();
   }
-  function openDialog(){ $('product-dialog').showModal(); document.body.classList.add('dialog-open'); }
-  function closeDialog(){ $('product-dialog').close(); document.body.classList.remove('dialog-open'); }
-  function resetForm(){
-    $('product-form').reset(); $('edit-id').value=''; selectedImage='';
-    $('dialog-title').textContent='Add a product'; $('save-product').innerHTML='Save product <span>→</span>';
-    $('image-preview').innerHTML='<div class="preview-placeholder"><span>▧</span><b>Product photo</b><small>Upload a photo or paste an image URL</small></div>';
+
+  function saveDraft() {
+    updateStats();
+    const snapshot = { products, savedAt: new Date().toISOString() };
+    saveChain = saveChain.then(async () => {
+      try {
+        await writeDatabaseDraft(snapshot);
+        setStatus('Draft saved in this browser. Export products.json and upload it to GitHub to publish.', 'success');
+      } catch (idbError) {
+        try {
+          localStorage.setItem(FALLBACK_KEY, JSON.stringify(snapshot));
+          setStatus('Draft saved in browser storage. Export products.json to publish.', 'success');
+        } catch {
+          setStatus('Could not save this draft in the browser. Export products.json now to protect your changes.', 'error', true);
+        }
+      }
+    });
+    return saveChain;
   }
-  function setPreview(src){
-    const safe=src||`assets/catalog-${$('department').value||'camp'}.svg`;
-    $('image-preview').innerHTML=`<img src="${esc(safe)}" alt="Product image preview" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><div class="preview-error" style="display:none">Image preview unavailable</div>`;
+
+  function showPlaceholder() {
+    const preview = $('image-preview');
+    preview.innerHTML = '<div class="preview-placeholder"><span>▧</span><b>Product photo</b><small>Upload a photo or paste an image URL</small></div>';
   }
-  function imagePreview(){ if(selectedImage) setPreview(selectedImage); else setPreview($('image').value.trim()); }
-  async function compressImage(file){
-    if(!file || !file.type.startsWith('image/')) throw new Error('Choose a JPG, PNG or WebP image.');
-    if(file.size>8*1024*1024) throw new Error('Photo must be smaller than 8 MB.');
-    const url=URL.createObjectURL(file);
+
+  function setImagePreview(src) {
+    const preview = $('image-preview');
+    preview.replaceChildren();
+    if (!src) return showPlaceholder();
+    const image = document.createElement('img');
+    image.alt = 'Product photo preview';
+    image.onload = () => { image.dataset.loaded = 'true'; };
+    image.onerror = () => {
+      preview.innerHTML = '<div class="preview-placeholder"><span>!</span><b>Image could not load</b><small>Check the image URL or upload a photo</small></div>';
+    };
+    image.src = src;
+    preview.append(image);
+  }
+
+  function openDialog() {
+    $('product-dialog').showModal();
+    document.body.classList.add('dialog-open');
+    $('name').focus();
+  }
+
+  function closeDialog() {
+    $('product-dialog').close();
+    document.body.classList.remove('dialog-open');
+  }
+
+  function resetForm() {
+    $('product-form').reset();
+    $('edit-id').value = '';
+    selectedImage = '';
+    originalImage = '';
+    $('dialog-title').textContent = 'Add a product';
+    $('dialog-subtitle').textContent = 'Enter details for the exact item you want to list.';
+    $('save-product').textContent = 'Save product';
+    $('remove-image').hidden = true;
+    showPlaceholder();
+  }
+
+  function startAddProduct() {
+    resetForm();
+    openDialog();
+  }
+
+  function editProduct(id) {
+    const product = products.find((item) => item.id === id);
+    if (!product) return;
+    $('edit-id').value = product.id;
+    $('name').value = product.name;
+    $('department').value = product.department;
+    $('category').value = product.category;
+    $('model').value = product.model;
+    $('description').value = product.description;
+    $('checklist').value = product.checklist;
+    $('price').value = product.price;
+    $('brand').value = product.brand;
+    $('url').value = product.url;
+    $('image').value = product.image && !product.image.startsWith('data:') && !product.image.startsWith('assets/') ? product.image : '';
+    selectedImage = product.image.startsWith('data:') ? product.image : '';
+    originalImage = product.image.startsWith('assets/') || product.image.startsWith('images/') ? product.image : '';
+    $('active').value = String(product.active);
+    $('featured').checked = product.featured;
+    $('dialog-title').textContent = 'Edit product';
+    $('dialog-subtitle').textContent = 'Update the product details, image, link or visibility.';
+    $('save-product').textContent = 'Save changes';
+    $('remove-image').hidden = !product.image;
+    setImagePreview(product.image || '');
+    openDialog();
+  }
+
+  function validateForm() {
+    const url = $('url').value.trim();
+    const imageURL = $('image').value.trim();
+    if (url && !safeExternalURL(url)) throw new Error('Product page must be a valid HTTPS link.');
+    if (imageURL && !safeExternalURL(imageURL)) throw new Error('Image URL must be a valid HTTPS link.');
+    if (products.length >= MAX_PRODUCTS && !$('edit-id').value) throw new Error(`The catalog is limited to ${MAX_PRODUCTS} products.`);
+  }
+
+  function formToProduct() {
+    validateForm();
+    const name = tidyText($('name').value, 100);
+    const department = $('department').value;
+    const existingId = $('edit-id').value;
+    const existing = products.find((item) => item.id === existingId);
+    return {
+      id: existingId || makeId(),
+      name,
+      department,
+      category: tidyText($('category').value, 60),
+      model: tidyText($('model').value, 80),
+      description: tidyText($('description').value, 600),
+      checklist: tidyText($('checklist').value, 600),
+      price: tidyText($('price').value, 40),
+      brand: tidyText($('brand').value, 80),
+      url: safeExternalURL($('url').value),
+      image: selectedImage || safeImageValue($('image').value) || originalImage,
+      active: $('active').value === 'true',
+      featured: $('featured').checked,
+      createdAt: existing?.createdAt || new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  async function compressImage(file) {
+    if (!file) throw new Error('Choose an image first.');
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Use a JPG, PNG or WebP image.');
+    if (file.size > MAX_IMAGE_UPLOAD) throw new Error('Choose an image smaller than 12 MB.');
+
+    let bitmap;
+    let temporaryURL = '';
     try {
-      const img=new Image(); img.src=url; await img.decode();
-      const scale=Math.min(1,1000/Math.max(img.naturalWidth,img.naturalHeight));
-      const canvas=document.createElement('canvas'); canvas.width=Math.max(1,Math.round(img.naturalWidth*scale)); canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-      canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-      return canvas.toDataURL('image/jpeg',0.78);
-    } finally { URL.revokeObjectURL(url); }
+      if (typeof createImageBitmap === 'function') {
+        bitmap = await createImageBitmap(file);
+      } else {
+        temporaryURL = URL.createObjectURL(file);
+        bitmap = new Image();
+        bitmap.src = temporaryURL;
+        await bitmap.decode();
+      }
+    } catch {
+      if (temporaryURL) URL.revokeObjectURL(temporaryURL);
+      throw new Error('This image could not be opened. Try saving it as JPG or PNG.');
+    }
+
+    try {
+      const sourceWidth = bitmap.width || bitmap.naturalWidth;
+      const sourceHeight = bitmap.height || bitmap.naturalHeight;
+      if (!sourceWidth || !sourceHeight) throw new Error('This image has no readable dimensions.');
+      const maxDimension = 900;
+      const scale = Math.min(1, maxDimension / Math.max(sourceWidth, sourceHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(sourceWidth * scale));
+      canvas.height = Math.max(1, Math.round(sourceHeight * scale));
+      const context = canvas.getContext('2d', { alpha: false });
+      if (!context) throw new Error('Image processing is unavailable in this browser.');
+      context.fillStyle = '#f4f1e8';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+      let bestBlob = null;
+      const formats = ['image/webp', 'image/jpeg'];
+      const qualities = [0.78, 0.7, 0.62, 0.54, 0.46];
+      for (const format of formats) {
+        for (const quality of qualities) {
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, format, quality));
+          if (!blob) continue;
+          if (!bestBlob || blob.size < bestBlob.size) bestBlob = blob;
+          if (blob.size <= MAX_EMBEDDED_IMAGE) break;
+        }
+        if (bestBlob && bestBlob.size <= MAX_EMBEDDED_IMAGE) break;
+      }
+      if (!bestBlob) throw new Error('Could not compress this image. Try another photo.');
+      if (bestBlob.size > MAX_EMBEDDED_IMAGE) throw new Error('This photo is still too large after compression. Choose a simpler or smaller image.');
+      return await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error('Could not read the compressed photo.'));
+        reader.readAsDataURL(bestBlob);
+      });
+    } finally {
+      bitmap.close?.();
+      if (temporaryURL) URL.revokeObjectURL(temporaryURL);
+    }
   }
-  function editProduct(id){
-    const p=products.find(x=>x.id===id); if(!p)return;
-    $('edit-id').value=p.id; $('name').value=p.name||''; $('department').value=p.department||'camp'; $('category').value=p.category||''; $('model').value=p.model||'';
-    $('description').value=p.description||''; $('checklist').value=p.checklist||''; $('price').value=p.price||''; $('brand').value=p.brand||p.retailer||''; $('url').value=p.url||'';
-    $('image').value=p.image&&!p.image.startsWith('data:')&&!p.image.startsWith('assets/')?p.image:'';
-    selectedImage=p.image&&p.image.startsWith('data:')?p.image:''; $('active').value=String(p.active!==false);
-    $('dialog-title').textContent='Edit product'; $('save-product').innerHTML='Save changes <span>→</span>'; imagePreview(); openDialog();
+
+  async function handleImageUpload(file) {
+    if (!file) return;
+    setStatus('Optimizing product photo…', 'warning', true);
+    try {
+      selectedImage = await compressImage(file);
+      originalImage = '';
+      $('image').value = '';
+      $('image-file').value = '';
+      $('remove-image').hidden = false;
+      setImagePreview(selectedImage);
+      const approxKB = Math.round((selectedImage.length * 0.75) / 1024);
+      setStatus(`Photo ready (${approxKB} KB). It will be included in the products.json export.`, 'success');
+    } catch (error) {
+      setStatus(error.message, 'error');
+      $('image-file').value = '';
+    }
   }
-  function formData(){
-    const name=$('name').value.trim(), url=$('url').value.trim(), imageUrl=$('image').value.trim();
-    if(url&&!/^https:\/\//i.test(url)) throw new Error('Product link must start with https://');
-    if(imageUrl&&!/^https:\/\//i.test(imageUrl)) throw new Error('Image URL must start with https://');
-    const slug=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-    const id=$('edit-id').value||`${slug}-${Date.now().toString(36)}`;
-    return {id,name,department:$('department').value,category:$('category').value.trim(),model:$('model').value.trim(),description:$('description').value.trim(),checklist:$('checklist').value.trim(),price:$('price').value.trim(),brand:$('brand').value.trim(),url,image:selectedImage||imageUrl||`assets/catalog-${$('department').value}.svg`,active:$('active').value==='true',featured:false};
+
+  async function deleteProduct(id) {
+    const product = products.find((item) => item.id === id);
+    if (!product || !window.confirm(`Delete “${product.name}” from this browser's catalog draft?`)) return;
+    products = products.filter((item) => item.id !== id);
+    renderProducts();
+    await saveDraft();
+    setStatus('Product deleted from this browser draft. Export the catalog to publish the removal.', 'success');
   }
-  function deleteProduct(id){const p=products.find(x=>x.id===id);if(!p||!confirm(`Delete “${p.name}” from your product list?`))return;products=products.filter(x=>x.id!==id);persist();draw();notify('Product deleted from this browser draft. Export products.json to publish.');}
-  function downloadCatalog(){const blob=new Blob([JSON.stringify(products,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='products.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('products.json downloaded. Upload it to the root of your GitHub repository and commit.');}
-  async function importCatalog(file){if(!file)return;try{const data=JSON.parse(await file.text()),list=Array.isArray(data)?data:data.products;if(!Array.isArray(list))throw new Error('No product list found.');products=list.map(p=>({...p,brand:p.brand||p.retailer||'',type:'product'}));persist();draw();notify(`Imported ${products.length} products into this browser.`);}catch(e){notify(`Import failed: ${e.message}`,'error');}$('import-json').value='';}
-  async function loadPublished(){if(dirty&&!confirm('Replace this browser draft with the published products.json?'))return;try{const r=await fetch(`products.json?refresh=${Date.now()}`,{cache:'no-store'});if(!r.ok)throw Error();const data=await r.json();products=Array.isArray(data)?data:(data.products||[]);localStorage.removeItem(KEY);dirty=false;draw();notify('Published product list reloaded.');}catch{notify('Could not reload online products.json. Use Import JSON to load it from your files.','error');}}
-  $('product-form').addEventListener('submit',e=>{e.preventDefault();try{const p=formData(),i=products.findIndex(x=>x.id===p.id);if(i>=0)products[i]=p;else products.unshift(p);persist();draw();closeDialog();resetForm();notify('Product saved in this browser. Export products.json to publish it.');}catch(err){notify(err.message,'error');}});
-  $('open-add').addEventListener('click',()=>{resetForm();openDialog();}); $('empty-add').addEventListener('click',()=>{resetForm();openDialog();});
-  $('cancel-edit').addEventListener('click',()=>{closeDialog();resetForm();}); $('close-dialog').addEventListener('click',()=>{closeDialog();resetForm();});
-  $('product-dialog').addEventListener('click',e=>{if(e.target===$('product-dialog')){closeDialog();resetForm();}});
-  $('image').addEventListener('input',()=>{selectedImage='';imagePreview();}); $('department').addEventListener('change',imagePreview);
-  $('image-file').addEventListener('change',async e=>{try{selectedImage=await compressImage(e.target.files[0]);$('image').value='';imagePreview();notify('Photo added. It will be included in products.json when you export.');}catch(err){notify(err.message,'error');e.target.value='';}});
-  $('search-products').addEventListener('input',draw); $('status-filter').addEventListener('change',draw);
-  document.querySelectorAll('[data-department]').forEach(b=>b.addEventListener('click',()=>{departmentFilter=b.dataset.department;document.querySelectorAll('[data-department]').forEach(x=>x.classList.toggle('active',x===b));draw();}));
-  $('download-json').addEventListener('click',downloadCatalog); $('import-json').addEventListener('change',e=>importCatalog(e.target.files[0])); $('reload-live').addEventListener('click',loadPublished); $('dismiss-status').addEventListener('click',()=>$('status').hidden=true);
-  document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){$('search-products').focus();}if(e.key==='Escape'&&$('product-dialog').open){closeDialog();resetForm();}});
-  async function init(){try{const draft=localStorage.getItem(KEY);if(draft){products=JSON.parse(draft);dirty=true;notify('Your saved browser draft was restored. Export products.json to publish your changes.');}else{const r=await fetch('products.json',{cache:'no-store'});if(!r.ok)throw Error();const data=await r.json();products=Array.isArray(data)?data:(data.products||[]);notify('No products are preloaded. Add the exact products you choose.');}}catch{products=[];notify('Could not load products.json. Import it or check the website files.','error');}draw();}
-  init();
+
+  function downloadFile(filename, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = filename;
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  function exportJSON() {
+    const content = `${JSON.stringify(products, null, 2)}\n`;
+    const exportBytes = new Blob([content]).size;
+    const sizeMB = exportBytes / (1024 * 1024);
+    if (exportBytes > MAX_CATALOG_BYTES) {
+      setStatus(`Export blocked: the catalog is ${sizeMB.toFixed(1)} MB. Keep products.json under 15 MB by using HTTPS image URLs instead of embedding many uploaded photos.`, 'error', true);
+      return;
+    }
+    if (sizeMB > 10) setStatus(`Large catalog export (${sizeMB.toFixed(2)} MB). Upload may take longer.`, 'warning', true);
+    else setStatus(`Export ready (${sizeMB.toFixed(2)} MB). Upload products.json to the repository root and commit.`, 'success', true);
+    downloadFile('products.json', content, 'application/json');
+  }
+
+  function csvCell(value) {
+    let text = String(value ?? '');
+    // Prevent spreadsheet formula execution when a CSV is opened in Excel/Sheets.
+    if (/^[\s\u0000]*[=+@\-]/.test(text)) text = `'${text}`;
+    return `"${text.replace(/"/g, '""')}"`;
+  }
+
+  function exportCSV() {
+    const headers = ['name', 'department', 'category', 'model', 'description', 'checklist', 'price', 'brand', 'url', 'image', 'active', 'featured'];
+    const rows = [headers.join(',')];
+    products.forEach((product) => {
+      rows.push(headers.map((key) => {
+        let value = product[key] ?? '';
+        if (key === 'image' && String(value).startsWith('data:')) value = '';
+        return csvCell(value);
+      }).join(','));
+    });
+    downloadFile('products.csv', `${rows.join('\r\n')}\r\n`, 'text/csv;charset=utf-8');
+    setStatus('CSV downloaded. Spreadsheet exports include image URLs, but not embedded uploaded photos. Use JSON for a complete backup.', 'success', true);
+  }
+
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], value = '', quoted = false;
+    for (let index = 0; index < text.length; index += 1) {
+      const char = text[index];
+      if (quoted) {
+        if (char === '"' && text[index + 1] === '"') { value += '"'; index += 1; }
+        else if (char === '"') quoted = false;
+        else value += char;
+      } else if (char === '"' && value === '') quoted = true;
+      else if (char === ',') { row.push(value); value = ''; }
+      else if (char === '\n') { row.push(value.replace(/\r$/, '')); rows.push(row); row = []; value = ''; }
+      else value += char;
+    }
+    if (quoted) throw new Error('CSV has an unmatched quotation mark.');
+    if (value.length || row.length) { row.push(value.replace(/\r$/, '')); rows.push(row); }
+    if (!rows.length) return [];
+    const headers = rows.shift().map((header) => header.trim().toLowerCase());
+    return rows.filter((cells) => cells.some((cell) => cell.trim() !== '')).map((cells) => {
+      const item = {};
+      headers.forEach((header, index) => {
+        let cell = cells[index] ?? '';
+        // Reverse the leading apostrophe added by CSV export for spreadsheet formula safety.
+        cell = cell.replace(/^'(?=[\s\u0000]*[=+@\-])/, '');
+        item[header] = cell;
+      });
+      item.active = item.active === '' || item.active === 'true';
+      item.featured = item.featured === 'true';
+      return item;
+    });
+  }
+
+  async function importFile(file) {
+    if (!file) return;
+    try {
+      if (file.size > MAX_CATALOG_BYTES) throw new Error('Import file must be 15 MB or smaller. Use image URLs instead of embedding many large photos.');
+      const text = (await file.text()).replace(/^\uFEFF/, '');
+      let input;
+      if (file.name.toLowerCase().endsWith('.csv') || file.type.includes('csv')) input = parseCSV(text);
+      else input = JSON.parse(text);
+      const result = normalizeList(input);
+      if (!window.confirm(`Replace your current browser draft with ${result.products.length} imported product(s)? This does not change the live website until you export and upload products.json.`)) return;
+      products = result.products;
+      renderProducts();
+      await saveDraft();
+      const skipped = result.skipped ? ` ${result.skipped} invalid row(s) were skipped.` : '';
+      const warned = result.warnings.length ? ` ${result.warnings.length} unsafe product/image link(s) were cleared; review those rows before publishing.` : '';
+      setStatus(`Imported ${products.length} product(s) into this browser draft.${skipped}${warned}`, result.skipped || result.warnings.length ? 'warning' : 'success', true);
+    } catch (error) {
+      setStatus(`Import failed: ${error.message}`, 'error', true);
+    } finally {
+      $('import-json').value = '';
+    }
+  }
+
+  async function loadPublishedCatalog() {
+    if (!window.confirm('Replace this browser draft with the currently published products.json from GitHub Pages? Any unexported edits in this browser will be discarded.')) return;
+    try {
+      const response = await fetch(`products.json?refresh=${Date.now()}`, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`Server returned ${response.status}`);
+      const data = await response.json();
+      const result = normalizeList(data);
+      products = result.products;
+      await deleteDatabaseDraft();
+      renderProducts();
+      setStatus(`Loaded ${products.length} published product(s). Add or edit products to create a new browser draft.`, 'success', true);
+    } catch (error) {
+      setStatus(`Could not load the live catalog: ${error.message}. Try importing products.json manually.`, 'error', true);
+    }
+  }
+
+  async function initialize() {
+    try {
+      let draft = null;
+      try { draft = await readDatabaseDraft(); } catch { /* Fall through to fallback stores. */ }
+      if (!draft) {
+        try {
+          const fallback = localStorage.getItem(FALLBACK_KEY);
+          if (fallback) draft = JSON.parse(fallback);
+        } catch { /* Fall through to legacy/published data. */ }
+      }
+      if (!draft) {
+        for (const key of LEGACY_KEYS) {
+          try {
+            const legacy = localStorage.getItem(key);
+            if (legacy) { draft = { products: JSON.parse(legacy), savedAt: '' }; break; }
+          } catch { /* Try next source. */ }
+        }
+      }
+
+      if (draft) {
+        const result = normalizeList(draft.products ?? draft);
+        products = result.products;
+        setStatus(`Restored ${products.length} product(s) from this browser's saved draft. Export products.json to publish changes.`, 'success', true);
+      } else {
+        const response = await fetch('products.json', { cache: 'no-store' });
+        if (!response.ok) throw new Error(`Could not load products.json (${response.status}).`);
+        const data = await response.json();
+        products = normalizeList(data).products;
+        setStatus(`Loaded ${products.length} product(s) from the published catalog. Add a product to start a local draft.`, 'success', true);
+      }
+    } catch (error) {
+      products = [];
+      setStatus(`Catalog could not be loaded: ${error.message} Import your products.json backup or check that the file exists beside manage.html.`, 'error', true);
+    }
+    renderProducts();
+  }
+
+  $('product-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    try {
+      const product = formToProduct();
+      if (!product.name) throw new Error('Enter a product name.');
+      const index = products.findIndex((item) => item.id === product.id);
+      if (index >= 0) products[index] = product;
+      else products.unshift(product);
+      renderProducts();
+      closeDialog();
+      resetForm();
+      await saveDraft();
+      setStatus('Product saved in this browser. Export products.json and upload it to GitHub to publish.', 'success', true);
+    } catch (error) {
+      setStatus(error.message, 'error');
+    }
+  });
+
+  $('open-add').addEventListener('click', startAddProduct);
+  $('empty-add').addEventListener('click', startAddProduct);
+  $('cancel-edit').addEventListener('click', () => { closeDialog(); resetForm(); });
+  $('close-dialog').addEventListener('click', () => { closeDialog(); resetForm(); });
+  $('product-dialog').addEventListener('click', (event) => { if (event.target === $('product-dialog')) { closeDialog(); resetForm(); } });
+  $('image').addEventListener('input', () => { selectedImage = ''; originalImage = ''; $('remove-image').hidden = true; setImagePreview(safeExternalURL($('image').value)); });
+  $('department').addEventListener('change', () => { if (!$('image').value && !selectedImage) showPlaceholder(); });
+  $('image-file').addEventListener('change', (event) => handleImageUpload(event.target.files?.[0]));
+  $('remove-image').addEventListener('click', () => { selectedImage = ''; originalImage = ''; $('image').value = ''; $('image-file').value = ''; $('remove-image').hidden = true; showPlaceholder(); });
+  $('search-products').addEventListener('input', renderProducts);
+  $('status-filter').addEventListener('change', renderProducts);
+  document.querySelectorAll('[data-department]').forEach((button) => button.addEventListener('click', () => {
+    departmentFilter = button.dataset.department;
+    document.querySelectorAll('[data-department]').forEach((item) => item.classList.toggle('active', item === button));
+    renderProducts();
+  }));
+  $('download-json').addEventListener('click', exportJSON);
+  $('download-csv').addEventListener('click', exportCSV);
+  $('import-json').addEventListener('change', (event) => importFile(event.target.files?.[0]));
+  $('reload-live').addEventListener('click', loadPublishedCatalog);
+  $('dismiss-status').addEventListener('click', () => { $('status').hidden = true; });
+  document.addEventListener('keydown', (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); $('search-products').focus(); }
+    if (event.key === 'Escape' && $('product-dialog').open) { closeDialog(); resetForm(); }
+  });
+
+  initialize();
 })();

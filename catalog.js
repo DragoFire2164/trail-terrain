@@ -1,27 +1,156 @@
 (() => {
-  const grid=document.querySelector('#gear-grid'); if(!grid)return;
-  const search=document.querySelector('#gear-search'),filters=[...document.querySelectorAll('[data-filter]')],count=document.querySelector('#result-count'),empty=document.querySelector('#no-results');
-  let products=[],category=new URLSearchParams(location.search).get('category')||'all';
-  const allowed=['camp','field','range','ready']; if(!['all',...allowed].includes(category))category='all';
-  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const dept={camp:'Camping & Backpacking',field:'Hunting & Field',range:'Shooting Sports Accessories',ready:'Survival & Preparedness'};
-  function render(){
-    const q=(search?.value||'').trim().toLowerCase();
-    const shown=products.filter(p=>p.active!==false&&(category==='all'||p.department===category)&&(!q||[p.name,p.category,p.description,p.brand,p.department].join(' ').toLowerCase().includes(q)));
-    grid.innerHTML=shown.map(p=>{
-      const img=p.image||`assets/catalog-${p.department||'camp'}.svg`;
-      const price=p.price?`<div class="catalog-price">${esc(p.price)}</div>`:'<div class="catalog-price">Price not listed</div>';
-      const link=p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">View exact product <span>↗</span></a>`:`<span class="catalog-no-link">Product link not added</span>`;
-      const specs=p.checklist?`<div class="catalog-check"><b>Details:</b> ${esc(p.checklist)}</div>`:'';
-      const brand=p.brand?`<small class="catalog-note">Brand / seller: ${esc(p.brand)}</small>`:'';
-      const model=p.model?`<small class="catalog-note">Model / SKU: ${esc(p.model)}</small>`:'';
-      return `<article class="catalog-card"><div class="catalog-image"><img loading="lazy" src="${esc(img)}" alt="${esc(p.name)}" onerror="this.onerror=null;this.src='assets/catalog-${esc(p.department||'camp')}.svg'"><span class="catalog-type">Specific product</span></div><div class="catalog-body"><div class="catalog-meta"><span>${esc(dept[p.department]||'Outdoor')}</span><span>${esc(p.category||'Gear')}</span></div><h3>${esc(p.name)}</h3><p>${esc(p.description||'')}</p>${specs}${price}<div class="catalog-actions">${link}</div>${brand}${model}</div></article>`;
-    }).join('');
-    if(count)count.textContent=`${shown.length} ${shown.length===1?'product':'products'}`;
-    if(empty){empty.hidden=shown.length!==0;empty.innerHTML='<div class="empty-catalog"><span class="eyebrow">YOUR PRODUCT CATALOG</span><h2>No products added yet.</h2><p>Open the product manager to add the exact items you want to feature. No sponsors or preset products are included.</p><a class="button" href="manage.html">Add your first product ↗</a></div>';}
-    grid.hidden=shown.length===0;
+  'use strict';
+  const grid = document.querySelector('#gear-grid');
+  if (!grid) return;
+
+  const search = document.querySelector('#gear-search');
+  const filters = [...document.querySelectorAll('[data-filter]')];
+  const count = document.querySelector('#result-count');
+  const empty = document.querySelector('#no-results');
+  const DEPARTMENTS = {
+    camp: 'Camping & Backpacking',
+    field: 'Hunting & Field',
+    range: 'Shooting Sports Accessories',
+    ready: 'Survival & Preparedness'
+  };
+  let products = [];
+  let category = new URLSearchParams(location.search).get('category') || 'all';
+  let loadError = '';
+  if (!['all', ...Object.keys(DEPARTMENTS)].includes(category)) category = 'all';
+
+  function validHttps(value) {
+    try {
+      const parsed = new URL(String(value));
+      return parsed.protocol === 'https:' ? parsed.href : '';
+    } catch { return ''; }
   }
-  filters.forEach(b=>{b.classList.toggle('active',b.dataset.filter===category);b.addEventListener('click',()=>{category=b.dataset.filter;filters.forEach(x=>x.classList.toggle('active',x===b));render();});});
-  search?.addEventListener('input',render);
-  fetch('products.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{products=Array.isArray(data)?data:(data.products||[]);render();}).catch(()=>{if(count)count.textContent='Could not load products.json. Check that it is in the website root.';});
+
+  function validImage(value) {
+    const text = String(value || '').trim();
+    if (/^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(text)) return text;
+    const external = validHttps(text);
+    if (external) return external;
+    if (/^(?:assets|images)\/[a-z0-9._/-]+$/i.test(text) && !text.includes('..')) return text;
+    return '';
+  }
+
+  function normalize(data) {
+    const list = Array.isArray(data) ? data : data?.products;
+    if (!Array.isArray(list)) throw new Error('products.json must be an array or an object with a products array.');
+    const departmentAliases = {
+      camp: 'camp', camping: 'camp', 'camping & backpacking': 'camp', 'camping and backpacking': 'camp',
+      field: 'field', hunting: 'field', 'hunting & field': 'field', 'hunting and field': 'field',
+      range: 'range', 'shooting sports': 'range', 'shooting sports accessories': 'range',
+      ready: 'ready', survival: 'ready', preparedness: 'ready', 'survival & preparedness': 'ready'
+    };
+    return list.filter((item) => item && typeof item === 'object' && item.active !== false && item.active !== 'false' && item.active !== 0 && item.status !== 'draft' && String(item.name || item.title || '').trim())
+      .map((item) => ({
+        name: String(item.name || item.title).trim().slice(0, 100),
+        department: departmentAliases[String(item.department || 'camp').trim().toLowerCase()],
+        category: String(item.category || '').trim().slice(0, 60),
+        model: String(item.model || item.sku || '').trim().slice(0, 80),
+        description: String(item.description || '').trim().slice(0, 600),
+        checklist: String(item.checklist || item.specs || '').trim().slice(0, 600),
+        price: String(item.price || '').trim().slice(0, 40),
+        brand: String(item.brand || item.seller || item.retailer || '').trim().slice(0, 80),
+        url: validHttps(item.url || item.productUrl || ''),
+        image: validImage(item.image || item.imageUrl || '')
+      })).filter((item) => item.department);
+  }
+
+  function make(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
+
+  function createProductCard(product) {
+    const card = make('article', 'catalog-card');
+    const imageWrap = make('div', 'catalog-image');
+    const image = make('img');
+    image.loading = 'lazy';
+    image.alt = product.name;
+    image.src = product.image || `assets/catalog-${product.department}.svg`;
+    image.addEventListener('error', () => {
+      image.onerror = null;
+      image.src = `assets/catalog-${product.department}.svg`;
+    }, { once: true });
+    const label = make('span', 'catalog-type', 'Selected product');
+    imageWrap.append(image, label);
+
+    const body = make('div', 'catalog-body');
+    const meta = make('div', 'catalog-meta');
+    meta.append(make('span', '', DEPARTMENTS[product.department]), make('span', '', product.category || 'Gear'));
+    const title = make('h3', '', product.name);
+    const description = make('p', '', product.description || 'See the product page for current details and specifications.');
+    body.append(meta, title, description);
+
+    if (product.checklist) {
+      const details = make('div', 'catalog-check');
+      details.append(make('b', '', 'Details: '), document.createTextNode(product.checklist));
+      body.append(details);
+    }
+    body.append(make('div', 'catalog-price', product.price || 'Price not entered'));
+
+    const actions = make('div', 'catalog-actions');
+    if (product.url) {
+      const link = make('a', '', 'View exact product ↗');
+      link.href = product.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      actions.append(link);
+    } else {
+      actions.append(make('span', 'catalog-no-link', 'Product page link not added'));
+    }
+    body.append(actions);
+    if (product.brand) body.append(make('small', 'catalog-note', `Brand / seller: ${product.brand}`));
+    if (product.model) body.append(make('small', 'catalog-note', `Model / SKU: ${product.model}`));
+    card.append(imageWrap, body);
+    return card;
+  }
+
+  function render() {
+    const query = (search?.value || '').trim().toLowerCase();
+    const shown = products.filter((product) => {
+      const searchable = [product.name, product.category, product.description, product.brand, product.model, product.checklist, DEPARTMENTS[product.department]].join(' ').toLowerCase();
+      return (category === 'all' || product.department === category) && (!query || searchable.includes(query));
+    });
+    grid.replaceChildren(...shown.map(createProductCard));
+    grid.hidden = shown.length === 0;
+    if (count) count.textContent = `${shown.length} ${shown.length === 1 ? 'product' : 'products'}`;
+    filters.forEach((button) => button.classList.toggle('active', button.dataset.filter === category));
+
+    if (empty) {
+      empty.hidden = shown.length !== 0;
+      empty.replaceChildren();
+      const wrapper = make('div', 'empty-catalog');
+      if (loadError) {
+        wrapper.append(make('span', 'eyebrow', 'CATALOG ERROR'), make('h2', '', 'Could not load products.'), make('p', '', loadError));
+      } else if (products.length === 0) {
+        wrapper.append(make('span', 'eyebrow', 'YOUR PRODUCT CATALOG'), make('h2', '', 'Your catalog is ready for your products.'), make('p', '', 'Open the product manager to add exact items, photos, prices and direct product links.' ));
+        const add = make('a', 'button', 'Open product manager ↗');
+        add.href = 'manage.html';
+        wrapper.append(add);
+      } else {
+        wrapper.append(make('span', 'eyebrow', 'NO MATCHES'), make('h2', '', 'No products match that search.'), make('p', '', 'Try another search term or choose a different department.'));
+      }
+      empty.append(wrapper);
+    }
+  }
+
+  filters.forEach((button) => button.addEventListener('click', () => {
+    category = button.dataset.filter;
+    const url = new URL(location.href);
+    if (category === 'all') url.searchParams.delete('category');
+    else url.searchParams.set('category', category);
+    history.replaceState({}, '', url);
+    render();
+  }));
+  search?.addEventListener('input', render);
+
+  fetch(`products.json?refresh=${Date.now()}`, { cache: 'no-store' })
+    .then((response) => { if (!response.ok) throw new Error(`Server returned ${response.status}.`); return response.json(); })
+    .then((data) => { products = normalize(data); render(); })
+    .catch((error) => { loadError = `${error.message} Make sure products.json is in the website root and contains valid JSON.`; render(); if (count) count.textContent = 'Catalog unavailable'; });
 })();

@@ -1,11 +1,14 @@
-# Trail & Terrain checklist
+# Trail & Terrain launch checklist
 
-- [ ] Add the exact products you choose in `manage.html`.
-- [ ] Confirm each model/SKU matches the item you intend to feature.
-- [ ] Use product photos you own or are allowed to display.
-- [ ] Check the price and direct product URL.
-- [ ] Export `products.json`.
-- [ ] Upload it to the repository root and commit.
-- [ ] Test each product card on desktop and mobile.
+- [ ] Confirm the GitHub Pages site loads all pages and assets.
+- [ ] Add the exact product details, photos and direct product-page URLs you want to list.
+- [ ] Verify product prices, availability, specifications and shipping terms at the seller.
+- [ ] Use only photos and descriptions you own or have permission to publish.
+- [ ] Keep products hidden until each listing is checked; switch them to Active when ready to publish.
+- [ ] Export `products.json` and keep a backup.
+- [ ] Upload `products.json` to the repository root and commit.
+- [ ] Check the live home page and Gear Index on desktop and mobile.
+- [ ] Confirm every product link opens the correct exact item page.
+- [ ] Review applicable business and tax requirements before taking payments or selling directly.
 
-This is a product directory, not a checkout store. No sponsors or preselected product listings are included.
+This site is a static product directory. It does not accept payments, manage orders, hold inventory or sync supplier stock. No sponsors or preselected products are included.
