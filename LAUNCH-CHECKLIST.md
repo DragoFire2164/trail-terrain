@@ -11,7 +11,7 @@
 - [ ] Confirm every product link opens the correct exact item page.
 - [ ] Review applicable business and tax requirements before taking payments or selling directly.
 
-This site is a static product directory. It does not accept payments, manage orders, hold inventory or sync supplier stock. No sponsors or preselected products are included.
+This site is a static product directory. It does not accept payments, manage orders, hold inventory or sync supplier stock. No sponsor placements or preselected affiliate links/products are included. The owner adds and marks each retailer or affiliate link.
 
 - [ ] Configure a public support inbox in `support-config.js`.
 - [ ] Test the Help & Complaints email-draft workflow end to end.

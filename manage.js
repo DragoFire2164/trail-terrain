@@ -29,6 +29,8 @@
   let saveChain = Promise.resolve();
   let statusTimer;
   let formDirty = false;
+  let metadataSourceUrl = '';
+  let metadataImportedAt = '';
 
   const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -133,6 +135,54 @@
     return `${year}-${month}-${day}`;
   }
 
+  function hostnameLabel(value) {
+    try {
+      const host = new URL(value).hostname.toLowerCase().replace(/^www\./i, '').replace(/^shop\./i, '');
+      const known = {
+        'amazon.com':'Amazon', 'amazon.ca':'Amazon Canada', 'amazon.co.uk':'Amazon UK', 'amazon.com.au':'Amazon Australia', 'amazon.com.mx':'Amazon Mexico', 'amzn.to':'Amazon',
+        'walmart.com':'Walmart', 'rei.com':'REI', 'basspro.com':'Bass Pro Shops', 'cabelas.com':'Cabela’s',
+        'backcountry.com':'Backcountry', 'campingworld.com':'Camping World', 'target.com':'Target', 'ebay.com':'eBay',
+        'etsy.com':'Etsy', 'homedepot.com':'The Home Depot', 'lowes.com':'Lowe’s',
+        'dickssportinggoods.com':'DICK’S Sporting Goods', 'academy.com':'Academy Sports + Outdoors',
+        'scheels.com':'Scheels', 'sportsmans.com':'Sportsman’s Warehouse', 'opticsplanet.com':'OpticsPlanet',
+        'campsaver.com':'CampSaver', 'backcountrygear.com':'Backcountry Gear', 'aliexpress.com':'AliExpress',
+        'temu.com':'Temu', 'bhphotovideo.com':'B&H Photo', 'moosejaw.com':'Moosejaw'
+      };
+      if (known[host]) return known[host];
+      const matched = Object.keys(known).find((domain) => host.endsWith(`.${domain}`));
+      return matched ? known[matched] : host;
+    } catch { return 'Retailer'; }
+  }
+
+  function normalizeOffers(rawOffers, legacyURL = '', legacySeller = '') {
+    const list = Array.isArray(rawOffers) ? rawOffers : [];
+    const offers = list.slice(0, 12).map((raw, index) => {
+      const item = raw && typeof raw === 'object' ? raw : {};
+      const url = safeExternalURL(item.url || item.href || item.link || '');
+      if (!url) return null;
+      return {
+        id: tidyText(item.id, 100) || makeId(),
+        retailer: tidyText(item.retailer || item.seller || item.source || item.label, 100) || hostnameLabel(url),
+        sourceUrl: safeExternalURL(item.sourceUrl || item.source_url || item.productPageUrl || ''),
+        url,
+        price: tidyText(item.price, 40),
+        availability: ['check','in-stock','out-of-stock','preorder','discontinued'].includes(item.availability) ? item.availability : 'check',
+        priceCheckedAt: /^\d{4}-\d{2}-\d{2}$/.test(String(item.priceCheckedAt || item.checkedAt || item.price_checked_at || '')) && String(item.priceCheckedAt || item.checkedAt || item.price_checked_at) <= localDateString() ? String(item.priceCheckedAt || item.checkedAt || item.price_checked_at) : '',
+        affiliate: item.affiliate === true || ['true','1','yes','on'].includes(String(item.affiliate || '').toLowerCase()),
+        primary: item.primary === true || ['true','1','yes','on'].includes(String(item.primary || '').toLowerCase())
+      };
+    }).filter(Boolean);
+    const legacy = safeExternalURL(legacyURL);
+    if (!offers.length && legacy) offers.push({
+      id: makeId(), retailer: tidyText(legacySeller, 100) || hostnameLabel(legacy), url: legacy,
+      price: '', availability: 'check', priceCheckedAt: '', affiliate: false, primary: true
+    });
+    if (offers.length && !offers.some((offer) => offer.primary)) offers[0].primary = true;
+    let primaryChosen = false;
+    offers.forEach((offer) => { offer.primary = Boolean(offer.primary && !primaryChosen); if (offer.primary) primaryChosen = true; });
+    return offers;
+  }
+
   function normalizeProduct(raw, index, usedIds) {
     const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
     const name = tidyText(source.name || source.title, 120);
@@ -150,11 +200,14 @@
     if (usedIds.has(id)) id = makeId();
     usedIds.add(id);
     const rawURL = String(source.url || source.productUrl || source.product_url || '').trim();
-    const url = safeExternalURL(rawURL);
+    const rawOffers = source.offers || source.affiliateLinks || source.affiliate_links || source.retailerLinks || source.retailer_links || [];
+    const offers = normalizeOffers(rawOffers, rawURL, source.seller || source.retailer || '');
+    const primaryOffer = offers.find((offer) => offer.primary) || offers[0];
+    const url = primaryOffer?.url || safeExternalURL(rawURL);
     const rawImage = String(source.image || source.imageUrl || source.image_url || '').trim();
     const image = safeImageValue(rawImage);
     const warnings = [];
-    if (rawURL && !url) warnings.push(`Row ${index + 1}: non-HTTPS or invalid product link was cleared.`);
+    if ((rawURL || rawOffers.length) && !url) warnings.push(`Row ${index + 1}: non-HTTPS or invalid product links were cleared.`);
     if (rawImage && !image) warnings.push(`Row ${index + 1}: unsupported or invalid image value was cleared.`);
     const availabilityValues = ['check', 'in-stock', 'out-of-stock', 'preorder', 'discontinued'];
     const conditionValues = ['new', 'used', 'refurbished', 'unspecified'];
@@ -193,6 +246,9 @@
         priceCheckedAt: checkedDate,
         shippingNote: tidyText(source.shippingNote || source.shipping_note || source.shippingnote, 180),
         url,
+        offers,
+        sourceUrl: safeExternalURL(source.sourceUrl || source.source_url || ''),
+        scrapedAt: tidyText(source.scrapedAt || source.scraped_at || '', 40),
         image,
         imageAlt: tidyText(source.imageAlt || source.image_alt || source.imagealt, 160),
         active,
@@ -231,16 +287,17 @@
     const status = $('status-filter').value;
     const sort = $('sort-products')?.value || 'newest';
     const filtered = products.filter((product) => {
-      const searchFields = [product.name, product.description, product.category, product.brand, product.seller, product.department, product.model, product.id, product.checklist, product.price, ...(product.tags || [])].join(' ').toLowerCase();
+      const searchFields = [product.name, product.description, product.category, product.brand, product.seller, product.department, product.model, product.id, product.checklist, product.price, ...(product.tags || []), ...(product.offers || []).map((offer) => offer.retailer)].join(' ').toLowerCase();
       const departmentMatches = departmentFilter === 'all' || product.department === departmentFilter;
       const statusMatches = status === 'all'
         || (status === 'active' && product.active)
         || (status === 'hidden' && !product.active)
-        || (status === 'review' && product.active && (!product.url || isPriceCheckStale(product.priceCheckedAt)));
+        || (status === 'review' && product.active && (!product.url || isProductPriceCheckStale(product)));
       return departmentMatches && statusMatches && (!query || searchFields.includes(query));
     });
     const priceValue = (product) => {
-      const match = String(product.price || '').replace(/,/g, '').match(/(?:^|[^\d])([0-9]+(?:\.[0-9]{1,2})?)(?:$|[^\d])/);
+      const fallbackOfferPrice = product.offers?.find((offer) => offer.primary && offer.price)?.price || product.offers?.find((offer) => offer.price)?.price || '';
+      const match = String(product.price || fallbackOfferPrice).replace(/,/g, '').match(/(?:^|[^\d])([0-9]+(?:\.[0-9]{1,2})?)(?:$|[^\d])/);
       return match ? Number(match[1]) : null;
     };
     filtered.sort((a, b) => {
@@ -262,8 +319,14 @@
   function isPriceCheckStale(value) {
     if (!value) return true;
     const date = new Date(`${value}T00:00:00`);
-    if (Number.isNaN(date.getTime())) return true;
+    if (Number.isNaN(date.getTime()) || date.getTime() > Date.now()) return true;
     return (Date.now() - date.getTime()) > 30 * 24 * 60 * 60 * 1000;
+  }
+
+  function isProductPriceCheckStale(product) {
+    const pricedOffers = (product.offers || []).filter((offer) => String(offer.price || '').trim());
+    if (pricedOffers.length) return pricedOffers.some((offer) => isPriceCheckStale(offer.priceCheckedAt));
+    return isPriceCheckStale(product.priceCheckedAt);
   }
 
   function updateStats() {
@@ -272,7 +335,7 @@
     $('stat-hidden').textContent = String(products.filter((product) => !product.active).length);
     $('count-all').textContent = String(products.length);
     $('stat-depts').textContent = String(new Set(products.map((product) => product.department)).size);
-    $('stat-review').textContent = String(products.filter((product) => product.active && (!product.url || isPriceCheckStale(product.priceCheckedAt))).length);
+    $('stat-review').textContent = String(products.filter((product) => product.active && (!product.url || isProductPriceCheckStale(product))).length);
     const visible = products.filter((product) => product.active).length;
     $('store-count').textContent = `${visible} active · local draft`;
   }
@@ -302,13 +365,15 @@
       const image = escapeHTML(productImage(product));
       const id = escapeHTML(product.id);
       const sellerBrand = [product.brand, product.seller].filter(Boolean).map(escapeHTML).join(' / ') || '—';
-      const reviewFlags = [!product.url ? 'Missing product link' : '', !product.priceCheckedAt ? 'Price not date-checked' : isPriceCheckStale(product.priceCheckedAt) ? 'Price check older than 30 days' : ''].filter(Boolean).join(' · ');
+      const sourceCount = Array.isArray(product.offers) ? product.offers.length : (product.url ? 1 : 0);
+      const priceReview = isProductPriceCheckStale(product);
+      const reviewFlags = [!product.url ? 'Missing product link' : '', priceReview ? 'Retailer price needs a recent check' : ''].filter(Boolean).join(' · ');
       return `<tr>
         <td data-label="Select" class="select-col"><input class="row-select" data-select="${id}" type="checkbox" aria-label="Select ${escapeHTML(product.name)}" ${selectedIds.has(product.id) ? 'checked' : ''}></td>
         <td data-label="Product"><div class="table-product"><img src="${image}" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/catalog-${product.department}.svg'"><div><b>${escapeHTML(product.name)}</b><small>${escapeHTML(product.category || 'Uncategorized')}${product.model ? ` · ${escapeHTML(product.model)}` : ''}${product.featured ? ' · Featured' : ''}</small></div></div></td>
         <td data-label="Department"><span class="department-pill ${product.department}">${escapeHTML(DEPARTMENTS[product.department])}</span></td>
-        <td data-label="Price" class="price-cell">${product.price ? escapeHTML(product.price) : '<span class="price-empty">Not set</span>'}${product.priceCheckedAt ? `<small class="needs-link">Checked ${escapeHTML(product.priceCheckedAt)}</small>` : ''}</td>
-        <td data-label="Brand / seller" class="retailer-cell">${sellerBrand}</td>
+        <td data-label="Price" class="price-cell">${product.price ? escapeHTML(product.price) : '<span class="price-empty">Not set</span>'}${product.priceCheckedAt ? `<small class="needs-link">Checked ${escapeHTML(product.priceCheckedAt)}</small>` : (product.offers || []).some((offer) => offer.priceCheckedAt) ? `<small class="needs-link">Retailer dates recorded</small>` : ''}</td>
+        <td data-label="Brand / seller" class="retailer-cell">${sellerBrand}<small class="needs-link">${sourceCount} retailer/source link${sourceCount === 1 ? '' : 's'}</small></td>
         <td data-label="Availability"><span class="availability-pill ${escapeHTML(product.availability)}">${escapeHTML(AVAILABILITY_LABELS[product.availability] || 'Check seller')}</span></td>
         <td data-label="Status"><span class="status-pill ${statusClass}"><i></i>${statusText}</span>${reviewFlags ? `<small class="needs-link">${escapeHTML(reviewFlags)}</small>` : ''}</td>
         <td data-label="Actions"><div class="row-actions"><button class="row-action edit" data-edit="${id}" type="button">Edit</button><button class="row-action" data-duplicate="${id}" type="button">Copy</button><button class="row-action" data-toggle="${id}" type="button">${product.active ? 'Hide' : 'Show'}</button><button class="row-action delete" data-delete="${id}" type="button" aria-label="Delete ${escapeHTML(product.name)}">Delete</button></div></td>
@@ -410,6 +475,101 @@
     preview.append(image);
   }
 
+  function addOfferRow(offer = {}) {
+    const host = $('affiliate-offers-list');
+    const row = document.createElement('div');
+    row.className = 'affiliate-offer-row';
+    const rowId = tidyText(offer.id, 100) || makeId();
+    row.dataset.offerId = rowId;
+    row.innerHTML = `
+      <div class="offer-row-head"><b>Retailer link</b><button class="offer-remove" type="button" data-offer-remove aria-label="Remove retailer link">Remove</button></div>
+      <div class="offer-row-grid">
+        <label><span>Retailer / source name</span><input type="text" data-offer-field="retailer" maxlength="100" placeholder="Retailer name" /></label>
+        <label><span>Original product page (for import)</span><input type="url" inputmode="url" data-offer-field="sourceUrl" placeholder="https://retailer.com/product" /></label>
+        <label class="offer-url-field"><span>Customer / affiliate link</span><input type="url" inputmode="url" data-offer-field="url" placeholder="https://retailer.com/product?tag=yourtag" /></label>
+        <label><span>Price at this retailer (optional)</span><input type="text" data-offer-field="price" maxlength="40" placeholder="$29.99" /></label>
+        <label><span>Price checked</span><input type="date" data-offer-field="priceCheckedAt" /></label>
+        <label><span>Availability</span><select data-offer-field="availability"><option value="check">Check seller</option><option value="in-stock">Listed in stock</option><option value="out-of-stock">Listed out of stock</option><option value="preorder">Pre-order</option><option value="discontinued">Discontinued</option></select></label>
+      </div>
+      <div class="offer-row-foot">
+        <label class="offer-check"><input type="checkbox" data-offer-field="affiliate" /> Affiliate / tracking link</label>
+        <label class="offer-check offer-primary"><input type="radio" name="primary-affiliate-offer" data-offer-field="primary" value="${escapeHTML(rowId)}" /> Main link</label>
+      </div>`;
+    row.querySelector('[data-offer-field="retailer"]').value = tidyText(offer.retailer || offer.label || '', 100);
+    row.querySelector('[data-offer-field="sourceUrl"]').value = safeExternalURL(offer.sourceUrl || offer.source_url || offer.productPageUrl || '');
+    row.querySelector('[data-offer-field="url"]').value = safeExternalURL(offer.url || '');
+    row.querySelector('[data-offer-field="price"]').value = tidyText(offer.price || '', 40);
+    row.querySelector('[data-offer-field="priceCheckedAt"]').max = localDateString();
+    row.querySelector('[data-offer-field="priceCheckedAt"]').value = /^\d{4}-\d{2}-\d{2}$/.test(String(offer.priceCheckedAt || '')) ? String(offer.priceCheckedAt) : '';
+    row.querySelector('[data-offer-field="availability"]').value = ['check','in-stock','out-of-stock','preorder','discontinued'].includes(offer.availability) ? offer.availability : 'check';
+    row.querySelector('[data-offer-field="affiliate"]').checked = offer.affiliate === true;
+    row.querySelector('[data-offer-field="primary"]').checked = offer.primary === true || host.children.length === 0;
+    row.querySelector('[data-offer-field="url"]').addEventListener('change', () => {
+      const retailer = row.querySelector('[data-offer-field="retailer"]');
+      const customerURL = row.querySelector('[data-offer-field="url"]').value;
+      if (!retailer.value.trim()) retailer.value = hostnameLabel(customerURL);
+      const sourceField = row.querySelector('[data-offer-field="sourceUrl"]');
+      if (!sourceField.value.trim()) sourceField.value = customerURL;
+      formDirty = true;
+    });
+    row.querySelectorAll('input').forEach((input) => input.addEventListener('input', () => { formDirty = true; }));
+    row.querySelectorAll('input[type="radio"],input[type="checkbox"]').forEach((input) => input.addEventListener('change', () => { formDirty = true; }));
+    row.querySelector('[data-offer-remove]').addEventListener('click', () => {
+      if (host.children.length === 1) {
+        row.querySelectorAll('input').forEach((input) => { if (input.type === 'checkbox' || input.type === 'radio') input.checked = false; else input.value = ''; });
+        row.querySelector('[data-offer-field="primary"]').checked = true;
+      } else {
+        const wasPrimary = row.querySelector('[data-offer-field="primary"]').checked;
+        row.remove();
+        if (wasPrimary) host.querySelector('[data-offer-field="primary"]')?.click();
+      }
+      formDirty = true;
+    });
+    host.append(row);
+    return row;
+  }
+
+  function renderOfferRows(offers) {
+    const host = $('affiliate-offers-list');
+    host.replaceChildren();
+    const valid = Array.isArray(offers) ? offers : [];
+    if (!valid.length) addOfferRow({ primary: true });
+    else valid.slice(0, 12).forEach((offer, index) => addOfferRow({ ...offer, primary: offer.primary || index === 0 }));
+  }
+
+  function readOffersFromForm() {
+    const rows = [...$('affiliate-offers-list').querySelectorAll('.affiliate-offer-row')];
+    if (rows.length > 12) throw new Error('A product can have up to 12 retailer/source links. Remove extras before saving.');
+    const offers = [];
+    rows.forEach((row) => {
+      const urlInput = row.querySelector('[data-offer-field="url"]');
+      const rawURL = urlInput.value.trim();
+      if (!rawURL) return;
+      const url = safeExternalURL(rawURL);
+      if (!url) throw new Error('Every retailer link must be a valid HTTPS URL. Remove or correct any invalid link.');
+      const rawSourceURL = row.querySelector('[data-offer-field="sourceUrl"]').value.trim();
+      const sourceUrl = rawSourceURL ? safeExternalURL(rawSourceURL) : '';
+      if (rawSourceURL && !sourceUrl) throw new Error('Every original product-page URL must be a valid HTTPS URL.');
+      const checkedAt = row.querySelector('[data-offer-field="priceCheckedAt"]').value || '';
+      if (checkedAt && checkedAt > localDateString()) throw new Error('A retailer price-check date cannot be in the future.');
+      offers.push({
+        id: row.dataset.offerId || makeId(),
+        retailer: tidyText(row.querySelector('[data-offer-field="retailer"]').value, 100) || hostnameLabel(url),
+        sourceUrl,
+        url,
+        price: tidyText(row.querySelector('[data-offer-field="price"]').value, 40),
+        priceCheckedAt: row.querySelector('[data-offer-field="priceCheckedAt"]').value || '',
+        availability: row.querySelector('[data-offer-field="availability"]').value,
+        affiliate: row.querySelector('[data-offer-field="affiliate"]').checked,
+        primary: row.querySelector('[data-offer-field="primary"]').checked
+      });
+    });
+    if (offers.length && !offers.some((offer) => offer.primary)) offers[0].primary = true;
+    let chosen = false;
+    offers.forEach((offer) => { offer.primary = Boolean(offer.primary && !chosen); if (offer.primary) chosen = true; });
+    return offers;
+  }
+
   function openDialog() {
     formDirty = false;
     $('product-dialog').showModal();
@@ -434,6 +594,12 @@
     $('dialog-subtitle').textContent = 'Enter details for the exact item you want to list.';
     $('save-product').textContent = 'Save product';
     $('remove-image').hidden = true;
+    $('scrape-source-url').value = '';
+    $('scrape-click-url').value = '';
+    metadataSourceUrl = '';
+    metadataImportedAt = '';
+    $('scrape-feedback').textContent = 'Imports common page metadata and Product JSON-LD from supported public product pages. It can find titles, descriptions, product photos, brand, model, SKU/GTIN, specifications, ratings, price and availability when exposed. The free endpoint currently advertises up to 25 requests per day; retailers can block extraction or omit fields. Manual entry remains available.';
+    renderOfferRows([]);
     formDirty = false;
     showPlaceholder();
   }
@@ -464,7 +630,11 @@
     $('priceCheckedAt').value = product.priceCheckedAt || '';
     $('shippingNote').value = product.shippingNote || '';
     $('imageAlt').value = product.imageAlt || '';
-    $('url').value = product.url;
+    $('url').value = product.url || '';
+    $('scrape-source-url').value = product.sourceUrl || '';
+    metadataSourceUrl = product.sourceUrl || '';
+    metadataImportedAt = product.scrapedAt || '';
+    renderOfferRows(product.offers?.length ? product.offers : (product.url ? [{ retailer: product.seller || hostnameLabel(product.url), url: product.url, price: product.price, primary: true, affiliate: false }] : []));
     $('image').value = product.image && !product.image.startsWith('data:') && !product.image.startsWith('assets/') ? product.image : '';
     selectedImage = product.image.startsWith('data:') ? product.image : '';
     originalImage = product.image.startsWith('assets/') || product.image.startsWith('images/') ? product.image : '';
@@ -479,11 +649,10 @@
   }
 
   function validateForm() {
-    const url = $('url').value.trim();
+    const offers = readOffersFromForm();
     const imageURL = $('image').value.trim();
-    if (url && !safeExternalURL(url)) throw new Error('Product page must be a valid HTTPS link.');
     if (imageURL && !safeExternalURL(imageURL)) throw new Error('Image URL must be a valid HTTPS link.');
-    if ($('active').value === 'true' && !safeExternalURL(url)) throw new Error('Add a valid HTTPS product page link or save this item as a draft.');
+    if ($('active').value === 'true' && offers.length === 0) throw new Error('Add at least one valid HTTPS retailer/product link or save this item as a draft.');
     const checked = $('priceCheckedAt').value;
     if (checked && (!/^\d{4}-\d{2}-\d{2}$/.test(checked) || Number.isNaN(new Date(`${checked}T00:00:00`).getTime()) || checked > localDateString())) throw new Error('The price/availability check date cannot be in the future.');
     if (products.length >= MAX_PRODUCTS && !$('edit-id').value) throw new Error(`The catalog is limited to ${MAX_PRODUCTS} products.`);
@@ -495,6 +664,8 @@
     const department = $('department').value;
     const existingId = $('edit-id').value;
     const existing = products.find((item) => item.id === existingId);
+    const offers = readOffersFromForm();
+    const primaryOffer = offers.find((offer) => offer.primary) || offers[0];
     return {
       id: existingId || makeId(),
       name,
@@ -502,7 +673,7 @@
       category: tidyText($('category').value, 60),
       model: tidyText($('model').value, 80),
       brand: tidyText($('brand').value, 80),
-      seller: tidyText($('seller').value, 100),
+      seller: tidyText($('seller').value, 100) || tidyText(primaryOffer?.retailer, 100),
       description: tidyText($('description').value, 900),
       checklist: tidyText($('checklist').value, 1200),
       tags: tidyText($('tags').value, 240).split(',').map((tag) => tidyText(tag, 32)).filter(Boolean).slice(0, 12),
@@ -511,7 +682,10 @@
       condition: $('condition').value,
       priceCheckedAt: $('priceCheckedAt').value || '',
       shippingNote: tidyText($('shippingNote').value, 180),
-      url: safeExternalURL($('url').value),
+      url: primaryOffer?.url || '',
+      offers,
+      sourceUrl: metadataSourceUrl || safeExternalURL($('scrape-source-url').value) || existing?.sourceUrl || '',
+      scrapedAt: metadataImportedAt || existing?.scrapedAt || '',
       image: selectedImage || safeImageValue($('image').value) || originalImage,
       imageAlt: tidyText($('imageAlt').value, 160),
       active: $('active').value === 'true',
@@ -519,6 +693,339 @@
       createdAt: existing?.createdAt || new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
+  }
+
+  function cleanImportedText(value, max = 900) {
+    return tidyText(String(value ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '), max);
+  }
+
+  function isPublicHttpUrl(value) {
+    const safe = safeExternalURL(value);
+    if (!safe) return '';
+    try {
+      const parsed = new URL(safe);
+      const host = parsed.hostname.toLowerCase();
+      if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host === '::1' || host === '[::1]') return '';
+      if (/^(127\.|10\.|0\.|192\.168\.)/.test(host)) return '';
+      const match = /^172\.(\d{1,2})\./.exec(host);
+      if (match && Number(match[1]) >= 16 && Number(match[1]) <= 31) return '';
+      if (host === '169.254.169.254') return '';
+      return parsed.href;
+    } catch { return ''; }
+  }
+
+  function parseJsonLdBlob(raw, output = []) {
+    if (raw == null) return output;
+    if (Array.isArray(raw)) { raw.forEach((entry) => parseJsonLdBlob(entry, output)); return output; }
+    if (typeof raw === 'object') {
+      if (raw.html || raw.value) parseJsonLdBlob(raw.html || raw.value, output);
+      else output.push(raw);
+      return output;
+    }
+    const text = String(raw).trim();
+    if (!text) return output;
+    const scriptMatches = [...text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+    const candidates = scriptMatches.length ? scriptMatches.map((match) => match[1].trim()) : [text];
+    candidates.forEach((candidate) => {
+      try { output.push(JSON.parse(candidate)); }
+      catch {
+        const first = candidate.indexOf('{');
+        const last = candidate.lastIndexOf('}');
+        if (first >= 0 && last > first) { try { output.push(JSON.parse(candidate.slice(first, last + 1))); } catch { /* Invalid structured data is ignored. */ } }
+      }
+    });
+    return output;
+  }
+
+  function findProductSchema(raw) {
+    const roots = parseJsonLdBlob(raw);
+    const found = [];
+    const visited = new Set();
+    function walk(value, depth = 0) {
+      if (!value || typeof value !== 'object' || depth > 12 || visited.has(value)) return;
+      visited.add(value);
+      if (Array.isArray(value)) { value.forEach((entry) => walk(entry, depth + 1)); return; }
+      const types = Array.isArray(value['@type']) ? value['@type'] : [value['@type'] || ''];
+      if (types.some((type) => /(^|\/)(Product|ProductGroup|IndividualProduct)$/i.test(String(type)))) found.push(value);
+      Object.values(value).forEach((entry) => { if (entry && typeof entry === 'object') walk(entry, depth + 1); });
+    }
+    roots.forEach((root) => walk(root));
+    return found.find((item) => /Product/i.test((Array.isArray(item['@type']) ? item['@type'] : [item['@type']]).join(' '))) || found[0] || null;
+  }
+
+  function schemaText(value) {
+    if (Array.isArray(value)) return schemaText(value[0]);
+    if (typeof value === 'string' || typeof value === 'number') return cleanImportedText(value, 900);
+    if (value && typeof value === 'object') return cleanImportedText(value.name || value['@id'] || value.value || '', 900);
+    return '';
+  }
+
+  function schemaImage(value) {
+    const candidates = Array.isArray(value) ? value : [value];
+    for (const candidate of candidates) {
+      const raw = typeof candidate === 'string' ? candidate : candidate && typeof candidate === 'object'
+        ? (candidate.url || candidate.contentUrl || candidate['@id'] || '') : '';
+      const imageURL = safeExternalURL(raw);
+      if (imageURL) return imageURL;
+    }
+    return '';
+  }
+
+  function schemaOffer(product) {
+    let offers = product?.offers || product?.offer || null;
+    if (Array.isArray(offers)) offers = offers.find((item) => item && (item.price != null || item.lowPrice != null || item.availability)) || offers[0];
+    if (offers && offers.offers && offers.price == null) {
+      const nested = Array.isArray(offers.offers) ? offers.offers : [offers.offers];
+      offers = nested.find((item) => item && (item.price != null || item.lowPrice != null || item.availability)) || nested[0] || offers;
+    }
+    let priceSpec = offers?.priceSpecification || {};
+    if (Array.isArray(priceSpec)) priceSpec = priceSpec[0] || {};
+    const currency = offers?.priceCurrency || priceSpec.priceCurrency || '';
+    const low = offers?.lowPrice;
+    const high = offers?.highPrice;
+    let price = offers?.price ?? priceSpec.price ?? low ?? '';
+    if (price === low && high != null && String(high) !== String(low)) price = `${low}–${high}`;
+    const availabilityRaw = String(offers?.availability || '').toLowerCase();
+    let availability = 'check';
+    if (availabilityRaw.includes('instock') || availabilityRaw.includes('limitedavailability')) availability = 'in-stock';
+    else if (availabilityRaw.includes('outofstock') || availabilityRaw.includes('soldout')) availability = 'out-of-stock';
+    else if (availabilityRaw.includes('preorder')) availability = 'preorder';
+    else if (availabilityRaw.includes('discontinued')) availability = 'discontinued';
+    return { price: price !== '' ? `${currency ? `${currency} ` : ''}${price}` : '', availability, seller: schemaText(offers?.seller), condition: String(offers?.itemCondition || '').toLowerCase().includes('used') ? 'used' : (String(offers?.itemCondition || '').toLowerCase().includes('new') ? 'new' : 'unspecified') };
+  }
+
+  function schemaMeasure(value) {
+    if (value == null) return '';
+    if (typeof value === 'string' || typeof value === 'number') return String(value);
+    const amount = value.value ?? value.name ?? '';
+    const unit = value.unitText || value.unitCode || '';
+    return [amount, unit].filter(Boolean).join(' ');
+  }
+
+  function schemaSpecifications(product) {
+    if (!product) return '';
+    const fields = [
+      ['Material', schemaText(product.material)], ['Color', schemaText(product.color)],
+      ['Size', schemaText(product.size)], ['Weight', schemaMeasure(product.weight)],
+      ['Dimensions', [schemaMeasure(product.width), schemaMeasure(product.height), schemaMeasure(product.depth)].filter(Boolean).join(' × ')],
+      ['Model', schemaText(product.model)], ['MPN', schemaText(product.mpn)],
+      ['SKU', schemaText(product.sku)], ['GTIN / UPC / EAN', schemaText(product.gtin13 || product.gtin14 || product.gtin12 || product.gtin8)],
+      ['Manufacturer', schemaText(product.manufacturer)]
+    ].filter(([, value]) => value);
+    const aggregateRating = product.aggregateRating && typeof product.aggregateRating === 'object' ? product.aggregateRating : null;
+    if (aggregateRating?.ratingValue != null) {
+      const ratingValue = schemaText(aggregateRating.ratingValue);
+      const bestRating = schemaText(aggregateRating.bestRating) || '5';
+      const reviewCount = schemaText(aggregateRating.reviewCount || aggregateRating.ratingCount);
+      fields.push(['Customer rating shown on source page', `${ratingValue}/${bestRating}${reviewCount ? ` (${reviewCount} ratings/reviews)` : ''}`]);
+    }
+    const extras = Array.isArray(product.additionalProperty) ? product.additionalProperty : (product.additionalProperty ? [product.additionalProperty] : []);
+    extras.slice(0, 12).forEach((entry) => {
+      if (!entry || typeof entry !== 'object') return;
+      const label = schemaText(entry.name);
+      const value = schemaMeasure(entry.value ?? entry.valueReference);
+      if (label && value && !fields.some(([existing]) => existing.toLowerCase() === label.toLowerCase())) fields.push([label, value]);
+    });
+    return fields.map(([label, value]) => `${label}: ${value}`).join(' · ').slice(0, 1200);
+  }
+
+  function autoDepartment(text) {
+    const value = String(text || '').toLowerCase();
+    if (/shooting|range bag|ear protection|hearing protection|shooting glasses|target stand|shooting mat/.test(value)) return 'range';
+    if (/hunting|game bag|field dressing|binocular|treestand|field clothing/.test(value)) return 'field';
+    if (/survival|emergency|first aid|water storage|compass|navigation|preparedness/.test(value)) return 'ready';
+    return 'camp';
+  }
+
+  function setImportedField(id, value) {
+    const field = $(id);
+    const cleaned = cleanImportedText(value, field?.maxLength > 0 ? field.maxLength : 900);
+    if (field && cleaned && !field.value.trim()) {
+      field.value = cleaned;
+      return true;
+    }
+    return false;
+  }
+
+  function ensureOfferRowForImport(clickUrl, sourceUrl) {
+    const host = $('affiliate-offers-list');
+    const rows = [...host.querySelectorAll('.affiliate-offer-row')];
+    let row = rows.find((entry) => entry.querySelector('[data-offer-field="url"]').value.trim() === clickUrl);
+    if (!row) {
+      const blankRow = rows.find((entry) => !entry.querySelector('[data-offer-field="url"]').value.trim());
+      if (!blankRow && rows.length >= 12) throw new Error('This product already has the maximum of 12 retailer/source links. Remove one before adding another.');
+      row = blankRow || addOfferRow({ primary: rows.length === 0 });
+    }
+    const retailerField = row.querySelector('[data-offer-field="retailer"]');
+    const sourceField = row.querySelector('[data-offer-field="sourceUrl"]');
+    const urlField = row.querySelector('[data-offer-field="url"]');
+    sourceField.value = sourceUrl;
+    if (!urlField.value.trim()) urlField.value = clickUrl;
+    if (!retailerField.value.trim()) retailerField.value = hostnameLabel(sourceUrl);
+    const affiliateField = row.querySelector('[data-offer-field="affiliate"]');
+    if (clickUrl !== sourceUrl) affiliateField.checked = true;
+    const primaryInputs = [...host.querySelectorAll('[data-offer-field="primary"]')];
+    if (!primaryInputs.some((input) => input.checked)) row.querySelector('[data-offer-field="primary"]').checked = true;
+    $('url').value = clickUrl;
+    metadataSourceUrl = sourceUrl;
+    formDirty = true;
+    return row;
+  }
+
+  function importedMetaValue(value) {
+    if (value == null) return '';
+    if (typeof value === 'object') return cleanImportedText(value.value ?? value.text ?? value.name ?? value.url ?? '', 300);
+    return cleanImportedText(value, 300);
+  }
+
+  function importedPrice(schemaPrice, data) {
+    if (schemaPrice) return schemaPrice;
+    const amount = importedMetaValue(data.productPriceFallback || data.productPriceMeta || data.productPriceItem || data.productPriceText);
+    if (!amount) return '';
+    const currency = importedMetaValue(data.productPriceCurrency);
+    const cleanedAmount = amount.replace(/\s+/g, ' ').trim();
+    return currency && !cleanedAmount.toUpperCase().includes(currency.toUpperCase()) ? `${currency} ${cleanedAmount}` : cleanedAmount;
+  }
+
+  async function fetchProductDetails() {
+    const sourceUrl = isPublicHttpUrl($('scrape-source-url').value);
+    const clickUrl = isPublicHttpUrl($('scrape-click-url').value) || sourceUrl;
+    if (!sourceUrl) { $('scrape-feedback').textContent = 'Enter a valid public HTTPS product page. Private/local addresses are not supported.'; return; }
+    if ($('scrape-click-url').value.trim() && !isPublicHttpUrl($('scrape-click-url').value)) { $('scrape-feedback').textContent = 'The customer/affiliate link must also be a valid public HTTPS URL.'; return; }
+
+    let offerRow;
+    try {
+      offerRow = ensureOfferRowForImport(clickUrl, sourceUrl);
+    } catch (error) {
+      $('scrape-feedback').className = 'import-feedback error';
+      $('scrape-feedback').textContent = error.message;
+      return;
+    }
+
+    const sourceHost = new URL(sourceUrl).hostname.toLowerCase().replace(/^www\./, '');
+    if (sourceHost === 'amzn.to' || /(^|\.)amazon\./.test(sourceHost)) {
+      const retailer = hostnameLabel(sourceUrl);
+      offerRow.querySelector('[data-offer-field="retailer"]').value = retailer;
+      $('seller').value = $('seller').value.trim() || retailer;
+      $('scrape-feedback').className = 'import-feedback';
+      $('scrape-feedback').textContent = 'Amazon link added to this product. This importer does not copy Amazon product photos, descriptions or price data. Use Amazon-approved Product Advertising Content tools or assets and links you are authorized to publish; enter your own permitted product description and photo manually.';
+      return;
+    }
+
+    const button = $('fetch-product-details');
+    button.disabled = true;
+    button.textContent = 'Fetching page…';
+    $('scrape-feedback').className = 'import-feedback loading';
+    $('scrape-feedback').textContent = 'Product link added. Reading page metadata and product structured data…';
+    const apiURL = new URL('https://api.microlink.io/');
+    apiURL.searchParams.set('url', sourceUrl);
+    apiURL.searchParams.set('meta', 'true');
+    apiURL.searchParams.set('data.productJsonLd.selectorAll', 'script[type="application/ld+json"]');
+    apiURL.searchParams.set('data.productJsonLd.attr', 'html');
+    apiURL.searchParams.set('data.productPriceCurrency.selector', 'meta[property="product:price:currency"], meta[property="og:price:currency"]');
+    apiURL.searchParams.set('data.productPriceCurrency.attr', 'content');
+    // Product price: try common structured/meta fields before the visible itemprop field.
+    apiURL.searchParams.set('data.productPriceFallback.0.selector', 'meta[property="product:price:amount"]');
+    apiURL.searchParams.set('data.productPriceFallback.0.attr', 'content');
+    apiURL.searchParams.set('data.productPriceFallback.0.type', 'number');
+    apiURL.searchParams.set('data.productPriceFallback.1.selector', 'meta[itemprop="price"]');
+    apiURL.searchParams.set('data.productPriceFallback.1.attr', 'content');
+    apiURL.searchParams.set('data.productPriceFallback.1.type', 'number');
+    apiURL.searchParams.set('data.productPriceFallback.2.selector', '[itemprop="price"]');
+    apiURL.searchParams.set('data.productPriceFallback.2.attr', 'text');
+    apiURL.searchParams.set('data.productPriceFallback.2.type', 'number');
+    // Many product pages expose item properties as either a meta content attribute or visible text.
+    for (const [field, selector] of [['productSku', '[itemprop="sku"]'], ['productMpn', '[itemprop="mpn"]'], ['productBrand', '[itemprop="brand"]'], ['productMaterial', '[itemprop="material"]'], ['productColor', '[itemprop="color"]'], ['productSize', '[itemprop="size"]'], ['productModel', '[itemprop="model"]'], ['productGtin', '[itemprop="gtin13"], [itemprop="gtin12"], [itemprop="gtin14"]'], ['productManufacturer', '[itemprop="manufacturer"]']]) {
+      apiURL.searchParams.set(`data.${field}.0.selector`, `meta${selector}`);
+      apiURL.searchParams.set(`data.${field}.0.attr`, 'content');
+      apiURL.searchParams.set(`data.${field}.1.selector`, selector);
+      apiURL.searchParams.set(`data.${field}.1.attr`, 'text');
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30000);
+    try {
+      const response = await fetch(apiURL.toString(), { method: 'GET', headers: { Accept: 'application/json' }, signal: controller.signal });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok || payload.status && payload.status !== 'success') {
+        const code = payload.code || payload.data?.code || '';
+        const message = payload.message || payload.data?.message || `Metadata service returned HTTP ${response.status}.`;
+        if (response.status === 429 || code === 'ERATE') throw new Error('The free metadata service reached its daily request limit. The product link is still in the form; enter remaining details manually or retry after the quota resets.');
+        if (response.status === 401 || response.status === 403 || code === 'EAUTH') throw new Error('The metadata service rejected this request. The free public endpoint may be temporarily unavailable or require authentication. The product link is still saved in the form; continue manually. Never paste a private API key into this public website.');
+        if (code === 'EPROXYNEEDED') throw new Error('This retailer blocks the free metadata service. The product link is still in the form; enter details manually or use a permitted retailer feed/API.');
+        throw new Error(`${message} The product link is still in the form; complete any missing details manually.`);
+      }
+      const data = payload.data || {};
+      const schema = findProductSchema(data.productJsonLd || data.productJSONLD || data.jsonld);
+      const schemaOfferData = schemaOffer(schema);
+      const title = schemaText(schema?.name) || cleanImportedText(data.title || '', 120);
+      const description = schemaText(schema?.description) || cleanImportedText(data.description || '', 900);
+      const imageURL = schemaImage(schema?.image) || schemaImage(data.image) || '';
+      const brand = schemaText(schema?.brand) || schemaText(schema?.manufacturer) || importedMetaValue(data.productBrand) || importedMetaValue(data.productManufacturer);
+      const model = schemaText(schema?.model || schema?.mpn) || importedMetaValue(data.productModel) || importedMetaValue(data.productMpn);
+      const sku = schemaText(schema?.sku) || importedMetaValue(data.productSku) || importedMetaValue(data.productGtin);
+      const price = importedPrice(schemaOfferData.price, data);
+      const baseSpecifications = schemaSpecifications(schema);
+      const specificationText = [baseSpecifications,
+        sku && !baseSpecifications.toLowerCase().includes('sku:') ? `SKU: ${sku}` : '',
+        importedMetaValue(data.productMaterial) ? `Material: ${importedMetaValue(data.productMaterial)}` : '',
+        importedMetaValue(data.productColor) ? `Color: ${importedMetaValue(data.productColor)}` : '',
+        importedMetaValue(data.productSize) ? `Size: ${importedMetaValue(data.productSize)}` : ''
+      ].filter(Boolean).join(' · ').slice(0, 1200);
+      const retailer = schemaOfferData.seller || hostnameLabel(sourceUrl);
+      const canonicalUrl = safeExternalURL(data.url || sourceUrl) || sourceUrl;
+      let filled = 0;
+      if (setImportedField('name', title)) filled++;
+      if (setImportedField('description', description)) filled++;
+      if (setImportedField('brand', brand)) filled++;
+      if (setImportedField('model', model)) filled++;
+      if (setImportedField('checklist', specificationText)) filled++;
+      if (setImportedField('price', price)) filled++;
+      if (schemaOfferData.condition !== 'unspecified' && $('condition').value === 'unspecified') $('condition').value = schemaOfferData.condition;
+      if (price && !$('priceCheckedAt').value) $('priceCheckedAt').value = localDateString();
+      if (schemaOfferData.availability !== 'check' && $('availability').value === 'check') $('availability').value = schemaOfferData.availability;
+      if (schemaOfferData.seller && !$('seller').value.trim()) $('seller').value = schemaOfferData.seller;
+      if (imageURL && !$('image').value && !selectedImage && !originalImage) {
+        $('image').value = imageURL;
+        $('imageAlt').value = $('imageAlt').value || title || 'Product image';
+        setImagePreview(imageURL);
+        filled++;
+      }
+      if (!$('category').value && schema?.category) setImportedField('category', schema.category);
+      if (!$('edit-id').value && $('department').value === 'camp') $('department').value = autoDepartment(`${title} ${description} ${schema?.category || ''}`);
+      $('range-scope-note').hidden = $('department').value !== 'range';
+      offerRow.querySelector('[data-offer-field="retailer"]').value = offerRow.querySelector('[data-offer-field="retailer"]').value.trim() || retailer;
+      if (price && !offerRow.querySelector('[data-offer-field="price"]').value.trim()) offerRow.querySelector('[data-offer-field="price"]').value = price;
+      if (price && !offerRow.querySelector('[data-offer-field="priceCheckedAt"]').value) offerRow.querySelector('[data-offer-field="priceCheckedAt"]').value = localDateString();
+      if (schemaOfferData.availability !== 'check' && offerRow.querySelector('[data-offer-field="availability"]').value === 'check') offerRow.querySelector('[data-offer-field="availability"]').value = schemaOfferData.availability;
+      metadataSourceUrl = canonicalUrl || sourceUrl;
+      metadataImportedAt = new Date().toISOString();
+      formDirty = true;
+      const misses = [];
+      if (!title) misses.push('name');
+      if (!description) misses.push('description');
+      if (!imageURL) misses.push('image');
+      if (!price) misses.push('price');
+      const statusParts = [`Fetched ${filled} empty field(s) from ${hostnameLabel(sourceUrl)}.`];
+      const quotaRemaining = response.headers.get('x-rate-limit-remaining');
+      const quotaLimit = response.headers.get('x-rate-limit-limit');
+      if (quotaRemaining !== null && quotaLimit !== null) statusParts.push(`Metadata requests remaining in this daily window: ${quotaRemaining} of ${quotaLimit}.`);
+      if (schema) statusParts.push('Product structured data found.');
+      else statusParts.push('No Product JSON-LD was found; page metadata and standard product fields were used.');
+      if (misses.length) statusParts.push(`Not exposed by the page: ${misses.join(', ')}.`);
+      statusParts.push('Review every imported field. The retailer link is retained, including affiliate tracking parameters. Confirm the link opens the intended product and only publish photos/text you are authorized to use.');
+      $('scrape-feedback').className = 'import-feedback success';
+      $('scrape-feedback').textContent = statusParts.join(' ');
+      setStatus(`Product details imported from ${hostnameLabel(sourceUrl)}. Review details and image permissions before saving.`, 'success', true);
+    } catch (error) {
+      $('scrape-feedback').className = 'import-feedback error';
+      $('scrape-feedback').textContent = error.name === 'AbortError'
+        ? 'The metadata request timed out. This retailer may be slow or block automated reads. The product link is still in the form; enter the fields manually or retry the URL.'
+        : `${error.message} The product editor is still available for manual entry.`;
+    } finally {
+      clearTimeout(timer);
+      button.disabled = false;
+      button.innerHTML = '<span aria-hidden="true">↧</span> Fetch details';
+    }
   }
 
   async function compressImage(file) {
@@ -644,13 +1151,13 @@
   }
 
   function exportCSV() {
-    const headers = ['id', 'name', 'department', 'category', 'model', 'brand', 'seller', 'description', 'checklist', 'tags', 'price', 'availability', 'condition', 'priceCheckedAt', 'shippingNote', 'url', 'image', 'imageAlt', 'active', 'featured', 'createdAt', 'updatedAt'];
+    const headers = ['id', 'name', 'department', 'category', 'model', 'brand', 'seller', 'description', 'checklist', 'tags', 'price', 'availability', 'condition', 'priceCheckedAt', 'shippingNote', 'url', 'offers', 'sourceUrl', 'scrapedAt', 'image', 'imageAlt', 'active', 'featured', 'createdAt', 'updatedAt'];
     const rows = [headers.join(',')];
     products.forEach((product) => {
       rows.push(headers.map((key) => {
         let value = product[key] ?? '';
         if (key === 'image' && String(value).startsWith('data:')) value = '';
-        if (Array.isArray(value)) value = value.join(', ');
+        if (Array.isArray(value)) value = key === 'offers' ? JSON.stringify(value) : value.join(', ');
         return csvCell(value);
       }).join(','));
     });
@@ -675,7 +1182,7 @@
     if (quoted) throw new Error('CSV has an unmatched quotation mark.');
     if (value.length || row.length) { row.push(value.replace(/\r$/, '')); rows.push(row); }
     if (!rows.length) return [];
-    const headerAliases = { pricecheckedat: 'priceCheckedAt', price_checked_at: 'priceCheckedAt', shippingnote: 'shippingNote', shipping_note: 'shippingNote', imagealt: 'imageAlt', image_alt: 'imageAlt', createdat: 'createdAt', updatedat: 'updatedAt' };
+    const headerAliases = { pricecheckedat: 'priceCheckedAt', price_checked_at: 'priceCheckedAt', shippingnote: 'shippingNote', shipping_note: 'shippingNote', imagealt: 'imageAlt', image_alt: 'imageAlt', createdat: 'createdAt', updatedat: 'updatedAt', offers_json: 'offers', affiliatelinks: 'offers', affiliate_links: 'offers' };
     const headers = rows.shift().map((header) => {
       const lower = header.trim().toLowerCase();
       return headerAliases[lower] || lower;
@@ -688,6 +1195,9 @@
         cell = cell.replace(/^'(?=[\s\u0000]*[=+@\-])/, '');
         item[header] = cell;
       });
+      if (typeof item.offers === 'string' && item.offers.trim()) {
+        try { item.offers = JSON.parse(item.offers); } catch { item.offers = []; }
+      }
       if (headers.includes('active')) item.active = ['true', '1', 'yes', 'on'].includes(String(item.active ?? '').trim().toLowerCase());
       else item.active = false;
       if (headers.includes('featured')) item.featured = ['true', '1', 'yes', 'on'].includes(String(item.featured).trim().toLowerCase());
@@ -707,7 +1217,7 @@
       if (matchIndex >= 0) {
         const previous = merged[matchIndex];
         const provided = new Set(importResult.providedFields[importIndex] || []);
-        const fieldsToPreserveWhenOmitted = ['category','model','brand','seller','description','checklist','tags','price','availability','condition','priceCheckedAt','shippingNote','url','image','imageAlt','active','featured'];
+        const fieldsToPreserveWhenOmitted = ['category','model','brand','seller','description','checklist','tags','price','availability','condition','priceCheckedAt','shippingNote','url','offers','sourceUrl','scrapedAt','image','imageAlt','active','featured'];
         fieldsToPreserveWhenOmitted.forEach((field) => {
           if (!provided.has(field.toLowerCase())) incoming[field] = previous[field];
         });
@@ -852,6 +1362,11 @@
   });
   $('image-file').addEventListener('change', (event) => handleImageUpload(event.target.files?.[0]));
   $('remove-image').addEventListener('click', () => { formDirty = true; selectedImage = ''; originalImage = ''; $('image').value = ''; $('image-file').value = ''; $('remove-image').hidden = true; showPlaceholder(); });
+  $('add-affiliate-offer').addEventListener('click', () => {
+    if ($('affiliate-offers-list').children.length >= 12) { setStatus('A product can have up to 12 retailer/source links.', 'error'); return; }
+    addOfferRow({ primary: $('affiliate-offers-list').children.length === 0 }); formDirty = true;
+  });
+  $('fetch-product-details').addEventListener('click', fetchProductDetails);
   $('search-products').addEventListener('input', renderProducts);
   $('status-filter').addEventListener('change', renderProducts);
   $('sort-products').addEventListener('change', renderProducts);

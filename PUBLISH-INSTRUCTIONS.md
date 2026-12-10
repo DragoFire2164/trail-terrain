@@ -29,3 +29,10 @@ Set a public support email in `support-config.js` before inviting people to subm
 - If an uploaded photo is missing, re-upload it and export JSON again; CSV does not preserve embedded photos.
 - If the manager shows an old local draft, use **Reload published catalog** only after exporting a backup; it discards that browser's unexported edits.
 - This manager is not protected by a login. Do not treat its page URL or `noindex` setting as access control.
+
+
+## Product links and affiliate sources
+
+Each product can contain up to 12 `offers` entries. Each entry supports `retailer`, optional original product-page `sourceUrl`, customer-facing `url`, `price`, `priceCheckedAt`, `availability`, `affiliate` and `primary`. The public catalog displays one button per seller. Links marked affiliate are labeled and use `rel="sponsored nofollow"`. Do not remove tracking query parameters from affiliate links. The top-level `url` field remains the primary link for backwards compatibility.
+
+The manager's link-first importer uses Microlink's public free metadata endpoint, currently advertised at up to 25 requests/day. It may retrieve title, description, product photo, brand, model, identifiers, structured specifications, rating/review metadata, price, condition and availability when exposed. Extraction is not guaranteed. Amazon product photos, descriptions and prices are not scraped; use authorized Amazon content/API tools. Review all data and content/image rights before publishing.

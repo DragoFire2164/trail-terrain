@@ -44,3 +44,12 @@
 - Changed price-check date validation to use the visitor’s local calendar date and reject impossible/future dates.
 - Tightened HTTPS URL validation and corrected owner-page crawler handling; the manager remains noindex but is not protected by robots.txt or a login.
 - Added a dedicated social-sharing preview image, final publishing quick start and stricter safe-default CSV visibility behavior.
+
+## Affiliate-link importer update
+
+- Link-first product import uses Microlink metadata and Product JSON-LD where available.
+- Extracts title, description, image, brand, model, SKU/MPN/GTIN, category, product properties, rating/review information, seller, price and availability where exposed.
+- Supports up to 12 retailers per exact product, storing each source page URL separately from its customer-facing affiliate/tracking URL.
+- Preserves affiliate tracking query parameters and marks commission links for public disclosure.
+- Amazon links are retained but Amazon listing content is not scraped; use authorized Amazon content/API tools.
+- Corrected the current free metadata-endpoint quota note to up to 25 requests/day, subject to service changes.

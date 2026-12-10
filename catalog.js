@@ -43,13 +43,29 @@
         const department = aliases[String(item.department || 'camp').trim().toLowerCase()] || '';
         const availability = ['check', 'in-stock', 'out-of-stock', 'preorder', 'discontinued'].includes(item.availability) ? item.availability : 'check';
         const condition = ['new', 'used', 'refurbished', 'unspecified'].includes(item.condition) ? item.condition : 'unspecified';
+        const offersRaw = Array.isArray(item.offers) ? item.offers : (Array.isArray(item.affiliateLinks) ? item.affiliateLinks : []);
+        const offers = offersRaw.map((offer) => {
+          const offerUrl = validHttps(offer?.url || offer?.href || '');
+          if (!offerUrl) return null;
+          let retailer = String(offer.retailer || offer.seller || offer.label || '').trim().slice(0, 100);
+          if (!retailer) { try { retailer = new URL(offerUrl).hostname.replace(/^www\./i, ''); } catch { retailer = 'Retailer'; } }
+          return { retailer, url: offerUrl, price: String(offer.price || '').trim().slice(0, 40), priceCheckedAt: String(offer.priceCheckedAt || '').trim(), affiliate: offer.affiliate === true || offer.affiliate === 'true' || offer.affiliate === 1, primary: offer.primary === true || offer.primary === 'true' || offer.primary === 1 };
+        }).filter(Boolean);
+        if (!offers.length && validHttps(item.url || item.productUrl || '')) {
+          const legacyUrl = validHttps(item.url || item.productUrl || '');
+          let retailer = String(item.seller || item.retailer || '').trim();
+          if (!retailer) { try { retailer = new URL(legacyUrl).hostname.replace(/^www\./i, ''); } catch { retailer = 'Retailer'; } }
+          offers.push({ retailer, url: legacyUrl, price: String(item.price || ''), affiliate: false, primary: true });
+        }
+        const primaryOffer = offers.find((offer) => offer.primary) || offers[0];
+        if (primaryOffer) offers.forEach((offer) => { offer.primary = offer === primaryOffer; });
         return {
           id: String(item.id || ''), name: String(item.name || item.title).trim().slice(0, 120), department,
           category: String(item.category || '').trim().slice(0, 60), model: String(item.model || item.sku || '').trim().slice(0, 80),
           description: String(item.description || '').trim().slice(0, 900), checklist: String(item.checklist || item.specs || '').trim().slice(0, 1200),
           tags: Array.isArray(item.tags) ? item.tags.map(String).slice(0, 12) : String(item.tags || '').split(',').map((tag) => tag.trim()).filter(Boolean).slice(0, 12),
           price: String(item.price || '').trim().slice(0, 40), brand: String(item.brand || item.manufacturer || '').trim().slice(0, 80),
-          seller: String(item.seller || item.retailer || '').trim().slice(0, 100), url: validHttps(item.url || item.productUrl || ''),
+          seller: String(item.seller || item.retailer || '').trim().slice(0, 100), url: primaryOffer?.url || validHttps(item.url || item.productUrl || ''), offers,
           image: validImage(item.image || item.imageUrl || ''), imageAlt: String(item.imageAlt || item.image_alt || '').trim().slice(0, 160),
           availability, condition, priceCheckedAt: String(item.priceCheckedAt || '').trim(), shippingNote: String(item.shippingNote || '').trim().slice(0, 180),
           featured: item.featured === true || item.featured === 'true' || item.featured === 1,
@@ -105,19 +121,35 @@
     const status = make('span', `catalog-availability availability-${product.availability}`, AVAILABILITY[product.availability]);
     body.append(status);
     if (product.condition !== 'unspecified') body.append(make('small', 'catalog-note', `Condition: ${CONDITION[product.condition]}`));
-    const priceLine = make('div', 'catalog-price', product.price || 'Price not provided — check seller');
+    const offerPrices = (product.offers || []).filter((offer) => offer.price).length;
+    const priceText = product.offers?.length > 1
+      ? (offerPrices ? 'Compare retailer prices below' : 'Price varies — check each retailer')
+      : (product.price || product.offers?.find((offer) => offer.price)?.price || 'Price not provided — check seller');
+    const priceLine = make('div', 'catalog-price', priceText);
     body.append(priceLine);
-    if (product.priceCheckedAt && !isStale(product.priceCheckedAt)) body.append(make('small', 'catalog-note', `Price / availability last checked: ${checkedDate(product.priceCheckedAt)}. Confirm current details with the seller.`));
+    const pricedOffers = (product.offers || []).filter((offer) => offer.price);
+    const offerChecksFresh = pricedOffers.length && pricedOffers.every((offer) => !isStale(offer.priceCheckedAt || product.priceCheckedAt));
+    if (pricedOffers.length) body.append(make('small', `catalog-note${offerChecksFresh ? '' : ' catalog-note-warning'}`, offerChecksFresh ? 'Retailer prices have recent check dates. Confirm the live price with each seller.' : 'One or more retailer prices need a fresh check. Confirm with each seller.'));
+    else if (product.priceCheckedAt && !isStale(product.priceCheckedAt)) body.append(make('small', 'catalog-note', `Price / availability last checked: ${checkedDate(product.priceCheckedAt)}. Confirm current details with the seller.`));
     else if (product.priceCheckedAt) body.append(make('small', 'catalog-note catalog-note-warning', `Last checked ${checkedDate(product.priceCheckedAt)} — this may be out of date. Confirm with the seller.`));
     else body.append(make('small', 'catalog-note catalog-note-warning', 'Price / availability not recently verified. Confirm with the seller.'));
     if (product.shippingNote) body.append(make('small', 'catalog-note', `Shipping note: ${product.shippingNote}`));
     const actions = make('div', 'catalog-actions');
-    const link = make('a', '', 'View exact product ↗');
-    link.href = product.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+    const offers = product.offers?.length ? product.offers : (product.url ? [{ retailer: product.seller || 'Retailer', url: product.url, price: product.price, affiliate: false, primary: true }] : []);
+    offers.slice(0, 12).forEach((offer) => {
+      const link = make('a', 'catalog-offer-link', `Shop at ${offer.retailer || 'retailer'} ↗`);
+      link.href = offer.url; link.target = '_blank';
+      link.rel = offer.affiliate ? 'sponsored nofollow noopener noreferrer' : 'noopener noreferrer';
+      if (offer.price) link.append(make('span', 'offer-price-label', offer.price));
+      if (offer.priceCheckedAt) link.append(make('small', 'offer-price-date', `Checked ${checkedDate(offer.priceCheckedAt) || 'date not verified'}`));
+      if (offer.affiliate) link.append(make('small', 'offer-affiliate-note', 'Affiliate link'));
+      actions.append(link);
+    });
+    if (offers.length > 1) actions.prepend(make('small', 'offers-heading', 'Compare retailers'));
     const report = make('a', 'catalog-report-link', 'Report a listing issue');
     const reportParams = new URLSearchParams({ type: 'Incorrect product information', product: product.name, url: product.url });
     report.href = `help.html?${reportParams.toString()}#complaint-form`;
-    actions.append(link, report); body.append(actions);
+    actions.append(report); body.append(actions);
     card.append(imageWrap, body);
     return card;
   }
@@ -125,7 +157,7 @@
     const query = (search?.value || '').trim().toLowerCase();
     const availability = availabilityControl?.value || 'all';
     const shown = products.filter((product) => {
-      const searchable = [product.name, product.category, product.description, product.brand, product.seller, product.model, product.checklist, product.price, ...product.tags, DEPARTMENTS[product.department]].join(' ').toLowerCase();
+      const searchable = [product.name, product.category, product.description, product.brand, product.seller, product.model, product.checklist, product.price, ...product.tags, ...(product.offers || []).map((offer) => offer.retailer), DEPARTMENTS[product.department]].join(' ').toLowerCase();
       return (category === 'all' || product.department === category) && (availability === 'all' || product.availability === availability) && (!query || searchable.includes(query));
     });
     const sort = sortControl?.value || 'featured';

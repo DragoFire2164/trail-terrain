@@ -38,16 +38,33 @@
     if (product.checklist) body.append(node('p', 'catalog-specs', product.checklist));
     body.append(node('span', `catalog-availability availability-${product.availability}`, AVAILABILITY[product.availability] || AVAILABILITY.check));
     if (product.condition && product.condition !== 'unspecified') body.append(node('small', 'catalog-note', `Condition: ${{ new: 'New', used: 'Used', refurbished: 'Refurbished' }[product.condition] || 'Not specified'}`));
-    body.append(node('div', 'catalog-price', product.price || 'Price not provided — check seller'));
-    if (product.priceCheckedAt && !isStale(product.priceCheckedAt)) body.append(node('small', 'catalog-note', `Price / availability last checked: ${displayDate(product.priceCheckedAt)}. Confirm details with the seller.`));
+    const offerPrices = (product.offers || []).filter((offer) => offer.price).length;
+    const priceText = product.offers?.length > 1
+      ? (offerPrices ? 'Compare retailer prices below' : 'Price varies — check each retailer')
+      : (product.price || product.offers?.find((offer) => offer.price)?.price || 'Price not provided — check seller');
+    body.append(node('div', 'catalog-price', priceText));
+    const pricedOffers = (product.offers || []).filter((offer) => offer.price);
+    const offerChecksFresh = pricedOffers.length && pricedOffers.every((offer) => !isStale(offer.priceCheckedAt || product.priceCheckedAt));
+    if (pricedOffers.length) body.append(node('small', `catalog-note${offerChecksFresh ? '' : ' catalog-note-warning'}`, offerChecksFresh ? 'Retailer prices have recent check dates. Confirm the live price with each seller.' : 'One or more retailer prices need a fresh check. Confirm with each seller.'));
+    else if (product.priceCheckedAt && !isStale(product.priceCheckedAt)) body.append(node('small', 'catalog-note', `Price / availability last checked: ${displayDate(product.priceCheckedAt)}. Confirm details with the seller.`));
     else body.append(node('small', 'catalog-note catalog-note-warning', product.priceCheckedAt ? `Last checked ${displayDate(product.priceCheckedAt)} — may be out of date. Confirm with the seller.` : 'Price / availability not recently verified. Confirm with the seller.'));
     if (product.shippingNote) body.append(node('small', 'catalog-note', `Shipping note: ${product.shippingNote}`));
     const actions = node('div', 'catalog-actions');
-    const link = node('a', '', 'View exact product ↗'); link.href = safeURL(product.url); link.target = '_blank'; link.rel = 'noopener noreferrer';
+    const offers = product.offers?.length ? product.offers : (product.url ? [{ retailer: product.seller || 'Retailer', url: product.url, price: product.price, affiliate: false }] : []);
+    offers.slice(0, 12).forEach((offer) => {
+      const link = node('a', 'catalog-offer-link', `Shop at ${offer.retailer || 'retailer'} ↗`);
+      link.href = safeURL(offer.url); link.target = '_blank';
+      link.rel = offer.affiliate ? 'sponsored nofollow noopener noreferrer' : 'noopener noreferrer';
+      if (offer.price) link.append(node('span', 'offer-price-label', offer.price));
+      if (offer.priceCheckedAt) link.append(node('small', 'offer-price-date', `Checked ${displayDate(offer.priceCheckedAt) || 'date not verified'}`));
+      if (offer.affiliate) link.append(node('small', 'offer-affiliate-note', 'Affiliate link'));
+      actions.append(link);
+    });
+    if (offers.length > 1) actions.prepend(node('small', 'offers-heading', 'Compare retailers'));
     const report = node('a', 'catalog-report-link', 'Report a listing issue');
     const reportParams = new URLSearchParams({ type: 'Incorrect product information', product: product.name, url: product.url });
     report.href = `help.html?${reportParams.toString()}#complaint-form`;
-    actions.append(link, report); body.append(actions);
+    actions.append(report); body.append(actions);
     item.append(imageWrap, body); return item;
   }
   fetch(`products.json?refresh=${Date.now()}`, { cache: 'no-store' })
@@ -56,8 +73,16 @@
       const list = Array.isArray(data) ? data : data?.products;
       if (!Array.isArray(list)) throw new Error('Catalog file format is invalid.');
       const active = list.filter((p) => p && typeof p === 'object' && p.active !== false && p.active !== 'false' && p.active !== 0 && p.status !== 'draft' && String(p.name || p.title || '').trim())
-        .map((p) => ({ ...p, name: String(p.name || p.title || '').trim(), department: aliases[String(p.department || 'camp').toLowerCase()] || '', availability: ['check','in-stock','out-of-stock','preorder','discontinued'].includes(p.availability) ? p.availability : 'check', condition: ['new','used','refurbished','unspecified'].includes(p.condition) ? p.condition : 'unspecified', priceCheckedAt: String(p.priceCheckedAt || '').trim(), shippingNote: String(p.shippingNote || '').trim(), imageAlt: String(p.imageAlt || '').trim() }))
-        .filter((p) => DEPARTMENTS[p.department] && safeURL(p.url));
+        .map((p) => {
+          const offersRaw = Array.isArray(p.offers) ? p.offers : (Array.isArray(p.affiliateLinks) ? p.affiliateLinks : []);
+          const offers = offersRaw.map((offer) => ({ retailer: String(offer?.retailer || offer?.seller || offer?.label || ''), url: safeURL(offer?.url || ''), price: String(offer?.price || ''), priceCheckedAt: String(offer?.priceCheckedAt || ''), affiliate: offer?.affiliate === true || offer?.affiliate === 'true' || offer?.affiliate === 1, primary: offer?.primary === true || offer?.primary === 'true' || offer?.primary === 1 })).filter((offer) => offer.url);
+          const legacy = safeURL(p.url || p.productUrl || '');
+          if (!offers.length && legacy) offers.push({ retailer: String(p.seller || p.retailer || 'Retailer'), url: legacy, price: String(p.price || ''), affiliate: false, primary: true });
+          const primary = offers.find((offer) => offer.primary) || offers[0];
+          if (primary) offers.forEach((offer) => { offer.primary = offer === primary; });
+          return { ...p, offers, url: primary?.url || legacy, name: String(p.name || p.title || '').trim(), department: aliases[String(p.department || 'camp').toLowerCase()] || '', availability: ['check','in-stock','out-of-stock','preorder','discontinued'].includes(p.availability) ? p.availability : 'check', condition: ['new','used','refurbished','unspecified'].includes(p.condition) ? p.condition : 'unspecified', priceCheckedAt: String(p.priceCheckedAt || '').trim(), shippingNote: String(p.shippingNote || '').trim(), imageAlt: String(p.imageAlt || '').trim() };
+        })
+        .filter((p) => DEPARTMENTS[p.department] && (p.url || p.offers.length));
       const featured = active.filter((p) => p.featured === true || p.featured === 'true' || p.featured === 1);
       const chosen = (featured.length ? featured : [...active].sort((a,b) => (Date.parse(b.createdAt || '') || 0) - (Date.parse(a.createdAt || '') || 0))).slice(0, 3);
       if (chosen.length) {

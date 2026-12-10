@@ -12,6 +12,7 @@
 <link href="styles.css" rel="stylesheet"/>
 <link href="manager.css" rel="stylesheet"/>
 <link href="manager-v2.css" rel="stylesheet"/>
+<link href="affiliate-import.css" rel="stylesheet"/>
 <link href="https://dragofire2164.github.io/trail-terrain/manage.html" rel="canonical"/><link rel="manifest" href="site.webmanifest">
 </head>
 <body class="manager-page">
@@ -122,6 +123,21 @@
 <div><div class="eyebrow">CATALOG EDITOR</div><h2 id="dialog-title">Add a product</h2><p id="dialog-subtitle">Enter details for the exact item you want to list.</p></div>
 <button aria-label="Close editor" class="dialog-close" id="close-dialog" type="button">×</button>
 </div>
+<section class="product-import-panel" aria-labelledby="product-import-heading">
+  <div class="import-panel-copy">
+    <span class="import-kicker">LINK-FIRST PRODUCT IMPORT</span>
+    <h3 id="product-import-heading">Paste a product page</h3>
+    <p>Paste a retailer product URL to import the item details. Add as many seller/affiliate links for that same exact product as you need (up to 12). Keep each normal product-page URL separate from its customer-facing affiliate URL.</p>
+  </div>
+  <div class="import-url-fields">
+    <label class="import-url-field"><span>Product page to read</span><input id="scrape-source-url" type="url" inputmode="url" placeholder="https://retailer.com/products/item" autocomplete="url"/></label>
+    <label class="import-url-field"><span>Customer link / affiliate tracking URL <small>(optional)</small></span><input id="scrape-click-url" type="url" inputmode="url" placeholder="Leave blank to use the product page URL"/></label>
+    <button class="primary-button import-fetch-button" id="fetch-product-details" type="button"><span aria-hidden="true">↧</span> Fetch details</button>
+  </div>
+  <p class="import-multiple-note"><b>Adding several sellers for the same item?</b> Repeat the fetch for each retailer: put that retailer’s normal product page in the first box and your affiliate/tracking URL in the second box. Leave the second box blank to use the page URL. Each fetch adds a retailer option; already-filled product details are not overwritten.</p>
+  <div class="import-feedback" id="scrape-feedback" role="status" aria-live="polite">Imports common page metadata and Product JSON-LD from supported public product pages. It can find titles, descriptions, product photos, brand, model, SKU/GTIN, specifications, ratings, price and availability when the page exposes them. The free endpoint currently advertises up to 25 requests per day. Some retailers block extraction or omit fields; manual entry remains available.</div>
+  <div class="import-legal-note"><b>Usage reminder:</b> import is a convenience, not permission to republish. Use images, descriptions, prices and product data only when the retailer or affiliate program permits it. Amazon and other programs may require their own approved APIs, feeds or supplied assets. Confirm prices and availability manually.</div>
+</section>
 <input id="edit-id" type="hidden"/>
 <div class="form-layout">
 <div class="form-fields">
@@ -134,7 +150,7 @@
 </div>
 <div class="form-row">
 <div class="form-field"><label for="brand">Manufacturer / brand</label><input id="brand" maxlength="80" placeholder="Who makes this item"/></div>
-<div class="form-field"><label for="seller">Seller / retailer</label><input id="seller" maxlength="100" placeholder="Who sells this exact item"/></div>
+<div class="form-field"><label for="seller">Primary seller (optional)</label><input id="seller" maxlength="100" placeholder="Optional seller note"/><small>Individual retailer names are shown on their own purchase links below.</small></div>
 </div>
 <div class="form-field full"><label for="description">Description</label><textarea id="description" maxlength="900" placeholder="Short, accurate description of this exact product." rows="3"></textarea><small>Use verified details. Do not add claims you cannot confirm.</small></div>
 <div class="form-field full"><label for="checklist">Specifications / included items</label><textarea id="checklist" maxlength="1200" placeholder="Dimensions, material, compatibility, what's included…" rows="3"></textarea></div>
@@ -149,8 +165,14 @@
 <div class="form-field"><label for="priceCheckedAt">Price / availability last checked</label><input id="priceCheckedAt" type="date"/></div>
 <div class="form-field"><label for="shippingNote">Shipping / seller note</label><input id="shippingNote" maxlength="180" placeholder="Check seller for current shipping terms"/></div>
 </div>
-<div class="form-section-title space-top">PRODUCT PAGE</div>
-<div class="form-field full"><label for="url">Exact product page URL</label><input id="url" inputmode="url" placeholder="https://example.com/exact-product" type="url"/><small>Link directly to this specific item, not a home page or broad category. HTTPS links only. Active listings require a product link.</small></div>
+<div class="form-section-title space-top">RETAILER &amp; AFFILIATE SOURCES</div>
+<div class="form-field full offers-editor-field">
+  <p class="form-helper-note">Add multiple retailers for this exact item. Each retailer can have its own original product page, customer-facing URL, price and availability. Paste your affiliate/tracking URL in the customer link field; tracking parameters are retained. Mark it as affiliate when you may earn a commission.</p>
+  <div class="affiliate-offers-list" id="affiliate-offers-list"></div>
+  <button class="secondary-button add-offer-button" id="add-affiliate-offer" type="button">＋ Add another retailer / source</button>
+  <small>At least one valid HTTPS product link is required for a visible listing. The first marked primary link is used as the main product link.</small>
+</div>
+<input id="url" type="hidden" value=""/>
 <div class="form-section-title space-top">VISIBILITY</div>
 <div class="form-row form-row-status">
 <div class="form-field"><label for="active">Listing status</label><select id="active"><option value="false">Save as draft</option><option value="true">Visible in public catalog</option></select></div>

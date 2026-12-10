@@ -1,27 +1,26 @@
-# Validation report — Trail & Terrain package
+# Validation report — Trail & Terrain affiliate importer
 
-## Checks performed
+## Checks completed for this package
 
-- JavaScript syntax checked with `node --check` for every site script.
-- Static HTML audit checked all 11 HTML pages for one doctype, title and viewport metadata, duplicate IDs, missing local script/style/image references, broken local anchors, and required public-page canonical links.
-- Checked all static ID lookups in `manage.js` against IDs in `manage.html`; no missing references.
+- `node --check` run on all first-party JavaScript files.
 - Parsed `products.json` and `site.webmanifest` as JSON and `sitemap.xml` as XML.
-- Confirmed `products.json` starts with an empty version-2 product array.
-- Exercised the manager CSV parser and normalization code with quoted commas, camelCase field headers, booleans, dates and HTTPS URL validation.
-- Exercised CSV merge logic to confirm existing embedded photos and fields omitted from an import are preserved.
-- Verified referenced local CSS, JavaScript and image assets exist in the package.
+- Confirmed the starter catalog is empty and contains no sample products or preloaded affiliate links.
+- Checked page links, stylesheet references, script references, image assets and static IDs across the HTML pages.
+- Reviewed the importer for valid HTTPS URL handling, tracking-query preservation, per-retailer source URLs, the 12-retailer limit, Amazon-specific content handling, import fallback behavior and manual photo upload.
+- Verified the manager and public catalog use the same version-2 product fields and per-retailer offer structure.
+- Updated the retailer importer to handle Product JSON-LD, Open Graph/page metadata, multiple image candidates, aggregate price ranges and product rating/review metadata when provided by the source page.
 
-## Not verified in this environment
+## Live-service and browser limits
 
-- Full end-to-end browser testing and deployment to GitHub Pages were not completed for this revision. After upload, test the storefront, manager, image upload, JSON export/import, complaint-form handoff and mobile layout in a browser.
-- The package has not been pushed to GitHub. Uploading and committing it is still required to publish the changes.
+- Retailer scraping is not guaranteed: a site may block automated reads, expose no product schema or return incomplete/stale information. Import is a convenience, not a product-data guarantee.
+- The current Microlink free endpoint is advertised at up to 25 requests/day; service quotas and terms can change.
+- Amazon product content is not scraped by this importer. Use only Amazon-approved content/API access in accordance with its current program terms.
+- A live external retailer scrape and GitHub Pages deployment were not verified as part of this static package check. Test a few retailer links after publishing and manually review every imported field.
 
-## Operational limitations
+## Publishing and security limits
 
-- `manage.html` has no login. `noindex` is not security or access control. Drafts are saved in the current browser/device. Only someone with GitHub repository write access can publish changes.
-- Exported `products.json` must be manually uploaded to the repository root and committed to update the live catalog.
-- The website is a product directory, not checkout software. It does not collect payments, manage orders, fulfill products, issue refunds or sync stock.
-- Price and availability are manually entered notes. Product cards warn when a check date is missing or more than 30 days old.
-- The Help & Complaints form prepares a report locally. It does not store or send reports to a server. The owner must configure a real public inbox in `support-config.js`; visitors must review and send the generated email draft. Copy/download options remain available.
-- Product listings start empty. Only owner-entered items with a valid HTTPS product page and Active status appear publicly.
-- Shooting-sports listings are for accessories and protective equipment only. No complete firearms, ammunition or weapon components are offered for sale through this directory.
+- The package has not been pushed to GitHub. Upload the extracted package contents to the repository root and commit.
+- `manage.html` is a static owner utility without login. Its local draft is stored in the current browser. It is not a secure admin panel. Only repository write access can publish a catalog.
+- Export `products.json` and upload it to the repository root to publish product changes.
+- The website is a product directory, not checkout software. It does not collect payments, place retailer orders, fulfill products, issue refunds or synchronize retailer inventory.
+- Use only product photos, descriptions and data you own or are authorized to republish. Price and availability must be checked with the retailer.

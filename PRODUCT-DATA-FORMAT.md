@@ -27,6 +27,30 @@ The live catalog is the root-level `products.json` file. The manager exports a v
       "priceCheckedAt": "2026-12-10",
       "shippingNote": "Check seller for current shipping terms.",
       "url": "https://example.com/exact-product",
+      "offers": [
+        {
+          "retailer": "Example Retailer",
+          "sourceUrl": "https://example.com/product-page-used-for-import",
+          "url": "https://example.com/exact-product?ref=YOUR_TRACKING_ID",
+          "price": "$24.99",
+          "priceCheckedAt": "2026-12-10",
+          "availability": "check",
+          "affiliate": true,
+          "primary": true
+        },
+        {
+          "retailer": "Second Retailer",
+          "sourceUrl": "https://second.example.com/exact-product",
+          "url": "https://second.example.com/exact-product",
+          "price": "$26.49",
+          "priceCheckedAt": "2026-12-10",
+          "availability": "check",
+          "affiliate": false,
+          "primary": false
+        }
+      ],
+      "sourceUrl": "https://example.com/product-page-used-for-import",
+      "scrapedAt": "2026-12-10T12:00:00.000Z",
       "image": "assets/catalog-camp.svg",
       "imageAlt": "Camping cookware set",
       "active": true,
@@ -38,7 +62,7 @@ The live catalog is the root-level `products.json` file. The manager exports a v
 }
 ```
 
-The example is a schema illustration only; `products.json` starts empty and no example product is preloaded.
+The example is a schema illustration only; `products.json` starts empty and no example product is preloaded. Imported text, images, ratings, price and availability must be checked against the seller/manufacturer page before publishing.
 
 ## Fields
 
@@ -48,18 +72,20 @@ The example is a schema illustration only; `products.json` starts empty and no e
 | `name` | Exact product name/model; required |
 | `department` | `camp`, `field`, `range` or `ready`; required |
 | `category` | Category / product type |
-| `model` | Manufacturer model or SKU |
+| `model` | Manufacturer model or part number |
 | `brand` | Manufacturer / brand |
 | `seller` | Retailer or seller of the exact item |
 | `description` | Short factual description |
-| `checklist` | Verified specifications or included items |
+| `checklist` | Verified specifications or included items; may include imported SKU/MPN/GTIN, dimensions, material, ratings and additional product properties |
 | `tags` | Array of search terms |
 | `price` | Display text; leave blank if unknown |
 | `availability` | `check`, `in-stock`, `out-of-stock`, `preorder` or `discontinued` |
 | `condition` | `new`, `used`, `refurbished` or `unspecified` |
 | `priceCheckedAt` | Date price/availability was last checked (`YYYY-MM-DD`) |
 | `shippingNote` | Optional neutral note; seller controls actual terms |
-| `url` | Direct HTTPS product page; required for active listings |
+| `url` | Primary HTTPS product link; required for active listings and retained for older catalog versions |
+| `offers` | Up to 12 retailer links for the same exact item. Each can contain `retailer`, original product-page `sourceUrl`, customer-facing `url`, `price`, `priceCheckedAt`, `availability`, `affiliate` and `primary`. Tracking query parameters must be kept intact. |
+| `sourceUrl`, `scrapedAt` | Last product page used for metadata import and successful import timestamp; informational provenance only. Each retailer offer can also store its own `sourceUrl`. |
 | `image` | HTTPS image, local `assets/`/`images/` path, or embedded JPEG/PNG/WebP data URL |
 | `imageAlt` | Accessible description of the product image |
 | `active` | `true` to show; `false` for a hidden draft |
@@ -76,4 +102,4 @@ The example is a schema illustration only; `products.json` starts empty and no e
 Photos uploaded in the manager are resized to a maximum 900-pixel dimension and compressed to WebP/JPEG. Each embedded image is limited to about 480 KB and the JSON export is limited to 15 MB. Use HTTPS image URLs for larger catalogs. CSV export omits embedded photo data; blank/missing Active fields import as drafts. JSON is the full backup.
 
 ## Important
-Availability/price are manual notes, not live feeds. Active listings need a valid HTTPS product URL. The site is a product directory only; it has no checkout, stock sync or fulfillment. Use photos/text you own or are licensed to publish. No firearms, ammunition or weapon components are listed.
+Availability/price are manual notes, not live feeds. Active listings need at least one valid HTTPS retailer/product URL in `offers` (or the legacy top-level `url`). The site is a product directory only; it has no checkout, stock sync or fulfillment. Use photos/text you own or are licensed to publish. No firearms, ammunition or weapon components are listed.
