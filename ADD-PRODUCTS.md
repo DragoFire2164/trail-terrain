@@ -11,6 +11,8 @@
 8. Paste an HTTPS image URL or upload a JPG, PNG or WebP image you own or have permission to use. Uploaded images are resized/compressed and kept inside the exported JSON.
 9. Choose **Active in catalog** to include the item when you publish, or **Save as draft** to keep it hidden. Check **Feature this product** to put it in the homepage featured area.
 10. Click **Save product**. The manager saves a draft in this browser.
+11. Use **Copy** to create a hidden duplicate, **Hide / Show** to change visibility, or the bulk toolbar to update/delete selected products.
+12. Search, filter by department/status and sort by name, date or price to manage a larger catalog.
 
 ## Publish the catalog
 1. Click **Export JSON**. The downloaded `products.json` contains all product data and compressed uploaded photos.
@@ -20,9 +22,9 @@
 5. Refresh the live site after GitHub Pages finishes deploying.
 
 ## Import and backups
-- **Import JSON / CSV** replaces the current browser draft after confirmation. JSON is the full-fidelity backup.
+- **Import JSON / CSV** can replace the current browser draft or merge/update matching products after confirmation. JSON is the full-fidelity backup.
 - **Export CSV** is convenient for spreadsheets. Embedded uploaded photos are intentionally omitted from CSV; image URLs are retained.
-- Keep a copy of the latest exported `products.json`. Browser drafts are device/browser-specific and are not automatically synced to GitHub.
+- Keep a copy of the latest exported `products.json`. Browser drafts are device/browser-specific and are not automatically synced to GitHub. Use **Reload published catalog** only when you intend to discard the current browser draft.
 
 ## Important
 - This is a product directory, not a checkout store. A product link sends the customer to the seller's site. Trail & Terrain does not process payment or orders.

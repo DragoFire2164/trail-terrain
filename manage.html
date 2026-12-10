@@ -24,6 +24,7 @@
         <a href="shop.html"><span class="nav-icon">◇</span> Live catalog <span class="nav-out">↗</span></a>
         <a href="index.html"><span class="nav-icon">⌂</span> Store homepage <span class="nav-out">↗</span></a>
         <a href="guides.html"><span class="nav-icon">▤</span> Field guides <span class="nav-out">↗</span></a>
+        <a href="help.html"><span class="nav-icon">?</span> Help &amp; complaints</a>
       </nav>
       <div class="sidebar-spacer"></div>
       <div class="sidebar-help">
@@ -41,6 +42,7 @@
         <div class="topbar-right">
           <span class="connection-dot"></span>
           <span class="connection-label" id="store-count">LOCAL CATALOG</span>
+          <a class="view-store-link" href="help.html">Help &amp; complaints</a>
           <a class="view-store-link" href="shop.html" target="_blank" rel="noopener">View store ↗</a>
         </div>
       </header>
@@ -65,6 +67,7 @@
           <article class="stat-card"><span class="stat-icon green">✓</span><div><span class="stat-label">ACTIVE LISTINGS</span><strong id="stat-published">—</strong><small>Enabled in this browser draft</small></div></article>
           <article class="stat-card"><span class="stat-icon gold">◷</span><div><span class="stat-label">HIDDEN ITEMS</span><strong id="stat-hidden">—</strong><small>Not shown in the catalog</small></div></article>
           <article class="stat-card"><span class="stat-icon sand">▤</span><div><span class="stat-label">DEPARTMENTS USED</span><strong id="stat-depts">—</strong><small>Of four departments</small></div></article>
+          <article class="stat-card"><span class="stat-icon gold">!</span><div><span class="stat-label">MISSING PRODUCT LINKS</span><strong id="stat-review">—</strong><small>Active items needing a link</small></div></article>
         </section>
 
         <section class="catalog-panel">
@@ -83,11 +86,12 @@
               <button class="filter-tab" data-department="range" type="button">Shooting sports</button>
               <button class="filter-tab" data-department="ready" type="button">Survival</button>
             </div>
-            <label class="status-select"><span>Show</span><select id="status-filter"><option value="all">All statuses</option><option value="active">Active in draft</option><option value="hidden">Hidden items</option></select></label>
+            <div class="table-controls"><label class="status-select"><span>Show</span><select id="status-filter"><option value="all">All statuses</option><option value="active">Active in draft</option><option value="hidden">Hidden items</option></select></label><label class="status-select"><span>Sort</span><select id="sort-products"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option><option value="price-asc">Price low–high</option><option value="price-desc">Price high–low</option></select></label></div>
           </div>
+          <div class="bulk-toolbar" id="bulk-toolbar" hidden><span id="selected-count">0 selected</span><button class="row-action" id="bulk-show" type="button">Make visible</button><button class="row-action" id="bulk-hide" type="button">Hide</button><button class="row-action delete" id="bulk-delete" type="button">Delete selected</button><button class="row-action" id="bulk-clear" type="button">Clear selection</button></div>
           <div class="table-wrap">
             <table class="product-table">
-              <thead><tr><th class="product-col">PRODUCT</th><th>DEPARTMENT</th><th>PRICE</th><th>BRAND / SELLER</th><th>STATUS</th><th class="actions-col">ACTIONS</th></tr></thead>
+              <thead><tr><th class="select-col"><input id="select-visible" type="checkbox" aria-label="Select all visible products" title="Select all visible products"></th><th class="product-col">PRODUCT</th><th>DEPARTMENT</th><th>PRICE</th><th>BRAND / SELLER</th><th>STATUS</th><th class="actions-col">ACTIONS</th></tr></thead>
               <tbody id="product-list"></tbody>
             </table>
             <div class="empty-state" id="empty-state" hidden>
@@ -102,13 +106,13 @@
           <div class="publish-mark">↥</div>
           <div class="publish-copy"><b>Publish your catalog updates</b><span>Export <code>products.json</code>, then upload it to the root of your GitHub repository and commit.</span></div>
           <div class="publish-actions">
-            <label class="secondary-button import-button">Import JSON / CSV<input id="import-json" type="file" accept=".json,.csv,application/json,text/csv"></label>
+            <label class="secondary-button import-button">Import JSON / CSV<input id="import-json" type="file" accept=".json,.csv,application/json,text/csv"></label><label class="import-mode-label">Import mode <select id="import-mode"><option value="replace">Replace catalog</option><option value="merge">Merge / update matching</option></select></label>
             <button class="secondary-button" id="download-csv" type="button">Export CSV</button>
             <button class="primary-button" id="download-json" type="button">Export JSON <span>↓</span></button>
             <a class="secondary-button repo-button" href="https://github.com/DragoFire2164/trail-terrain" target="_blank" rel="noopener noreferrer">Open GitHub ↗</a>
           </div>
         </section>
-        <div class="manager-note"><b>How this works:</b> Active means the item will appear in the public catalog after you publish your exported JSON. This is a static website, not a checkout system. Your edits are saved in this browser only. This page has no login and is not a secure admin panel. Exporting does not automatically change the live site; upload the exported <code>products.json</code> to GitHub to publish. Do not enter passwords, payment details or customer information here.</div>
+        <div class="manager-note"><b>How this works:</b> Active means the item will appear in the public catalog after you publish your exported JSON. This is a static website, not a checkout system. Your edits are saved in this browser only. This page has no login and is not a secure admin panel. Exporting does not automatically change the live site; upload the exported <code>products.json</code> to GitHub to publish. Do not enter passwords, payment details or customer information here. Need help or want to report a problem? <a href="help.html">Open Help &amp; Complaints</a>.</div>
         <footer class="manager-footer"><span>© <span data-year></span> Trail & Terrain</span><span>PRODUCT CATALOG <i>·</i> OWNER TOOLS</span></footer>
       </div>
     </main>

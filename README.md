@@ -10,6 +10,11 @@ A static, owner-managed product directory for camping, hunting and field gear, s
 - Checkout, inventory, fulfillment, shipping and returns are handled by the seller linked on each product page.
 - The site does not sell firearms, ammunition or weapon components. Shooting sports is limited to general accessories and protective equipment.
 
+## Help & complaints
+- `help.html` provides FAQs and a complaint/report form for website issues, incorrect product details, broken links and general feedback.
+- Configure a public support email in `support-config.js` before publishing. The form opens an email draft; visitors must review and send it themselves.
+- GitHub Pages is static hosting: it cannot receive or store form submissions by itself. See `SUPPORT-SETUP.md`. Retailer orders, payments, shipping, cancellations and refunds must be handled by the seller.
+
 ## Manage products
 1. Open `manage.html` on the live website.
 2. Add/edit products. Drafts are saved in IndexedDB in that browser (with a localStorage fallback).

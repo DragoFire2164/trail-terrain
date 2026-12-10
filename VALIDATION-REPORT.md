@@ -1,22 +1,22 @@
-# Validation report
+# Validation report — Trail & Terrain
 
-The refreshed static site package was checked locally before packaging.
+The site package was checked after the Help & Complaints and product-manager usability update.
 
-## Automated checks performed
+## Automated checks passed
 
-- JavaScript syntax checks passed for `manage.js`, `catalog.js` and `home-products.js`.
-- Product-manager browser tests passed for adding a product, uploading/compressing a photo, saving a local draft, exporting JSON and CSV, editing a product, and rejecting a non-HTTPS product URL.
-- Image regression test passed: editing an item without changing its existing local `assets/` image preserves that image.
-- Import/export checks passed for JSON and CSV. CSV export prefixes formula-like cell values for spreadsheet safety; CSV import removes that protective prefix to preserve the original product text.
-- Unsafe or unsupported product/image links in imported files are cleared and reported to the user.
-- Product-manager filters passed for active items, hidden items and departments; the delete confirmation flow passed.
-- Public catalog checks passed for active-only display, product search, department filtering and no-results state.
-- Homepage checks passed for featured-product display, empty-catalog display, department aliases and newest-first product ordering when no items are featured.
-- Static site audit found no duplicate HTML IDs or missing local page, script, stylesheet or image references.
-- `products.json` was verified to be valid JSON and intentionally empty (`[]`).
+- JavaScript syntax checks passed for all six JavaScript files.
+- Static-site audit checked all nine HTML pages, four CSS files, script references, image/style asset references, duplicate HTML IDs and valid empty `products.json`.
+- Browser test: complaint form validates required fields, builds a unique reference number, and creates a downloadable report when no support inbox is configured.
+- Browser test: when a valid support email is configured in the test environment, the form creates the expected `mailto:` draft link with encoded subject and report body.
+- Browser test: product add, duplicate-as-hidden, bulk select, bulk show, quick hide, search, sorting, JSON export and merge import.
+- Browser test: photo upload, compression and JSON embedding; non-HTTPS product URLs are rejected.
+- Browser test: public gear index displays active items only, filters by department, sorts by price and displays a no-results state.
+- Responsive screenshots were reviewed at mobile and desktop viewport sizes.
 
-## Not tested by these local checks
+## Important deployment/configuration notes
 
-- The replacement has not been pushed to GitHub and GitHub Pages deployment has not been verified from this environment.
-- The product manager does not authenticate or write directly to GitHub. It stores drafts in the visitor's browser; the repository owner must export and commit `products.json`.
-- This is a product directory, not ecommerce checkout. It does not accept payments, create orders, track inventory or arrange fulfillment.
+- `support-config.js` intentionally has an empty support email. Replace it with a public inbox you control before publishing the complaint email handoff.
+- GitHub Pages is static hosting. The complaint form does not send or store submissions automatically; it prepares an email draft for the visitor to review and send. If the inbox is left blank, the visitor can copy/download the report but cannot deliver it through the site.
+- The package has not been pushed to GitHub and GitHub Pages deployment has not been verified from this environment.
+- Product-manager drafts are local to the browser/device. The owner must export `products.json` and commit it to the repository root to publish updates.
+- The site is a product directory, not ecommerce checkout. It does not accept payment, track stock or manage seller fulfillment. The retailer handles orders, shipping and returns.

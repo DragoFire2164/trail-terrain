@@ -12,3 +12,7 @@
 - [ ] Review applicable business and tax requirements before taking payments or selling directly.
 
 This site is a static product directory. It does not accept payments, manage orders, hold inventory or sync supplier stock. No sponsors or preselected products are included.
+
+- [ ] Configure a public support inbox in `support-config.js`.
+- [ ] Test the Help & Complaints email-draft workflow end to end.
+- [ ] Verify the privacy notice reflects the complaint workflow.

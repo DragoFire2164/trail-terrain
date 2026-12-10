@@ -6,6 +6,7 @@
   const search = document.querySelector('#gear-search');
   const filters = [...document.querySelectorAll('[data-filter]')];
   const count = document.querySelector('#result-count');
+  const sortControl = document.querySelector('#gear-sort');
   const empty = document.querySelector('#no-results');
   const DEPARTMENTS = {
     camp: 'Camping & Backpacking',
@@ -54,7 +55,10 @@
         price: String(item.price || '').trim().slice(0, 40),
         brand: String(item.brand || item.seller || item.retailer || '').trim().slice(0, 80),
         url: validHttps(item.url || item.productUrl || ''),
-        image: validImage(item.image || item.imageUrl || '')
+        image: validImage(item.image || item.imageUrl || ''),
+        featured: item.featured === true || item.featured === 'true' || item.featured === 1,
+        active: item.active !== false && item.active !== 'false' && item.active !== 0,
+        createdAt: String(item.createdAt || '')
       })).filter((item) => item.department);
   }
 
@@ -76,7 +80,7 @@
       image.onerror = null;
       image.src = `assets/catalog-${product.department}.svg`;
     }, { once: true });
-    const label = make('span', 'catalog-type', 'Selected product');
+    const label = make('span', 'catalog-type', product.featured ? 'Featured gear' : 'Selected product');
     imageWrap.append(image, label);
 
     const body = make('div', 'catalog-body');
@@ -116,6 +120,24 @@
       const searchable = [product.name, product.category, product.description, product.brand, product.model, product.checklist, DEPARTMENTS[product.department]].join(' ').toLowerCase();
       return (category === 'all' || product.department === category) && (!query || searchable.includes(query));
     });
+    const priceValue = (product) => {
+      const match = String(product.price || '').replace(/,/g, '').match(/-?\d+(?:\.\d{1,2})?/);
+      return match ? Number(match[0]) : null;
+    };
+    const sort = sortControl?.value || 'featured';
+    shown.sort((a, b) => {
+      if (sort === 'name-asc') return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+      if (sort === 'name-desc') return b.name.localeCompare(a.name, undefined, { sensitivity: 'base' });
+      if (sort === 'price-asc' || sort === 'price-desc') {
+        const av = priceValue(a), bv = priceValue(b);
+        if (av === null && bv !== null) return 1;
+        if (bv === null && av !== null) return -1;
+        if (av === null && bv === null) return 0;
+        return sort === 'price-asc' ? av - bv : bv - av;
+      }
+      if (sort === 'featured') return Number(b.featured) - Number(a.featured) || (Date.parse(b.createdAt || '') || 0) - (Date.parse(a.createdAt || '') || 0);
+      return 0;
+    });
     grid.replaceChildren(...shown.map(createProductCard));
     grid.hidden = shown.length === 0;
     if (count) count.textContent = `${shown.length} ${shown.length === 1 ? 'product' : 'products'}`;
@@ -134,6 +156,7 @@
         wrapper.append(add);
       } else {
         wrapper.append(make('span', 'eyebrow', 'NO MATCHES'), make('h2', '', 'No products match that search.'), make('p', '', 'Try another search term or choose a different department.'));
+        const clear = make('button', 'button', 'Clear filters'); clear.type = 'button'; clear.addEventListener('click', () => { if (search) search.value = ''; category = 'all'; if (sortControl) sortControl.value = 'featured'; render(); }); wrapper.append(clear);
       }
       empty.append(wrapper);
     }
@@ -148,6 +171,7 @@
     render();
   }));
   search?.addEventListener('input', render);
+  sortControl?.addEventListener('change', render);
 
   fetch(`products.json?refresh=${Date.now()}`, { cache: 'no-store' })
     .then((response) => { if (!response.ok) throw new Error(`Server returned ${response.status}.`); return response.json(); })

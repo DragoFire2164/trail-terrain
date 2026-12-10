@@ -23,3 +23,13 @@
 - Fixed homepage ordering so the newest visible products appear first when no products are featured.
 - Added a direct shortcut to the known GitHub repository in the publish panel.
 - Added `.nojekyll` for straightforward GitHub Pages static-file publishing.
+
+## Help, complaints and manager usability update
+- Added a public Help & Complaints page with FAQ, issue categories, validated complaint report builder, reference number, copy/download controls and optional email-draft handoff.
+- Added support inbox configuration through `support-config.js`; it is intentionally blank until the owner enters a real address.
+- Added static-hosting disclosure: GitHub Pages does not store complaint submissions; a configured email draft must be reviewed and sent by the visitor.
+- Added Help & Complaints links to public navigation and product manager.
+- Added manager sorting, product duplication, quick visibility toggles, bulk selection/actions and merge import.
+- Added missing-product-link indicators and active-item link counts.
+- Added public catalog sorting by name, price and featured/newest.
+- Updated privacy, launch and publishing documentation.

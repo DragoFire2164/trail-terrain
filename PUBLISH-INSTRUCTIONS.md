@@ -22,3 +22,10 @@ Do not upload `products.json` inside a subfolder. The site requests it from the 
 - If the manager says it cannot load `products.json`, confirm the file exists at the repository root and contains valid JSON.
 - If changes do not appear, make sure the commit replaced the root `products.json`, wait for the Pages deployment to finish, then hard-refresh the browser.
 - If a photo does not appear, use an HTTPS image URL or upload the photo again through the manager.
+
+
+## Configure help and complaints
+1. Open `support-config.js` and set `email` to a real public support inbox you control. Do not use a private personal mailbox unless you intend it to be public.
+2. Commit the file.
+3. Test `help.html` from a browser with an email app configured. Submit a test, open the email draft, confirm the recipient/subject/body, and press Send.
+4. Remember: the form does not send automatically or store submissions on GitHub Pages. See `SUPPORT-SETUP.md`.

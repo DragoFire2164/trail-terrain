@@ -56,3 +56,9 @@
 .catalog-grid[hidden]{display:none!important}
 .catalog-image img{background:#e8e8dc}
 .catalog-no-link{display:inline-block;color:#657164;font-size:10px;padding:12px 0}
+
+/* Gear index sorting and support link refinements */
+.catalog-sort{display:flex;align-items:center;gap:9px;color:#7d897f;font-size:11px;font-weight:700;white-space:nowrap}
+.catalog-sort select{border:1px solid #dfe5dc;border-radius:6px;background:#fff;color:#354b3c;padding:9px 28px 9px 10px;font:600 11px system-ui;max-width:190px}
+.catalog-sort select:focus-visible{outline:3px solid #d8e4d6;outline-offset:2px}
+@media(max-width:700px){.catalog-sort{width:100%;justify-content:space-between}.catalog-sort select{flex:1;max-width:none}}

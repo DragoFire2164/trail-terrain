@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Get help with the Trail & Terrain website, report incorrect product information or submit a complaint.">
+  <meta name="theme-color" content="#172f28">
+  <title>Help & Complaints | Trail &amp; Terrain</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="help.css">
+</head>
+<body>
+  <div class="topline">PRACTICAL GEAR · FIELD NOTES · OUTDOOR PREPAREDNESS</div>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html" aria-label="Trail and Terrain home"><img src="assets/logo.svg" alt="Trail & Terrain"></a>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="main-nav">Menu <span>☰</span></button>
+      <nav id="main-nav" class="nav-links" aria-label="Main navigation">
+        <a href="shop.html">Gear index</a><a href="guides.html">Field notes</a><a href="about.html">About</a><a href="manage.html">Add products</a><a class="nav-pill" href="help.html" aria-current="page">Help &amp; complaints</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="help-hero">
+      <div class="container help-hero-inner">
+        <div>
+          <span class="eyebrow">CUSTOMER SUPPORT</span>
+          <h1>Need help?<br><em>Let's sort it out.</em></h1>
+          <p>Ask a question, flag incorrect product information, report a broken link or make a complaint about the Trail &amp; Terrain website.</p>
+          <a class="button button-light" href="#complaint-form">Get help or make a complaint <span>↓</span></a>
+        </div>
+        <div class="help-hero-card" aria-label="Help and support">
+          <span class="support-icon">?</span>
+          <b>We're listening.</b>
+          <p>Clear reports help us correct problems and keep product information useful.</p>
+          <small>TRAIL &amp; TERRAIN · SUPPORT</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="section help-main-section">
+      <div class="container">
+        <div class="help-notice" id="support-setup-notice" hidden>
+          <b>Support inbox not configured yet.</b>
+          <span>You can prepare and download your complaint below, but it cannot be delivered until the site owner adds a support email in <code>support-config.js</code>. This static site does not collect or store submissions.</span>
+        </div>
+        <div class="help-grid">
+          <div class="help-left">
+            <span class="eyebrow">HOW CAN WE HELP?</span>
+            <h2>Choose the right path.</h2>
+            <div class="help-paths">
+              <article class="help-path"><span class="path-number">01</span><div><h3>Problem with this website</h3><p>Report a page that won't load, a broken link, a display problem or an accessibility issue.</p></div></article>
+              <article class="help-path"><span class="path-number">02</span><div><h3>Incorrect product information</h3><p>Tell us if a product title, photo, description, price or destination link looks wrong or out of date.</p></div></article>
+              <article class="help-path"><span class="path-number">03</span><div><h3>Order, shipping or return issue</h3><p>Purchases take place on the seller's website. Contact that seller directly for payment, delivery, cancellation, warranty or refund requests. We cannot access their order system.</p></div></article>
+            </div>
+            <div class="help-faq">
+              <span class="eyebrow">QUICK ANSWERS</span>
+              <h2>Frequently asked questions.</h2>
+              <details><summary>Does Trail &amp; Terrain sell or ship products?</summary><p>No. This website is a product directory. When you follow a product link, checkout and fulfillment take place on the seller's website.</p></details>
+              <details><summary>Who handles refunds and delivery problems?</summary><p>The retailer that accepted your payment. Use the order confirmation or the retailer's customer-service page. Trail &amp; Terrain cannot issue refunds or change an order placed elsewhere.</p></details>
+              <details><summary>How do I report a wrong price or broken product link?</summary><p>Use the complaint form and select “Incorrect product information” or “Broken product link.” Include the product name and URL so we can identify the listing.</p></details>
+              <details><summary>Will my complaint be sent automatically?</summary><p>No. This GitHub Pages website has no complaint database or server-side form handler. Once the owner configures a public support email, the form can prepare an email for you to review and send. Until then, you can download or copy your report.</p></details>
+            </div>
+          </div>
+
+          <section class="complaint-card" id="complaint-form" aria-labelledby="complaint-title">
+            <div class="complaint-head"><span class="eyebrow">SUPPORT REQUEST</span><h2 id="complaint-title">Help &amp; complaint form</h2><p>Give us enough detail to understand what happened. Fields marked * are required.</p></div>
+            <form id="help-form">
+              <div class="help-form-row">
+                <div class="help-field"><label for="help-name">Your name *</label><input id="help-name" name="name" autocomplete="name" maxlength="90" required placeholder="Name"></div>
+                <div class="help-field"><label for="help-email">Email for a reply *</label><input id="help-email" name="email" type="email" autocomplete="email" maxlength="150" required placeholder="you@example.com"></div>
+              </div>
+              <div class="help-field"><label for="help-type">What is this about? *</label><select id="help-type" name="type" required><option value="">Choose a topic</option><option>Complaint about the website</option><option>Incorrect product information</option><option>Broken product link</option><option>Accessibility or display issue</option><option>General question</option><option>Other</option></select></div>
+              <div class="help-form-row">
+                <div class="help-field"><label for="help-product">Product name (optional)</label><input id="help-product" name="product" maxlength="140" placeholder="Exact product name"></div>
+                <div class="help-field"><label for="help-order">Order/reference number (optional)</label><input id="help-order" name="reference" maxlength="80" placeholder="Do not include payment details"></div>
+              </div>
+              <div class="help-field"><label for="help-url">Page or product link (optional)</label><input id="help-url" name="page" type="url" inputmode="url" maxlength="500" placeholder="https://dragofire2164.github.io/trail-terrain/..."><small>Use the page URL where the problem appears.</small></div>
+              <div class="help-field"><label for="help-details">What happened? *</label><textarea id="help-details" name="details" rows="6" minlength="20" maxlength="3000" required placeholder="Describe the issue, what you expected, and what would resolve it. Please avoid passwords, payment-card details, or sensitive personal information."></textarea><div class="help-counter"><span>At least 20 characters</span><span id="help-char-count">0 / 3000</span></div></div>
+              <label class="help-consent"><input id="help-consent" type="checkbox" required><span>I understand this website does not process orders or payments, and that preparing this report does not mean it has been sent.</span></label>
+              <button class="button help-submit" type="submit">Prepare my report <span>→</span></button>
+              <p class="help-form-privacy">Your report is prepared in this browser. It is not uploaded to a server by this page.</p>
+            </form>
+            <div class="complaint-result" id="complaint-result" hidden aria-live="polite">
+              <div class="result-icon">✓</div><h3>Your report is prepared.</h3><p id="complaint-status"></p><div class="reference-line">Reference: <strong id="complaint-reference"></strong></div>
+              <div class="result-actions"><a class="button button-light" id="email-complaint" href="#" hidden>Email support ↗</a><button class="button button-outline-dark" id="copy-complaint" type="button">Copy report</button><button class="button button-outline-dark" id="download-complaint" type="button">Download copy</button></div>
+              <p class="send-reminder" id="send-reminder">Keep the downloaded copy. Nothing has been delivered to Trail &amp; Terrain yet.</p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="container footer-grid"><div><img src="assets/logo.svg" alt="Trail & Terrain" class="footer-logo"><p>Useful equipment and straight answers for the campsite, trail, field and range.</p></div><div><b>Explore</b><a href="shop.html">Gear index</a><a href="guides.html">Field notes</a><a href="manage.html">Add products</a></div><div><b>Information &amp; support</b><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="help.html">Help &amp; complaints</a><a href="launch-plan.html">Launch status</a></div></div><div class="container footer-bottom"><span>© <span data-year></span> Trail &amp; Terrain · Working brand</span><span>No firearms, ammunition or weapon components are sold here.</span></div></footer>
+  <script src="script.js"></script>
+  <script src="support-config.js"></script>
+  <script src="help.js"></script>
+</body>
+</html>

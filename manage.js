@@ -22,6 +22,7 @@
 
   let products = [];
   let departmentFilter = 'all';
+  const selectedIds = new Set();
   let selectedImage = '';
   let originalImage = '';
   let dbPromise;
@@ -192,12 +193,31 @@
   function getFilteredProducts() {
     const query = $('search-products').value.trim().toLowerCase();
     const status = $('status-filter').value;
-    return products.filter((product) => {
-      const searchFields = [product.name, product.description, product.category, product.brand, product.department, product.model, product.id, product.checklist].join(' ').toLowerCase();
+    const sort = $('sort-products')?.value || 'newest';
+    const filtered = products.filter((product) => {
+      const searchFields = [product.name, product.description, product.category, product.brand, product.department, product.model, product.id, product.checklist, product.price].join(' ').toLowerCase();
       const departmentMatches = departmentFilter === 'all' || product.department === departmentFilter;
       const statusMatches = status === 'all' || (status === 'active' ? product.active : !product.active);
       return departmentMatches && statusMatches && (!query || searchFields.includes(query));
     });
+    const priceValue = (product) => {
+      const match = String(product.price || '').replace(/,/g, '').match(/-?\d+(?:\.\d{1,2})?/);
+      return match ? Number(match[0]) : null;
+    };
+    filtered.sort((a, b) => {
+      if (sort === 'name-asc') return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+      if (sort === 'name-desc') return b.name.localeCompare(a.name, undefined, { sensitivity: 'base' });
+      if (sort === 'oldest') return (Date.parse(a.createdAt || '') || 0) - (Date.parse(b.createdAt || '') || 0);
+      if (sort === 'price-asc' || sort === 'price-desc') {
+        const av = priceValue(a), bv = priceValue(b);
+        if (av === null && bv !== null) return 1;
+        if (bv === null && av !== null) return -1;
+        if (av === null && bv === null) return 0;
+        return sort === 'price-asc' ? av - bv : bv - av;
+      }
+      return (Date.parse(b.createdAt || '') || 0) - (Date.parse(a.createdAt || '') || 0);
+    });
+    return filtered;
   }
 
   function updateStats() {
@@ -206,12 +226,24 @@
     $('stat-hidden').textContent = String(products.filter((product) => !product.active).length);
     $('count-all').textContent = String(products.length);
     $('stat-depts').textContent = String(new Set(products.map((product) => product.department)).size);
+    $('stat-review').textContent = String(products.filter((product) => product.active && !product.url).length);
     const visible = products.filter((product) => product.active).length;
     $('store-count').textContent = `${visible} active in draft`; 
   }
 
   function productImage(product) {
     return product.image || `assets/catalog-${product.department || 'camp'}.svg`;
+  }
+
+  function updateBulkToolbar(filtered) {
+    const toolbar = $('bulk-toolbar');
+    const validIds = new Set(products.map((product) => product.id));
+    [...selectedIds].forEach((id) => { if (!validIds.has(id)) selectedIds.delete(id); });
+    const selectedVisible = filtered.filter((product) => selectedIds.has(product.id)).length;
+    toolbar.hidden = selectedIds.size === 0;
+    $('selected-count').textContent = `${selectedIds.size} selected`;
+    $('select-visible').checked = filtered.length > 0 && selectedVisible === filtered.length;
+    $('select-visible').indeterminate = selectedVisible > 0 && selectedVisible < filtered.length;
   }
 
   function renderProducts() {
@@ -221,20 +253,67 @@
       const statusClass = product.active ? 'published' : 'hidden';
       const statusText = product.active ? 'Active' : 'Hidden';
       const image = escapeHTML(productImage(product));
+      const id = escapeHTML(product.id);
       return `<tr>
+        <td data-label="Select" class="select-col"><input class="row-select" data-select="${id}" type="checkbox" aria-label="Select ${escapeHTML(product.name)}" ${selectedIds.has(product.id) ? 'checked' : ''}></td>
         <td data-label="Product"><div class="table-product"><img src="${image}" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/catalog-${product.department}.svg'"><div><b>${escapeHTML(product.name)}</b><small>${escapeHTML(product.category || 'Uncategorized')}${product.model ? ` · ${escapeHTML(product.model)}` : ''}${product.featured ? ' · Featured on home' : ''}</small></div></div></td>
         <td data-label="Department"><span class="department-pill ${product.department}">${escapeHTML(DEPARTMENTS[product.department])}</span></td>
         <td data-label="Price" class="price-cell">${product.price ? escapeHTML(product.price) : '<span class="price-empty">Not set</span>'}</td>
         <td data-label="Brand / seller" class="retailer-cell">${escapeHTML(product.brand || '—')}</td>
-        <td data-label="Status"><span class="status-pill ${statusClass}"><i></i>${statusText}</span></td>
-        <td data-label="Actions"><div class="row-actions"><button class="row-action edit" data-edit="${escapeHTML(product.id)}" type="button">Edit</button><button class="row-action delete" data-delete="${escapeHTML(product.id)}" type="button" aria-label="Delete ${escapeHTML(product.name)}">Delete</button></div></td>
+        <td data-label="Status"><span class="status-pill ${statusClass}"><i></i>${statusText}</span>${!product.url && product.active ? '<small class="needs-link">Product link missing</small>' : ''}</td>
+        <td data-label="Actions"><div class="row-actions"><button class="row-action edit" data-edit="${id}" type="button">Edit</button><button class="row-action" data-duplicate="${id}" type="button">Copy</button><button class="row-action" data-toggle="${id}" type="button">${product.active ? 'Hide' : 'Show'}</button><button class="row-action delete" data-delete="${id}" type="button" aria-label="Delete ${escapeHTML(product.name)}">Delete</button></div></td>
       </tr>`;
     }).join('');
     $('empty-state').hidden = filtered.length !== 0;
     $('results-label').textContent = `Showing ${filtered.length} of ${products.length} products`;
     body.querySelectorAll('[data-edit]').forEach((button) => button.addEventListener('click', () => editProduct(button.dataset.edit)));
     body.querySelectorAll('[data-delete]').forEach((button) => button.addEventListener('click', () => deleteProduct(button.dataset.delete)));
+    body.querySelectorAll('[data-duplicate]').forEach((button) => button.addEventListener('click', () => duplicateProduct(button.dataset.duplicate)));
+    body.querySelectorAll('[data-toggle]').forEach((button) => button.addEventListener('click', () => toggleProductVisibility(button.dataset.toggle)));
+    body.querySelectorAll('[data-select]').forEach((checkbox) => checkbox.addEventListener('change', () => {
+      if (checkbox.checked) selectedIds.add(checkbox.dataset.select); else selectedIds.delete(checkbox.dataset.select);
+      updateBulkToolbar(filtered);
+    }));
+    updateBulkToolbar(filtered);
     updateStats();
+  }
+
+  async function duplicateProduct(id) {
+    const source = products.find((item) => item.id === id);
+    if (!source) return;
+    if (products.length >= MAX_PRODUCTS) { setStatus(`The catalog is limited to ${MAX_PRODUCTS} products.`, 'error'); return; }
+    const copy = { ...source, id: makeId(), name: `${source.name} (Copy)`.slice(0, 100), active: false, featured: false, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+    products.unshift(copy);
+    renderProducts();
+    await saveDraft();
+    setStatus('A hidden copy was created. Edit it, then make it visible when ready.', 'success', true);
+    editProduct(copy.id);
+  }
+
+  async function toggleProductVisibility(id) {
+    const product = products.find((item) => item.id === id);
+    if (!product) return;
+    product.active = !product.active;
+    product.updatedAt = new Date().toISOString();
+    renderProducts();
+    await saveDraft();
+    setStatus(`${product.name} is now ${product.active ? 'visible' : 'hidden'} in the draft. Export JSON to publish.`, 'success');
+  }
+
+  async function runBulkAction(action) {
+    const targets = products.filter((product) => selectedIds.has(product.id));
+    if (!targets.length) return;
+    if (action === 'delete' && !window.confirm(`Delete ${targets.length} selected product(s) from this browser draft?`)) return;
+    if (action === 'delete') {
+      const removing = new Set(targets.map((product) => product.id));
+      products = products.filter((product) => !removing.has(product.id));
+    } else {
+      targets.forEach((product) => { product.active = action === 'show'; product.updatedAt = new Date().toISOString(); });
+    }
+    selectedIds.clear();
+    renderProducts();
+    await saveDraft();
+    setStatus(action === 'delete' ? `${targets.length} product(s) deleted from the draft.` : `${targets.length} product(s) updated. Export JSON to publish.`, 'success', true);
   }
 
   function saveDraft() {
@@ -538,13 +617,34 @@
       if (file.name.toLowerCase().endsWith('.csv') || file.type.includes('csv')) input = parseCSV(text);
       else input = JSON.parse(text);
       const result = normalizeList(input);
-      if (!window.confirm(`Replace your current browser draft with ${result.products.length} imported product(s)? This does not change the live website until you export and upload products.json.`)) return;
-      products = result.products;
+      const mode = $('import-mode').value;
+      if (mode === 'merge') {
+        const merged = [...products];
+        let updated = 0, added = 0;
+        result.products.forEach((incoming) => {
+          const byId = merged.findIndex((item) => item.id === incoming.id);
+          const byFingerprint = byId < 0 ? merged.findIndex((item) => item.department === incoming.department && item.name.toLowerCase() === incoming.name.toLowerCase() && item.model.toLowerCase() === incoming.model.toLowerCase()) : -1;
+          const matchIndex = byId >= 0 ? byId : byFingerprint;
+          if (matchIndex >= 0) {
+            incoming.id = merged[matchIndex].id;
+            incoming.createdAt = merged[matchIndex].createdAt;
+            merged[matchIndex] = incoming;
+            updated += 1;
+          } else { merged.unshift(incoming); added += 1; }
+        });
+        if (merged.length > MAX_PRODUCTS) throw new Error(`Merge would exceed the ${MAX_PRODUCTS}-product limit.`);
+        if (!window.confirm(`Merge ${result.products.length} imported product(s) into your current draft? ${added} will be added and ${updated} matching item(s) updated.`)) return;
+        products = merged;
+      } else {
+        if (!window.confirm(`Replace your current browser draft with ${result.products.length} imported product(s)? This does not change the live website until you export and upload products.json.`)) return;
+        products = result.products;
+      }
+      selectedIds.clear();
       renderProducts();
       await saveDraft();
       const skipped = result.skipped ? ` ${result.skipped} invalid row(s) were skipped.` : '';
       const warned = result.warnings.length ? ` ${result.warnings.length} unsafe product/image link(s) were cleared; review those rows before publishing.` : '';
-      setStatus(`Imported ${products.length} product(s) into this browser draft.${skipped}${warned}`, result.skipped || result.warnings.length ? 'warning' : 'success', true);
+      setStatus(`Imported catalog. ${products.length} product(s) are now in this browser draft.${skipped}${warned}`, result.skipped || result.warnings.length ? 'warning' : 'success', true);
     } catch (error) {
       setStatus(`Import failed: ${error.message}`, 'error', true);
     } finally {
@@ -634,6 +734,16 @@
   $('remove-image').addEventListener('click', () => { selectedImage = ''; originalImage = ''; $('image').value = ''; $('image-file').value = ''; $('remove-image').hidden = true; showPlaceholder(); });
   $('search-products').addEventListener('input', renderProducts);
   $('status-filter').addEventListener('change', renderProducts);
+  $('sort-products').addEventListener('change', renderProducts);
+  $('select-visible').addEventListener('change', () => {
+    const filtered = getFilteredProducts();
+    filtered.forEach((product) => $('select-visible').checked ? selectedIds.add(product.id) : selectedIds.delete(product.id));
+    renderProducts();
+  });
+  $('bulk-show').addEventListener('click', () => runBulkAction('show'));
+  $('bulk-hide').addEventListener('click', () => runBulkAction('hide'));
+  $('bulk-delete').addEventListener('click', () => runBulkAction('delete'));
+  $('bulk-clear').addEventListener('click', () => { selectedIds.clear(); renderProducts(); });
   document.querySelectorAll('[data-department]').forEach((button) => button.addEventListener('click', () => {
     departmentFilter = button.dataset.department;
     document.querySelectorAll('[data-department]').forEach((item) => item.classList.toggle('active', item === button));
