@@ -1,165 +1,175 @@
 <!doctype html>
+
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#173b30">
-  <meta name="description" content="Product catalog editor for Trail & Terrain. Add the exact products you choose.">
-  <title>Product Manager | Trail & Terrain</title>
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="manager.css">
-  <link rel="stylesheet" href="manager-v2.css">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#173b30" name="theme-color"/>
+<meta content="Product catalog workspace for managing Trail &amp; Terrain listings." name="description"/>
+<meta content="noindex,nofollow" name="robots"/>
+<title>Product Manager | Trail &amp; Terrain</title>
+<link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="styles.css" rel="stylesheet"/>
+<link href="manager.css" rel="stylesheet"/>
+<link href="manager-v2.css" rel="stylesheet"/>
+<link href="https://dragofire2164.github.io/trail-terrain/manage.html" rel="canonical"/><link rel="manifest" href="site.webmanifest">
 </head>
 <body class="manager-page">
-  <div class="manager-app">
-    <aside class="manager-sidebar">
-      <a class="manager-brand" href="index.html" aria-label="Trail and Terrain home">
-        <span class="manager-brand-mark">T<span>&</span>T</span>
-        <span class="manager-brand-name">TRAIL <i>&</i> TERRAIN<small>OUTDOOR OUTFITTERS</small></span>
-      </a>
-      <div class="sidebar-label">WORKSPACE</div>
-      <nav class="manager-nav" aria-label="Manager navigation">
-        <a class="active" href="manage.html"><span class="nav-icon">▦</span> Product manager</a>
-        <a href="shop.html"><span class="nav-icon">◇</span> Live catalog <span class="nav-out">↗</span></a>
-        <a href="index.html"><span class="nav-icon">⌂</span> Store homepage <span class="nav-out">↗</span></a>
-        <a href="guides.html"><span class="nav-icon">▤</span> Field guides <span class="nav-out">↗</span></a>
-        <a href="help.html"><span class="nav-icon">?</span> Help &amp; complaints</a>
-      </nav>
-      <div class="sidebar-spacer"></div>
-      <div class="sidebar-help">
-        <span class="help-spark">✳</span>
-        <b>Your catalog. Your choices.</b>
-        <p>Add specific items, your own product photos, prices and direct links. Nothing is preselected.</p>
-        <a href="launch-plan.html">Publishing steps ↗</a>
-      </div>
-      <div class="sidebar-foot">TRAIL & TERRAIN <span>·</span> OWNER TOOLS</div>
-    </aside>
-
-    <main class="manager-main">
-      <header class="manager-topbar">
-        <div class="breadcrumb"><span>Workspace</span><b>/</b><strong>Products</strong></div>
-        <div class="topbar-right">
-          <span class="connection-dot"></span>
-          <span class="connection-label" id="store-count">LOCAL CATALOG</span>
-          <a class="view-store-link" href="help.html">Help &amp; complaints</a>
-          <a class="view-store-link" href="shop.html" target="_blank" rel="noopener">View store ↗</a>
-        </div>
-      </header>
-
-      <div class="manager-content">
-        <section class="manager-heading">
-          <div>
-            <div class="eyebrow">STORE INVENTORY</div>
-            <h1>Product <em>manager</em></h1>
-            <p>Add and manage the exact products you want displayed in your catalog.</p>
-          </div>
-          <button class="primary-button add-main" id="open-add" type="button"><span class="add-icon">＋</span><span class="add-label">Add product</span></button>
-        </section>
-
-        <div class="manager-alert" id="status" role="status" aria-live="polite">
-          <span class="alert-icon">✓</span><span id="status-text">Loading catalog…</span>
-          <button id="dismiss-status" type="button" aria-label="Dismiss message">×</button>
-        </div>
-
-        <section class="stats-grid" aria-label="Catalog summary">
-          <article class="stat-card"><span class="stat-icon forest">▦</span><div><span class="stat-label">TOTAL PRODUCTS</span><strong id="stat-total">—</strong><small>In this browser's draft</small></div></article>
-          <article class="stat-card"><span class="stat-icon green">✓</span><div><span class="stat-label">ACTIVE LISTINGS</span><strong id="stat-published">—</strong><small>Enabled in this browser draft</small></div></article>
-          <article class="stat-card"><span class="stat-icon gold">◷</span><div><span class="stat-label">HIDDEN ITEMS</span><strong id="stat-hidden">—</strong><small>Not shown in the catalog</small></div></article>
-          <article class="stat-card"><span class="stat-icon sand">▤</span><div><span class="stat-label">DEPARTMENTS USED</span><strong id="stat-depts">—</strong><small>Of four departments</small></div></article>
-          <article class="stat-card"><span class="stat-icon gold">!</span><div><span class="stat-label">MISSING PRODUCT LINKS</span><strong id="stat-review">—</strong><small>Active items needing a link</small></div></article>
-        </section>
-
-        <section class="catalog-panel">
-          <div class="catalog-panel-head">
-            <div><h2>Your products</h2><p>Only items you add appear here. Brand and seller are item details—not sponsor listings.</p></div>
-            <div class="catalog-tools">
-              <label class="search-box"><span>⌕</span><input id="search-products" type="search" placeholder="Search products…" autocomplete="off" aria-label="Search products"><kbd>Ctrl K</kbd></label>
-              <button class="icon-button" id="reload-live" type="button" title="Discard this browser draft and reload the published catalog" aria-label="Reload published catalog">↻</button>
-            </div>
-          </div>
-          <div class="catalog-filters">
-            <div class="filter-tabs" role="group" aria-label="Filter by department">
-              <button class="filter-tab active" data-department="all" type="button">All products <span id="count-all">0</span></button>
-              <button class="filter-tab" data-department="camp" type="button">Camping</button>
-              <button class="filter-tab" data-department="field" type="button">Hunting</button>
-              <button class="filter-tab" data-department="range" type="button">Shooting sports</button>
-              <button class="filter-tab" data-department="ready" type="button">Survival</button>
-            </div>
-            <div class="table-controls"><label class="status-select"><span>Show</span><select id="status-filter"><option value="all">All statuses</option><option value="active">Active in draft</option><option value="hidden">Hidden items</option></select></label><label class="status-select"><span>Sort</span><select id="sort-products"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option><option value="price-asc">Price low–high</option><option value="price-desc">Price high–low</option></select></label></div>
-          </div>
-          <div class="bulk-toolbar" id="bulk-toolbar" hidden><span id="selected-count">0 selected</span><button class="row-action" id="bulk-show" type="button">Make visible</button><button class="row-action" id="bulk-hide" type="button">Hide</button><button class="row-action delete" id="bulk-delete" type="button">Delete selected</button><button class="row-action" id="bulk-clear" type="button">Clear selection</button></div>
-          <div class="table-wrap">
-            <table class="product-table">
-              <thead><tr><th class="select-col"><input id="select-visible" type="checkbox" aria-label="Select all visible products" title="Select all visible products"></th><th class="product-col">PRODUCT</th><th>DEPARTMENT</th><th>PRICE</th><th>BRAND / SELLER</th><th>STATUS</th><th class="actions-col">ACTIONS</th></tr></thead>
-              <tbody id="product-list"></tbody>
-            </table>
-            <div class="empty-state" id="empty-state" hidden>
-              <span class="empty-illustration">＋</span><h3>No products yet</h3><p>Add the exact items you want to feature. You can edit or remove them at any time.</p>
-              <button class="primary-button" type="button" id="empty-add">＋ Add your first product</button>
-            </div>
-          </div>
-          <div class="catalog-footer"><span id="results-label">Loading catalog</span><span>Drafts stay in this browser until you export them.</span></div>
-        </section>
-
-        <section class="publish-strip">
-          <div class="publish-mark">↥</div>
-          <div class="publish-copy"><b>Publish your catalog updates</b><span>Export <code>products.json</code>, then upload it to the root of your GitHub repository and commit.</span></div>
-          <div class="publish-actions">
-            <label class="secondary-button import-button">Import JSON / CSV<input id="import-json" type="file" accept=".json,.csv,application/json,text/csv"></label><label class="import-mode-label">Import mode <select id="import-mode"><option value="replace">Replace catalog</option><option value="merge">Merge / update matching</option></select></label>
-            <button class="secondary-button" id="download-csv" type="button">Export CSV</button>
-            <button class="primary-button" id="download-json" type="button">Export JSON <span>↓</span></button>
-            <a class="secondary-button repo-button" href="https://github.com/DragoFire2164/trail-terrain" target="_blank" rel="noopener noreferrer">Open GitHub ↗</a>
-          </div>
-        </section>
-        <div class="manager-note"><b>How this works:</b> Active means the item will appear in the public catalog after you publish your exported JSON. This is a static website, not a checkout system. Your edits are saved in this browser only. This page has no login and is not a secure admin panel. Exporting does not automatically change the live site; upload the exported <code>products.json</code> to GitHub to publish. Do not enter passwords, payment details or customer information here. Need help or want to report a problem? <a href="help.html">Open Help &amp; Complaints</a>.</div>
-        <footer class="manager-footer"><span>© <span data-year></span> Trail & Terrain</span><span>PRODUCT CATALOG <i>·</i> OWNER TOOLS</span></footer>
-      </div>
-    </main>
-  </div>
-
-  <dialog class="product-dialog" id="product-dialog" aria-labelledby="dialog-title">
-    <form id="product-form" class="product-form">
-      <div class="dialog-head">
-        <div><div class="eyebrow">CATALOG EDITOR</div><h2 id="dialog-title">Add a product</h2><p id="dialog-subtitle">Enter details for the exact item you want to list.</p></div>
-        <button class="dialog-close" id="close-dialog" type="button" aria-label="Close editor">×</button>
-      </div>
-      <input type="hidden" id="edit-id">
-      <div class="form-layout">
-        <div class="form-fields">
-          <div class="form-section-title">PRODUCT DETAILS</div>
-          <div class="form-field full"><label for="name">Exact product name <b>*</b></label><input id="name" required maxlength="100" placeholder="Brand + product name + model where applicable"></div>
-          <div class="form-row form-row-three">
-            <div class="form-field"><label for="department">Department <b>*</b></label><select id="department" required><option value="camp">Camping & Backpacking</option><option value="field">Hunting & Field</option><option value="range">Shooting Sports Accessories</option><option value="ready">Survival & Preparedness</option></select></div>
-            <div class="form-field"><label for="category">Category</label><input id="category" maxlength="60" placeholder="Lighting, storage…"></div>
-            <div class="form-field"><label for="model">Model / SKU</label><input id="model" maxlength="80" placeholder="Exact model number"></div>
-          </div>
-          <div class="form-field full"><label for="description">Description</label><textarea id="description" maxlength="600" rows="3" placeholder="Short, accurate description of this exact product."></textarea><small>Use verified details. Do not add claims you cannot confirm.</small></div>
-          <div class="form-field full"><label for="checklist">Specifications / included items</label><textarea id="checklist" maxlength="600" rows="2" placeholder="Dimensions, material, compatibility, what's included…"></textarea></div>
-          <div class="form-section-title space-top">PRICE & SOURCE</div>
-          <div class="form-row">
-            <div class="form-field"><label for="price">Displayed price</label><input id="price" maxlength="40" placeholder="$24.99 (leave blank if unknown)"></div>
-            <div class="form-field"><label for="brand">Brand / seller (optional)</label><input id="brand" maxlength="80" placeholder="Who makes or sells this item"></div>
-          </div>
-          <div class="form-field full"><label for="url">Exact product page URL</label><input id="url" type="url" inputmode="url" placeholder="https://example.com/exact-product"><small>Link directly to this specific item, not a home page or broad category. HTTPS links only.</small></div>
-          <div class="form-section-title space-top">VISIBILITY</div>
-          <div class="form-row form-row-status">
-            <div class="form-field"><label for="active">Listing status</label><select id="active"><option value="true">Visible in public catalog</option><option value="false">Save as draft</option></select></div>
-            <label class="featured-toggle"><input id="featured" type="checkbox"><span><b>Feature this product</b><small>Mark for future featured sections.</small></span></label>
-          </div>
-        </div>
-        <aside class="form-aside">
-          <div class="image-preview" id="image-preview"><div class="preview-placeholder"><span>▧</span><b>Product photo</b><small>Upload a photo or paste an image URL</small></div></div>
-          <div class="form-field"><label for="image">Image URL</label><input id="image" type="url" inputmode="url" placeholder="https://example.com/photo.jpg"><small>Use an image you own or have permission to use.</small></div>
-          <div class="form-field"><label for="image-file">Upload photo</label><input id="image-file" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG or WebP. Optimized before saving. Max source size: 12 MB.</small></div>
-          <button class="remove-image-button" id="remove-image" type="button" hidden>Remove photo</button>
-          <div class="preview-tip"><b>Image storage</b><p>Uploaded images are compressed and included in your JSON export. For a complete backup, use JSON—not CSV.</p></div>
-        </aside>
-      </div>
-      <div class="dialog-actions"><button class="secondary-button" id="cancel-edit" type="button">Cancel</button><button class="primary-button" id="save-product" type="submit">Save product</button></div>
-    </form>
-  </dialog>
-  <script src="script.js"></script>
-  <script src="manage.js"></script>
+<a class="skip-link" href="#manager-main">Skip to product manager</a>
+<div class="manager-app">
+<aside class="manager-sidebar">
+<a aria-label="Trail and Terrain home" class="manager-brand" href="index.html">
+<span class="manager-brand-mark">T<span>&amp;</span>T</span>
+<span class="manager-brand-name">TRAIL <i>&amp;</i> TERRAIN<small>OUTDOOR OUTFITTERS</small></span>
+</a>
+<div class="sidebar-label">WORKSPACE</div>
+<nav aria-label="Manager navigation" class="manager-nav">
+<a class="active" href="manage.html"><span class="nav-icon">▦</span> Product manager</a>
+<a href="shop.html"><span class="nav-icon">◇</span> Live catalog <span class="nav-out">↗</span></a>
+<a href="index.html"><span class="nav-icon">⌂</span> Store homepage <span class="nav-out">↗</span></a>
+<a href="guides.html"><span class="nav-icon">▤</span> Field guides <span class="nav-out">↗</span></a>
+<a href="help.html"><span class="nav-icon">?</span> Help &amp; complaints</a>
+</nav>
+<div class="sidebar-spacer"></div>
+<div class="sidebar-help">
+<span class="help-spark">✳</span>
+<b>Your catalog. Your choices.</b>
+<p>Add specific items, your own product photos, prices and direct links. Nothing is preselected.</p>
+<a href="launch-plan.html">Publishing steps ↗</a>
+</div>
+<div class="sidebar-foot">TRAIL &amp; TERRAIN <span>·</span> OWNER TOOLS</div>
+</aside>
+<main class="manager-main" id="manager-main">
+<header class="manager-topbar">
+<div class="breadcrumb"><span>Workspace</span><b>/</b><strong>Products</strong></div>
+<div class="topbar-right">
+<span class="connection-dot"></span>
+<span class="connection-label" id="store-count">LOCAL DRAFT</span>
+<a class="view-store-link" href="help.html">Help &amp; complaints</a>
+<a class="view-store-link" href="shop.html" rel="noopener" target="_blank">View store ↗</a>
+</div>
+</header>
+<div class="manager-content">
+<section class="manager-heading">
+<div>
+<div class="eyebrow">STORE INVENTORY</div>
+<h1>Product <em>manager</em></h1>
+<p>Add and manage the exact products you want displayed in your catalog.</p>
+</div>
+<button class="primary-button add-main" id="open-add" type="button"><span class="add-icon">＋</span><span class="add-label">Add product</span></button>
+</section>
+<div aria-live="polite" class="manager-alert" id="status" role="status">
+<span class="alert-icon">✓</span><span id="status-text">Loading catalog…</span>
+<button aria-label="Dismiss message" id="dismiss-status" type="button">×</button>
+</div>
+<section aria-label="Catalog summary" class="stats-grid">
+<article class="stat-card"><span class="stat-icon forest">▦</span><div><span class="stat-label">TOTAL PRODUCTS</span><strong id="stat-total">—</strong><small>In this browser's draft</small></div></article>
+<article class="stat-card"><span class="stat-icon green">✓</span><div><span class="stat-label">ACTIVE LISTINGS</span><strong id="stat-published">—</strong><small>Enabled in this browser draft</small></div></article>
+<article class="stat-card"><span class="stat-icon gold">◷</span><div><span class="stat-label">HIDDEN ITEMS</span><strong id="stat-hidden">—</strong><small>Not shown in the catalog</small></div></article>
+<article class="stat-card"><span class="stat-icon sand">▤</span><div><span class="stat-label">DEPARTMENTS USED</span><strong id="stat-depts">—</strong><small>Of four departments</small></div></article>
+<article class="stat-card"><span class="stat-icon gold">!</span><div><span class="stat-label">NEEDS REVIEW</span><strong id="stat-review">—</strong><small>Active items missing a link or price-check date</small></div></article>
+</section>
+<section class="catalog-panel">
+<div class="catalog-panel-head">
+<div><h2>Your products</h2><p>Only items you add appear here. Brand and seller are item details—not sponsor listings.</p></div>
+<div class="catalog-tools">
+<label class="search-box"><span>⌕</span><input aria-label="Search products" autocomplete="off" id="search-products" placeholder="Search products…" type="search"/><kbd>Ctrl K</kbd></label>
+<button aria-label="Reload published catalog" class="icon-button" id="reload-live" title="Discard this browser draft and reload the published catalog" type="button">↻</button>
+</div>
+</div>
+<div class="catalog-filters">
+<div aria-label="Filter by department" class="filter-tabs" role="group">
+<button class="filter-tab active" data-department="all" type="button">All products <span id="count-all">0</span></button>
+<button class="filter-tab" data-department="camp" type="button">Camping</button>
+<button class="filter-tab" data-department="field" type="button">Hunting</button>
+<button class="filter-tab" data-department="range" type="button">Shooting sports</button>
+<button class="filter-tab" data-department="ready" type="button">Survival</button>
+</div>
+<div class="table-controls"><label class="status-select"><span>Show</span><select id="status-filter"><option value="all">All statuses</option><option value="active">Active in draft</option><option value="hidden">Hidden items</option><option value="review">Needs review</option></select></label><label class="status-select"><span>Sort</span><select id="sort-products"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option><option value="price-asc">Price low–high</option><option value="price-desc">Price high–low</option></select></label></div>
+</div>
+<div class="bulk-toolbar" hidden="" id="bulk-toolbar"><span id="selected-count">0 selected</span><button class="row-action" id="bulk-show" type="button">Make visible</button><button class="row-action" id="bulk-hide" type="button">Hide</button><button class="row-action delete" id="bulk-delete" type="button">Delete selected</button><button class="row-action" id="bulk-clear" type="button">Clear selection</button></div>
+<div class="table-wrap">
+<table class="product-table">
+<thead><tr><th class="select-col"><input aria-label="Select all visible products" id="select-visible" title="Select all visible products" type="checkbox"/></th><th class="product-col">PRODUCT</th><th>DEPARTMENT</th><th>PRICE</th><th>BRAND / SELLER</th><th>AVAILABILITY</th><th>STATUS</th><th class="actions-col">ACTIONS</th></tr></thead>
+<tbody id="product-list"></tbody>
+</table>
+<div class="empty-state" hidden="" id="empty-state">
+<span class="empty-illustration">＋</span><h3>No products yet</h3><p>Add the exact items you want to feature. You can edit or remove them at any time.</p>
+<button class="primary-button" id="empty-add" type="button">＋ Add your first product</button>
+</div>
+</div>
+<div class="catalog-footer"><span id="results-label">Loading catalog</span><span>Drafts stay in this browser. Export JSON to back up and publish.</span></div>
+</section>
+<section class="publish-strip">
+<div class="publish-mark">↥</div>
+<div class="publish-copy"><b>Publish your catalog updates</b><span>Export <code>products.json</code>, then upload it to the root of your GitHub repository and commit. The export contains your complete product catalog and uploaded photos.</span></div>
+<div class="publish-actions">
+<label class="secondary-button import-button">Import JSON / CSV<input accept=".json,.csv,application/json,text/csv" id="import-json" type="file"/></label><label class="import-mode-label">Import mode <select id="import-mode"><option value="replace">Replace catalog</option><option value="merge">Merge / update matching</option></select></label>
+<a class="secondary-button" download="" href="products-template.csv">CSV template ↓</a>
+<button class="secondary-button" id="download-csv" type="button">Export CSV</button>
+<button class="primary-button" id="download-json" type="button">Export products.json ↓</button>
+<a class="secondary-button repo-button" href="https://github.com/DragoFire2164/trail-terrain/upload/main" rel="noopener noreferrer" target="_blank">Upload to GitHub ↗</a>
+</div>
+</section>
+<div class="manager-note"><b>Owner workspace — not a secure login:</b> Anyone who visits this public page can edit a draft in their own browser, but cannot change the live catalog without GitHub repository access. Do not put passwords, payment details or customer information here. <br/><b>How publishing works:</b> Active items appear in the public catalog only after they have a valid HTTPS product link and you publish the exported JSON. This is a static product directory, not a checkout system. Your edits are saved in this browser only. This page has no login and is not a secure admin panel. Exporting does not automatically change the live site; upload the exported <code>products.json</code> to GitHub to publish. Do not enter passwords, payment details or customer information here. Need help or want to report a problem? <a href="help.html">Open Help &amp; Complaints</a>.</div>
+<footer class="manager-footer"><span>© <span data-year=""></span> Trail &amp; Terrain</span><span>PRODUCT CATALOG <i>·</i> OWNER TOOLS</span></footer>
+</div>
+</main>
+</div>
+<dialog aria-labelledby="dialog-title" class="product-dialog" id="product-dialog">
+<form class="product-form" id="product-form">
+<div class="dialog-head">
+<div><div class="eyebrow">CATALOG EDITOR</div><h2 id="dialog-title">Add a product</h2><p id="dialog-subtitle">Enter details for the exact item you want to list.</p></div>
+<button aria-label="Close editor" class="dialog-close" id="close-dialog" type="button">×</button>
+</div>
+<input id="edit-id" type="hidden"/>
+<div class="form-layout">
+<div class="form-fields">
+<div class="form-section-title">PRODUCT DETAILS</div><p class="form-helper-note">Only list the exact item you have checked. Public listings need a direct HTTPS product page. Price and availability are manual notes, not live stock feeds.</p>
+<div class="form-field full"><label for="name">Exact product name <b>*</b></label><input id="name" maxlength="120" placeholder="Brand + product name + model where applicable" required=""/></div>
+<div class="form-row form-row-three">
+<div class="form-field"><label for="department">Department <b>*</b></label><select id="department" required=""><option value="camp">Camping &amp; Backpacking</option><option value="field">Hunting &amp; Field</option><option value="range">Shooting Sports Accessories</option><option value="ready">Survival &amp; Preparedness</option></select><small id="range-scope-note" hidden>Accessories and protective equipment only. Do not list firearms, ammunition or weapon components.</small></div>
+<div class="form-field"><label for="category">Category</label><input id="category" maxlength="60" placeholder="Lighting, storage…"/></div>
+<div class="form-field"><label for="model">Model / SKU</label><input id="model" maxlength="80" placeholder="Exact model number"/></div>
+</div>
+<div class="form-row">
+<div class="form-field"><label for="brand">Manufacturer / brand</label><input id="brand" maxlength="80" placeholder="Who makes this item"/></div>
+<div class="form-field"><label for="seller">Seller / retailer</label><input id="seller" maxlength="100" placeholder="Who sells this exact item"/></div>
+</div>
+<div class="form-field full"><label for="description">Description</label><textarea id="description" maxlength="900" placeholder="Short, accurate description of this exact product." rows="3"></textarea><small>Use verified details. Do not add claims you cannot confirm.</small></div>
+<div class="form-field full"><label for="checklist">Specifications / included items</label><textarea id="checklist" maxlength="1200" placeholder="Dimensions, material, compatibility, what's included…" rows="3"></textarea></div>
+<div class="form-field full"><label for="tags">Search tags</label><input id="tags" maxlength="240" placeholder="ultralight, 2-person, waterproof, stainless steel"/><small>Separate tags with commas. Helps customers find the exact item.</small></div>
+<div class="form-section-title space-top">PRICE &amp; AVAILABILITY</div>
+<div class="form-row form-row-three">
+<div class="form-field"><label for="price">Displayed price</label><input id="price" maxlength="40" placeholder="$24.99 or See seller"/></div>
+<div class="form-field"><label for="availability">Availability</label><select id="availability"><option value="check">Check seller</option><option value="in-stock">Listed in stock</option><option value="out-of-stock">Listed out of stock</option><option value="preorder">Pre-order</option><option value="discontinued">Discontinued</option></select></div>
+<div class="form-field"><label for="condition">Condition</label><select id="condition"><option value="unspecified">Not specified</option><option value="new">New</option><option value="used">Used</option><option value="refurbished">Refurbished</option></select></div>
+</div>
+<div class="form-row">
+<div class="form-field"><label for="priceCheckedAt">Price / availability last checked</label><input id="priceCheckedAt" type="date"/></div>
+<div class="form-field"><label for="shippingNote">Shipping / seller note</label><input id="shippingNote" maxlength="180" placeholder="Check seller for current shipping terms"/></div>
+</div>
+<div class="form-section-title space-top">PRODUCT PAGE</div>
+<div class="form-field full"><label for="url">Exact product page URL</label><input id="url" inputmode="url" placeholder="https://example.com/exact-product" type="url"/><small>Link directly to this specific item, not a home page or broad category. HTTPS links only. Active listings require a product link.</small></div>
+<div class="form-section-title space-top">VISIBILITY</div>
+<div class="form-row form-row-status">
+<div class="form-field"><label for="active">Listing status</label><select id="active"><option value="false">Save as draft</option><option value="true">Visible in public catalog</option></select></div>
+<label class="featured-toggle"><input id="featured" type="checkbox"/><span><b>Feature this product</b><small>Mark for the homepage selection.</small></span></label>
+</div>
+</div>
+<aside class="form-aside">
+<div class="image-preview" id="image-preview"><div class="preview-placeholder"><span>▧</span><b>Product photo</b><small>Upload a photo or paste an image URL</small></div></div>
+<div class="form-field"><label for="image">Image URL</label><input id="image" inputmode="url" placeholder="https://example.com/photo.jpg" type="url"/><small>Use an image you own or have permission to use.</small></div>
+<div class="form-field"><label for="imageAlt">Image description (alt text)</label><input id="imageAlt" maxlength="160" placeholder="Olive green 40L hiking backpack"/></div>
+<div class="form-field"><label for="image-file">Upload photo</label><input accept="image/jpeg,image/png,image/webp" id="image-file" type="file"/><small>JPG, PNG or WebP. Optimized before saving. Max source size: 12 MB. Uploaded photos are stored inside products.json.</small></div>
+<button class="remove-image-button" hidden="" id="remove-image" type="button">Remove photo</button>
+<div class="preview-tip"><b>Image storage</b><p>Uploaded images are compressed and included in your JSON export. For a complete backup, use JSON—not CSV.</p></div>
+</aside>
+</div>
+<div class="dialog-actions"><button class="secondary-button" id="cancel-edit" type="button">Cancel</button><button class="primary-button" id="save-product" type="submit">Save product</button></div>
+</form>
+</dialog>
+<script src="script.js"></script>
+<script src="manage.js"></script>
 </body>
 </html>

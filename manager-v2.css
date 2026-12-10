@@ -73,3 +73,17 @@
   .publish-actions .import-mode-label select{width:100%;min-width:0;box-sizing:border-box}
   .publish-actions .repo-button{grid-column:1/-1}
 }
+
+
+.availability-pill{display:inline-flex;align-items:center;padding:5px 8px;border-radius:999px;font-size:9px;font-weight:700;line-height:1.25;background:#eceee8;color:#536151;max-width:160px}
+.availability-pill.in-stock{background:#e1eee3;color:#2e6340}
+.availability-pill.out-of-stock{background:#f3e3df;color:#923d2f}
+.availability-pill.preorder{background:#f3ecd9;color:#785d2c}
+.availability-pill.discontinued{background:#e9e7e5;color:#68615c}
+.availability-pill.check{background:#eceee8;color:#536151}
+.manager-page .skip-link{position:fixed}
+.manager-note{line-height:1.7}
+.form-field input[type=date]{min-height:43px}
+@media(max-width:1050px){.availability-pill{max-width:none}}
+
+.form-helper-note{margin:0 0 8px;padding:9px 11px;border-left:3px solid #b9c6b7;background:#f1f5ef;color:#607064;font-size:10px;line-height:1.5}.form-field small{line-height:1.45}

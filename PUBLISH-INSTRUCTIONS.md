@@ -1,31 +1,31 @@
-# Publish your product changes to GitHub Pages
+# Publish Trail & Terrain updates
 
-The product manager saves a private draft in the browser. It cannot change the live GitHub repository by itself.
-
+## Publish product changes
 1. Open `https://dragofire2164.github.io/trail-terrain/manage.html`.
-2. Add, edit or hide the products you choose.
-3. Click **Export JSON** and save the downloaded `products.json`.
-4. Open the [Trail & Terrain GitHub repository](https://github.com/DragoFire2164/trail-terrain) (the manager also has an **Open GitHub** shortcut).
-5. Use **Add file → Upload files**.
-6. Upload the exported `products.json` into the repository's top-level folder (same level as `index.html`).
-7. Confirm it will replace the existing `products.json`, then commit the change.
-8. After GitHub Pages deploys the commit, refresh the home page and Gear Index.
+2. Add/edit products. Save to the local browser draft.
+3. Click **Export products.json**. Keep a copy as a backup.
+4. Click **Upload to GitHub** in the manager (or open the repository upload page).
+5. Upload `products.json` at the repository root, replacing the existing file. Do not put it in a subfolder.
+6. Commit the change. Wait for the Pages deployment to complete, then hard-refresh the home and Gear Index pages.
 
-Do not upload `products.json` inside a subfolder. The site requests it from the repository root.
+## Publish website updates
+Upload all files and folders in this package to the repository root, keeping the directory structure intact. `index.html`, `products.json`, `styles.css`, and the JavaScript files belong beside one another. Keep the `assets/` directory.
 
 ## Backups and imports
-- Keep each exported JSON file as a backup. It contains product details and uploaded/compressed photos.
-- CSV export is for spreadsheet work; embedded photo data is omitted.
-- If you switch browsers or computers, import your saved JSON file into the manager. IndexedDB drafts do not sync between devices.
+- `products.json` is the complete backup and includes embedded uploaded photos.
+- CSV is for spreadsheet editing. Embedded photos are omitted from CSV. Merge-importing a CSV preserves the photo already stored on a matching product; replacing the catalog with CSV cannot restore embedded photos, so use JSON for a full replacement.
+- Import mode **Replace** downloads a backup of the current draft before replacing it; **Merge** updates matches and adds new items.
+- Browser drafts do not sync between browsers or devices.
+
+## GitHub Pages settings
+Use **Deploy from a branch**, branch `main`, folder `/ (root)`, unless the repository has intentionally been configured differently.
+
+## Support setup
+Set a public support email in `support-config.js` before inviting people to submit complaints. The form prepares a mail draft; the visitor must send it. GitHub Pages does not store submissions. The complaint report should not be used for retailer orders, refunds or payment disputes.
 
 ## Troubleshooting
-- If the manager says it cannot load `products.json`, confirm the file exists at the repository root and contains valid JSON.
-- If changes do not appear, make sure the commit replaced the root `products.json`, wait for the Pages deployment to finish, then hard-refresh the browser.
-- If a photo does not appear, use an HTTPS image URL or upload the photo again through the manager.
-
-
-## Configure help and complaints
-1. Open `support-config.js` and set `email` to a real public support inbox you control. Do not use a private personal mailbox unless you intend it to be public.
-2. Commit the file.
-3. Test `help.html` from a browser with an email app configured. Submit a test, open the email draft, confirm the recipient/subject/body, and press Send.
-4. Remember: the form does not send automatically or store submissions on GitHub Pages. See `SUPPORT-SETUP.md`.
+- If the catalog does not load, check that the root `products.json` is valid JSON.
+- If products are missing, confirm their `active` value is `true` and each has a valid HTTPS `url`.
+- If an uploaded photo is missing, re-upload it and export JSON again; CSV does not preserve embedded photos.
+- If the manager shows an old local draft, use **Reload published catalog** only after exporting a backup; it discards that browser's unexported edits.
+- This manager is not protected by a login. Do not treat its page URL or `noindex` setting as access control.

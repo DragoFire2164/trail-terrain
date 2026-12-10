@@ -28,6 +28,7 @@
   let dbPromise;
   let saveChain = Promise.resolve();
   let statusTimer;
+  let formDirty = false;
 
   const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -104,10 +105,10 @@
 
   function safeExternalURL(value) {
     const text = String(value ?? '').trim();
-    if (!text) return '';
+    if (!text || text.length > 2048) return '';
     try {
       const url = new URL(text);
-      return url.protocol === 'https:' ? url.href : '';
+      return url.protocol === 'https:' && url.hostname && !url.username && !url.password ? url.href : '';
     } catch { return ''; }
   }
 
@@ -125,9 +126,16 @@
     return String(value ?? '').replace(/\u0000/g, '').trim().slice(0, max);
   }
 
+  function localDateString(date = new Date()) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
   function normalizeProduct(raw, index, usedIds) {
     const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-    const name = tidyText(source.name || source.title, 100);
+    const name = tidyText(source.name || source.title, 120);
     if (!name) return { error: `Row ${index + 1}: product name is required.` };
     const departmentText = tidyText(source.department || 'camp', 80).toLowerCase();
     const departmentAliases = {
@@ -148,22 +156,48 @@
     const warnings = [];
     if (rawURL && !url) warnings.push(`Row ${index + 1}: non-HTTPS or invalid product link was cleared.`);
     if (rawImage && !image) warnings.push(`Row ${index + 1}: unsupported or invalid image value was cleared.`);
+    const availabilityValues = ['check', 'in-stock', 'out-of-stock', 'preorder', 'discontinued'];
+    const conditionValues = ['new', 'used', 'refurbished', 'unspecified'];
+    const availabilityRaw = String(source.availability || 'check').trim().toLowerCase();
+    const conditionRaw = String(source.condition || 'unspecified').trim().toLowerCase();
+    const availability = availabilityValues.includes(availabilityRaw) ? availabilityRaw : 'check';
+    const condition = conditionValues.includes(conditionRaw) ? conditionRaw : 'unspecified';
+    const tags = Array.isArray(source.tags) ? source.tags.map((tag) => tidyText(tag, 32)).filter(Boolean).slice(0, 12) : tidyText(source.tags || '', 240).split(',').map((tag) => tidyText(tag, 32)).filter(Boolean).slice(0, 12);
+    const activeRaw = String(source.active ?? '').trim().toLowerCase();
+    const statusRaw = String(source.status || '').trim().toLowerCase();
+    let active = !(source.active === false || source.active === 0 || ['false', '0', 'no', 'off'].includes(activeRaw) || statusRaw === 'draft');
+    if (active && !url) {
+      active = false;
+      warnings.push(`Row ${index + 1}: saved as a draft because an active listing needs an HTTPS product page link.`);
+    }
+    const checkedDateRaw = tidyText(source.priceCheckedAt || source.price_checked_at || source.pricecheckedat, 10);
+    const checkedParts = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/.exec(checkedDateRaw);
+    const checkedDateObj = checkedParts ? new Date(Number(checkedParts[1]), Number(checkedParts[2]) - 1, Number(checkedParts[3])) : null;
+    const checkedDateValid = checkedDateObj && checkedDateObj.getFullYear() === Number(checkedParts[1]) && checkedDateObj.getMonth() === Number(checkedParts[2]) - 1 && checkedDateObj.getDate() === Number(checkedParts[3]);
+    const checkedDate = checkedDateValid && checkedDateRaw <= localDateString() ? checkedDateRaw : '';
+    if (checkedDateRaw && !checkedDate) warnings.push(`Row ${index + 1}: invalid or future price-check date was cleared.`);
     return {
+      providedFields: Object.keys(source).map((key) => key.toLowerCase()),
       product: {
-        id,
-        name,
-        department,
+        id, name, department,
         category: tidyText(source.category, 60),
         model: tidyText(source.model || source.sku, 80),
-        description: tidyText(source.description, 600),
-        checklist: tidyText(source.checklist || source.specs || source.details, 600),
+        brand: tidyText(source.brand || source.manufacturer, 80),
+        seller: tidyText(source.seller || source.retailer, 100),
+        description: tidyText(source.description, 900),
+        checklist: tidyText(source.checklist || source.specs || source.details, 1200),
+        tags,
         price: tidyText(source.price, 40),
-        brand: tidyText(source.brand || source.seller || source.retailer, 80),
+        availability,
+        condition,
+        priceCheckedAt: checkedDate,
+        shippingNote: tidyText(source.shippingNote || source.shipping_note || source.shippingnote, 180),
         url,
         image,
-        active: !(source.active === false || source.active === 'false' || source.active === 0 || source.status === 'draft'),
-        featured: source.featured === true || source.featured === 'true' || source.featured === 1,
-        createdAt: tidyText(source.createdAt, 40) || new Date().toISOString(),
+        imageAlt: tidyText(source.imageAlt || source.image_alt || source.imagealt, 160),
+        active,
+        featured: source.featured === true || ['true', '1', 'yes', 'on'].includes(String(source.featured || '').trim().toLowerCase()),
+        createdAt: tidyText(source.createdAt || source.createdat, 40) || new Date().toISOString(),
         updatedAt: new Date().toISOString()
       },
       warnings
@@ -178,16 +212,18 @@
     const normalized = [];
     const errors = [];
     const warnings = [];
+    const providedFields = [];
     list.forEach((item, index) => {
       const result = normalizeProduct(item, index, usedIds);
       if (result.error) errors.push(result.error);
       else {
         normalized.push(result.product);
+        providedFields.push(result.providedFields);
         warnings.push(...result.warnings);
       }
     });
     if (list.length && normalized.length === 0) throw new Error(`No valid products found. ${errors[0] || ''}`);
-    return { products: normalized, skipped: errors.length, warnings };
+    return { products: normalized, providedFields, skipped: errors.length, warnings };
   }
 
   function getFilteredProducts() {
@@ -195,14 +231,17 @@
     const status = $('status-filter').value;
     const sort = $('sort-products')?.value || 'newest';
     const filtered = products.filter((product) => {
-      const searchFields = [product.name, product.description, product.category, product.brand, product.department, product.model, product.id, product.checklist, product.price].join(' ').toLowerCase();
+      const searchFields = [product.name, product.description, product.category, product.brand, product.seller, product.department, product.model, product.id, product.checklist, product.price, ...(product.tags || [])].join(' ').toLowerCase();
       const departmentMatches = departmentFilter === 'all' || product.department === departmentFilter;
-      const statusMatches = status === 'all' || (status === 'active' ? product.active : !product.active);
+      const statusMatches = status === 'all'
+        || (status === 'active' && product.active)
+        || (status === 'hidden' && !product.active)
+        || (status === 'review' && product.active && (!product.url || isPriceCheckStale(product.priceCheckedAt)));
       return departmentMatches && statusMatches && (!query || searchFields.includes(query));
     });
     const priceValue = (product) => {
-      const match = String(product.price || '').replace(/,/g, '').match(/-?\d+(?:\.\d{1,2})?/);
-      return match ? Number(match[0]) : null;
+      const match = String(product.price || '').replace(/,/g, '').match(/(?:^|[^\d])([0-9]+(?:\.[0-9]{1,2})?)(?:$|[^\d])/);
+      return match ? Number(match[1]) : null;
     };
     filtered.sort((a, b) => {
       if (sort === 'name-asc') return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
@@ -220,15 +259,22 @@
     return filtered;
   }
 
+  function isPriceCheckStale(value) {
+    if (!value) return true;
+    const date = new Date(`${value}T00:00:00`);
+    if (Number.isNaN(date.getTime())) return true;
+    return (Date.now() - date.getTime()) > 30 * 24 * 60 * 60 * 1000;
+  }
+
   function updateStats() {
     $('stat-total').textContent = String(products.length);
     $('stat-published').textContent = String(products.filter((product) => product.active).length);
     $('stat-hidden').textContent = String(products.filter((product) => !product.active).length);
     $('count-all').textContent = String(products.length);
     $('stat-depts').textContent = String(new Set(products.map((product) => product.department)).size);
-    $('stat-review').textContent = String(products.filter((product) => product.active && !product.url).length);
+    $('stat-review').textContent = String(products.filter((product) => product.active && (!product.url || isPriceCheckStale(product.priceCheckedAt))).length);
     const visible = products.filter((product) => product.active).length;
-    $('store-count').textContent = `${visible} active in draft`; 
+    $('store-count').textContent = `${visible} active · local draft`;
   }
 
   function productImage(product) {
@@ -246,21 +292,25 @@
     $('select-visible').indeterminate = selectedVisible > 0 && selectedVisible < filtered.length;
   }
 
+  const AVAILABILITY_LABELS = { check: 'Check seller', 'in-stock': 'Listed in stock', 'out-of-stock': 'Listed out of stock', preorder: 'Pre-order', discontinued: 'Discontinued' };
   function renderProducts() {
     const filtered = getFilteredProducts();
     const body = $('product-list');
     body.innerHTML = filtered.map((product) => {
       const statusClass = product.active ? 'published' : 'hidden';
-      const statusText = product.active ? 'Active' : 'Hidden';
+      const statusText = product.active ? 'Active' : 'Draft';
       const image = escapeHTML(productImage(product));
       const id = escapeHTML(product.id);
+      const sellerBrand = [product.brand, product.seller].filter(Boolean).map(escapeHTML).join(' / ') || '—';
+      const reviewFlags = [!product.url ? 'Missing product link' : '', !product.priceCheckedAt ? 'Price not date-checked' : isPriceCheckStale(product.priceCheckedAt) ? 'Price check older than 30 days' : ''].filter(Boolean).join(' · ');
       return `<tr>
         <td data-label="Select" class="select-col"><input class="row-select" data-select="${id}" type="checkbox" aria-label="Select ${escapeHTML(product.name)}" ${selectedIds.has(product.id) ? 'checked' : ''}></td>
-        <td data-label="Product"><div class="table-product"><img src="${image}" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/catalog-${product.department}.svg'"><div><b>${escapeHTML(product.name)}</b><small>${escapeHTML(product.category || 'Uncategorized')}${product.model ? ` · ${escapeHTML(product.model)}` : ''}${product.featured ? ' · Featured on home' : ''}</small></div></div></td>
+        <td data-label="Product"><div class="table-product"><img src="${image}" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/catalog-${product.department}.svg'"><div><b>${escapeHTML(product.name)}</b><small>${escapeHTML(product.category || 'Uncategorized')}${product.model ? ` · ${escapeHTML(product.model)}` : ''}${product.featured ? ' · Featured' : ''}</small></div></div></td>
         <td data-label="Department"><span class="department-pill ${product.department}">${escapeHTML(DEPARTMENTS[product.department])}</span></td>
-        <td data-label="Price" class="price-cell">${product.price ? escapeHTML(product.price) : '<span class="price-empty">Not set</span>'}</td>
-        <td data-label="Brand / seller" class="retailer-cell">${escapeHTML(product.brand || '—')}</td>
-        <td data-label="Status"><span class="status-pill ${statusClass}"><i></i>${statusText}</span>${!product.url && product.active ? '<small class="needs-link">Product link missing</small>' : ''}</td>
+        <td data-label="Price" class="price-cell">${product.price ? escapeHTML(product.price) : '<span class="price-empty">Not set</span>'}${product.priceCheckedAt ? `<small class="needs-link">Checked ${escapeHTML(product.priceCheckedAt)}</small>` : ''}</td>
+        <td data-label="Brand / seller" class="retailer-cell">${sellerBrand}</td>
+        <td data-label="Availability"><span class="availability-pill ${escapeHTML(product.availability)}">${escapeHTML(AVAILABILITY_LABELS[product.availability] || 'Check seller')}</span></td>
+        <td data-label="Status"><span class="status-pill ${statusClass}"><i></i>${statusText}</span>${reviewFlags ? `<small class="needs-link">${escapeHTML(reviewFlags)}</small>` : ''}</td>
         <td data-label="Actions"><div class="row-actions"><button class="row-action edit" data-edit="${id}" type="button">Edit</button><button class="row-action" data-duplicate="${id}" type="button">Copy</button><button class="row-action" data-toggle="${id}" type="button">${product.active ? 'Hide' : 'Show'}</button><button class="row-action delete" data-delete="${id}" type="button" aria-label="Delete ${escapeHTML(product.name)}">Delete</button></div></td>
       </tr>`;
     }).join('');
@@ -282,7 +332,7 @@
     const source = products.find((item) => item.id === id);
     if (!source) return;
     if (products.length >= MAX_PRODUCTS) { setStatus(`The catalog is limited to ${MAX_PRODUCTS} products.`, 'error'); return; }
-    const copy = { ...source, id: makeId(), name: `${source.name} (Copy)`.slice(0, 100), active: false, featured: false, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+    const copy = { ...source, id: makeId(), name: `${source.name} (Copy)`.slice(0, 120), active: false, featured: false, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
     products.unshift(copy);
     renderProducts();
     await saveDraft();
@@ -293,6 +343,7 @@
   async function toggleProductVisibility(id) {
     const product = products.find((item) => item.id === id);
     if (!product) return;
+    if (!product.active && !safeExternalURL(product.url)) { setStatus('Add a valid HTTPS product page link before making this listing visible.', 'error', true); editProduct(id); return; }
     product.active = !product.active;
     product.updatedAt = new Date().toISOString();
     renderProducts();
@@ -308,12 +359,17 @@
       const removing = new Set(targets.map((product) => product.id));
       products = products.filter((product) => !removing.has(product.id));
     } else {
-      targets.forEach((product) => { product.active = action === 'show'; product.updatedAt = new Date().toISOString(); });
+      targets.forEach((product) => {
+        if (action === 'show' && !safeExternalURL(product.url)) return;
+        product.active = action === 'show'; product.updatedAt = new Date().toISOString();
+      });
     }
+    const skipped = action === 'show' ? targets.filter((product) => !safeExternalURL(product.url)).length : 0;
     selectedIds.clear();
     renderProducts();
     await saveDraft();
-    setStatus(action === 'delete' ? `${targets.length} product(s) deleted from the draft.` : `${targets.length} product(s) updated. Export JSON to publish.`, 'success', true);
+    const message = action === 'delete' ? `${targets.length} product(s) deleted from the draft.` : `${targets.length - skipped} product(s) updated.${skipped ? ` ${skipped} item(s) stayed hidden because they have no valid HTTPS product link.` : ''} Export JSON to publish.`;
+    setStatus(message, skipped ? 'warning' : 'success', true);
   }
 
   function saveDraft() {
@@ -355,14 +411,18 @@
   }
 
   function openDialog() {
+    formDirty = false;
     $('product-dialog').showModal();
     document.body.classList.add('dialog-open');
     $('name').focus();
   }
 
-  function closeDialog() {
+  function closeDialog(force = false) {
+    if (formDirty && !force && !window.confirm('Discard the unsaved changes in this product form?')) return false;
     $('product-dialog').close();
     document.body.classList.remove('dialog-open');
+    formDirty = false;
+    return true;
   }
 
   function resetForm() {
@@ -374,11 +434,13 @@
     $('dialog-subtitle').textContent = 'Enter details for the exact item you want to list.';
     $('save-product').textContent = 'Save product';
     $('remove-image').hidden = true;
+    formDirty = false;
     showPlaceholder();
   }
 
   function startAddProduct() {
     resetForm();
+    $('range-scope-note').hidden = $('department').value !== 'range';
     openDialog();
   }
 
@@ -388,12 +450,20 @@
     $('edit-id').value = product.id;
     $('name').value = product.name;
     $('department').value = product.department;
+    $('range-scope-note').hidden = product.department !== 'range';
     $('category').value = product.category;
     $('model').value = product.model;
     $('description').value = product.description;
     $('checklist').value = product.checklist;
     $('price').value = product.price;
     $('brand').value = product.brand;
+    $('seller').value = product.seller || '';
+    $('tags').value = (product.tags || []).join(', ');
+    $('availability').value = product.availability || 'check';
+    $('condition').value = product.condition || 'new';
+    $('priceCheckedAt').value = product.priceCheckedAt || '';
+    $('shippingNote').value = product.shippingNote || '';
+    $('imageAlt').value = product.imageAlt || '';
     $('url').value = product.url;
     $('image').value = product.image && !product.image.startsWith('data:') && !product.image.startsWith('assets/') ? product.image : '';
     selectedImage = product.image.startsWith('data:') ? product.image : '';
@@ -413,12 +483,15 @@
     const imageURL = $('image').value.trim();
     if (url && !safeExternalURL(url)) throw new Error('Product page must be a valid HTTPS link.');
     if (imageURL && !safeExternalURL(imageURL)) throw new Error('Image URL must be a valid HTTPS link.');
+    if ($('active').value === 'true' && !safeExternalURL(url)) throw new Error('Add a valid HTTPS product page link or save this item as a draft.');
+    const checked = $('priceCheckedAt').value;
+    if (checked && (!/^\d{4}-\d{2}-\d{2}$/.test(checked) || Number.isNaN(new Date(`${checked}T00:00:00`).getTime()) || checked > localDateString())) throw new Error('The price/availability check date cannot be in the future.');
     if (products.length >= MAX_PRODUCTS && !$('edit-id').value) throw new Error(`The catalog is limited to ${MAX_PRODUCTS} products.`);
   }
 
   function formToProduct() {
     validateForm();
-    const name = tidyText($('name').value, 100);
+    const name = tidyText($('name').value, 120);
     const department = $('department').value;
     const existingId = $('edit-id').value;
     const existing = products.find((item) => item.id === existingId);
@@ -428,12 +501,19 @@
       department,
       category: tidyText($('category').value, 60),
       model: tidyText($('model').value, 80),
-      description: tidyText($('description').value, 600),
-      checklist: tidyText($('checklist').value, 600),
-      price: tidyText($('price').value, 40),
       brand: tidyText($('brand').value, 80),
+      seller: tidyText($('seller').value, 100),
+      description: tidyText($('description').value, 900),
+      checklist: tidyText($('checklist').value, 1200),
+      tags: tidyText($('tags').value, 240).split(',').map((tag) => tidyText(tag, 32)).filter(Boolean).slice(0, 12),
+      price: tidyText($('price').value, 40),
+      availability: $('availability').value,
+      condition: $('condition').value,
+      priceCheckedAt: $('priceCheckedAt').value || '',
+      shippingNote: tidyText($('shippingNote').value, 180),
       url: safeExternalURL($('url').value),
       image: selectedImage || safeImageValue($('image').value) || originalImage,
+      imageAlt: tidyText($('imageAlt').value, 160),
       active: $('active').value === 'true',
       featured: $('featured').checked,
       createdAt: existing?.createdAt || new Date().toISOString(),
@@ -543,7 +623,8 @@
   }
 
   function exportJSON() {
-    const content = `${JSON.stringify(products, null, 2)}\n`;
+    const payload = { schemaVersion: 2, site: 'Trail & Terrain', exportedAt: new Date().toISOString(), products };
+    const content = `${JSON.stringify(payload, null, 2)}\n`;
     const exportBytes = new Blob([content]).size;
     const sizeMB = exportBytes / (1024 * 1024);
     if (exportBytes > MAX_CATALOG_BYTES) {
@@ -563,12 +644,13 @@
   }
 
   function exportCSV() {
-    const headers = ['name', 'department', 'category', 'model', 'description', 'checklist', 'price', 'brand', 'url', 'image', 'active', 'featured'];
+    const headers = ['id', 'name', 'department', 'category', 'model', 'brand', 'seller', 'description', 'checklist', 'tags', 'price', 'availability', 'condition', 'priceCheckedAt', 'shippingNote', 'url', 'image', 'imageAlt', 'active', 'featured', 'createdAt', 'updatedAt'];
     const rows = [headers.join(',')];
     products.forEach((product) => {
       rows.push(headers.map((key) => {
         let value = product[key] ?? '';
         if (key === 'image' && String(value).startsWith('data:')) value = '';
+        if (Array.isArray(value)) value = value.join(', ');
         return csvCell(value);
       }).join(','));
     });
@@ -593,7 +675,11 @@
     if (quoted) throw new Error('CSV has an unmatched quotation mark.');
     if (value.length || row.length) { row.push(value.replace(/\r$/, '')); rows.push(row); }
     if (!rows.length) return [];
-    const headers = rows.shift().map((header) => header.trim().toLowerCase());
+    const headerAliases = { pricecheckedat: 'priceCheckedAt', price_checked_at: 'priceCheckedAt', shippingnote: 'shippingNote', shipping_note: 'shippingNote', imagealt: 'imageAlt', image_alt: 'imageAlt', createdat: 'createdAt', updatedat: 'updatedAt' };
+    const headers = rows.shift().map((header) => {
+      const lower = header.trim().toLowerCase();
+      return headerAliases[lower] || lower;
+    });
     return rows.filter((cells) => cells.some((cell) => cell.trim() !== '')).map((cells) => {
       const item = {};
       headers.forEach((header, index) => {
@@ -602,10 +688,46 @@
         cell = cell.replace(/^'(?=[\s\u0000]*[=+@\-])/, '');
         item[header] = cell;
       });
-      item.active = item.active === '' || item.active === 'true';
-      item.featured = item.featured === 'true';
+      if (headers.includes('active')) item.active = ['true', '1', 'yes', 'on'].includes(String(item.active ?? '').trim().toLowerCase());
+      else item.active = false;
+      if (headers.includes('featured')) item.featured = ['true', '1', 'yes', 'on'].includes(String(item.featured).trim().toLowerCase());
+      else item.featured = false;
       return item;
     });
+  }
+
+  function mergeImportedProducts(currentProducts, importResult, isCSVImport) {
+    const merged = currentProducts.map((product) => ({ ...product }));
+    let updated = 0;
+    let added = 0;
+    importResult.products.forEach((incoming, importIndex) => {
+      const byId = merged.findIndex((item) => item.id === incoming.id);
+      const byFingerprint = byId < 0 ? merged.findIndex((item) => item.department === incoming.department && item.name.toLowerCase() === incoming.name.toLowerCase() && item.model.toLowerCase() === incoming.model.toLowerCase()) : -1;
+      const matchIndex = byId >= 0 ? byId : byFingerprint;
+      if (matchIndex >= 0) {
+        const previous = merged[matchIndex];
+        const provided = new Set(importResult.providedFields[importIndex] || []);
+        const fieldsToPreserveWhenOmitted = ['category','model','brand','seller','description','checklist','tags','price','availability','condition','priceCheckedAt','shippingNote','url','image','imageAlt','active','featured'];
+        fieldsToPreserveWhenOmitted.forEach((field) => {
+          if (!provided.has(field.toLowerCase())) incoming[field] = previous[field];
+        });
+        // CSV cannot contain an uploaded image's embedded data URL. Keep the existing image when merging a spreadsheet export.
+        const embeddedImageWasOmitted = isCSVImport && (!provided.has('image') || !incoming.image);
+        if (embeddedImageWasOmitted && String(previous.image || '').startsWith('data:image/')) {
+          incoming.image = previous.image;
+          if (!incoming.imageAlt) incoming.imageAlt = previous.imageAlt;
+        }
+        incoming.id = previous.id;
+        incoming.createdAt = previous.createdAt;
+        merged[matchIndex] = incoming;
+        updated += 1;
+      } else {
+        merged.unshift(incoming);
+        added += 1;
+      }
+    });
+    if (merged.length > MAX_PRODUCTS) throw new Error(`Merge would exceed the ${MAX_PRODUCTS}-product limit.`);
+    return { products: merged, added, updated };
   }
 
   async function importFile(file) {
@@ -619,24 +741,15 @@
       const result = normalizeList(input);
       const mode = $('import-mode').value;
       if (mode === 'merge') {
-        const merged = [...products];
-        let updated = 0, added = 0;
-        result.products.forEach((incoming) => {
-          const byId = merged.findIndex((item) => item.id === incoming.id);
-          const byFingerprint = byId < 0 ? merged.findIndex((item) => item.department === incoming.department && item.name.toLowerCase() === incoming.name.toLowerCase() && item.model.toLowerCase() === incoming.model.toLowerCase()) : -1;
-          const matchIndex = byId >= 0 ? byId : byFingerprint;
-          if (matchIndex >= 0) {
-            incoming.id = merged[matchIndex].id;
-            incoming.createdAt = merged[matchIndex].createdAt;
-            merged[matchIndex] = incoming;
-            updated += 1;
-          } else { merged.unshift(incoming); added += 1; }
-        });
-        if (merged.length > MAX_PRODUCTS) throw new Error(`Merge would exceed the ${MAX_PRODUCTS}-product limit.`);
-        if (!window.confirm(`Merge ${result.products.length} imported product(s) into your current draft? ${added} will be added and ${updated} matching item(s) updated.`)) return;
-        products = merged;
+        const isCSVImport = file.name.toLowerCase().endsWith('.csv') || file.type.includes('csv');
+        const mergedResult = mergeImportedProducts(products, result, isCSVImport);
+        if (!window.confirm(`Merge ${result.products.length} imported product(s) into your current draft? ${mergedResult.added} will be added and ${mergedResult.updated} matching item(s) updated.`)) return;
+        products = mergedResult.products;
       } else {
-        if (!window.confirm(`Replace your current browser draft with ${result.products.length} imported product(s)? This does not change the live website until you export and upload products.json.`)) return;
+        const replacingCSV = file.name.toLowerCase().endsWith('.csv') || file.type.includes('csv');
+        const photoWarning = replacingCSV ? '\n\nImportant: CSV files cannot preserve embedded photos. Use JSON to keep all uploaded images.' : '';
+        if (!window.confirm(`Replace your current browser draft with ${result.products.length} imported product(s)? A backup of the current draft will be downloaded first. This does not change the live website until you export and upload products.json.${photoWarning}`)) return;
+        if (products.length) downloadFile(`products-backup-before-import-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify({ schemaVersion: 2, site: 'Trail & Terrain', exportedAt: new Date().toISOString(), products }, null, 2) + '\n', 'application/json');
         products = result.products;
       }
       selectedIds.clear();
@@ -705,6 +818,9 @@
     renderProducts();
   }
 
+  $('priceCheckedAt').max = localDateString();
+  $('product-form').addEventListener('input', () => { formDirty = true; });
+  $('product-form').addEventListener('change', () => { formDirty = true; });
   $('product-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     try {
@@ -714,7 +830,8 @@
       if (index >= 0) products[index] = product;
       else products.unshift(product);
       renderProducts();
-      closeDialog();
+      formDirty = false;
+      closeDialog(true);
       resetForm();
       await saveDraft();
       setStatus('Product saved in this browser. Export products.json and upload it to GitHub to publish.', 'success', true);
@@ -725,13 +842,16 @@
 
   $('open-add').addEventListener('click', startAddProduct);
   $('empty-add').addEventListener('click', startAddProduct);
-  $('cancel-edit').addEventListener('click', () => { closeDialog(); resetForm(); });
-  $('close-dialog').addEventListener('click', () => { closeDialog(); resetForm(); });
-  $('product-dialog').addEventListener('click', (event) => { if (event.target === $('product-dialog')) { closeDialog(); resetForm(); } });
+  $('cancel-edit').addEventListener('click', () => { if (closeDialog()) resetForm(); });
+  $('close-dialog').addEventListener('click', () => { if (closeDialog()) resetForm(); });
+  $('product-dialog').addEventListener('click', (event) => { if (event.target === $('product-dialog') && closeDialog()) resetForm(); });
   $('image').addEventListener('input', () => { selectedImage = ''; originalImage = ''; $('remove-image').hidden = true; setImagePreview(safeExternalURL($('image').value)); });
-  $('department').addEventListener('change', () => { if (!$('image').value && !selectedImage) showPlaceholder(); });
+  $('department').addEventListener('change', () => {
+    $('range-scope-note').hidden = $('department').value !== 'range';
+    if (!$('image').value && !selectedImage) showPlaceholder();
+  });
   $('image-file').addEventListener('change', (event) => handleImageUpload(event.target.files?.[0]));
-  $('remove-image').addEventListener('click', () => { selectedImage = ''; originalImage = ''; $('image').value = ''; $('image-file').value = ''; $('remove-image').hidden = true; showPlaceholder(); });
+  $('remove-image').addEventListener('click', () => { formDirty = true; selectedImage = ''; originalImage = ''; $('image').value = ''; $('image-file').value = ''; $('remove-image').hidden = true; showPlaceholder(); });
   $('search-products').addEventListener('input', renderProducts);
   $('status-filter').addEventListener('change', renderProducts);
   $('sort-products').addEventListener('change', renderProducts);
@@ -756,7 +876,7 @@
   $('dismiss-status').addEventListener('click', () => { $('status').hidden = true; });
   document.addEventListener('keydown', (event) => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); $('search-products').focus(); }
-    if (event.key === 'Escape' && $('product-dialog').open) { closeDialog(); resetForm(); }
+    if (event.key === 'Escape' && $('product-dialog').open) { event.preventDefault(); if (closeDialog()) resetForm(); }
   });
 
   initialize();

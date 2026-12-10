@@ -33,3 +33,14 @@
 - Added missing-product-link indicators and active-item link counts.
 - Added public catalog sorting by name, price and featured/newest.
 - Updated privacy, launch and publishing documentation.
+
+
+## Final completeness pass
+- Added direct product-card report links that prefill the Help & Complaints form with the exact product name and seller URL.
+- Added stale/future price-check warnings consistently to home and catalog product cards.
+- Added a Needs Review filter in the manager for active listings with missing or stale price/availability check dates.
+- Fixed CSV round-trip field-name handling for camelCase columns and blank/missing status columns.
+- Merge-importing a CSV now preserves existing embedded product photos; replace imports explain that CSV cannot carry embedded images.
+- Changed price-check date validation to use the visitor’s local calendar date and reject impossible/future dates.
+- Tightened HTTPS URL validation and corrected owner-page crawler handling; the manager remains noindex but is not protected by robots.txt or a login.
+- Added a dedicated social-sharing preview image, final publishing quick start and stricter safe-default CSV visibility behavior.

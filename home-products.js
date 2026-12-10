@@ -3,67 +3,76 @@
   const root = document.querySelector('#home-products');
   if (!root) return;
   const status = document.querySelector('#home-products-status');
-  const departments = { camp: 'Camping & Backpacking', field: 'Hunting & Field', range: 'Shooting Sports Accessories', ready: 'Survival & Preparedness' };
-  const departmentAliases = { camp: 'camp', camping: 'camp', 'camping & backpacking': 'camp', 'camping and backpacking': 'camp', field: 'field', hunting: 'field', 'hunting & field': 'field', 'hunting and field': 'field', range: 'range', 'shooting sports': 'range', 'shooting sports accessories': 'range', ready: 'ready', survival: 'ready', preparedness: 'ready', 'survival & preparedness': 'ready' };
-  const normalizeDepartment = (value) => departmentAliases[String(value || 'camp').trim().toLowerCase()] || ''; 
-  const safeURL = (value) => {
-    try { const url = new URL(String(value || '')); return url.protocol === 'https:' ? url.href : ''; }
-    catch { return ''; }
-  };
-  const safeImage = (value) => {
-    const text = String(value || '').trim();
-    if (/^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(text)) return text;
-    const external = safeURL(text);
-    if (external) return external;
-    if (/^(?:assets|images)\/[a-z0-9._/-]+$/i.test(text) && !text.includes('..')) return text;
-    return '';
-  };
+  const DEPARTMENTS = { camp: 'Camping & Backpacking', field: 'Hunting & Field', range: 'Shooting Sports Accessories', ready: 'Survival & Preparedness' };
+  const AVAILABILITY = { check: 'Check seller for current availability', 'in-stock': 'Marked in stock · verify with seller', 'out-of-stock': 'Marked out of stock', preorder: 'Pre-order · verify with seller', discontinued: 'Discontinued' };
+  const aliases = { camp: 'camp', camping: 'camp', 'camping & backpacking': 'camp', field: 'field', hunting: 'field', 'hunting & field': 'field', range: 'range', 'shooting sports': 'range', ready: 'ready', survival: 'ready', preparedness: 'ready' };
+  const safeURL = (value) => { try { const url = new URL(String(value || '')); return url.protocol === 'https:' && url.hostname && !url.username && !url.password ? url.href : ''; } catch { return ''; } };
+  const safeImage = (value) => { const text = String(value || '').trim(); if (/^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(text)) return text; const ext = safeURL(text); if (ext) return ext; return /^(?:assets|images)\/[a-z0-9._/-]+$/i.test(text) && !text.includes('..') ? text : ''; };
   const node = (tag, cls, text) => { const el = document.createElement(tag); if (cls) el.className = cls; if (text !== undefined) el.textContent = text; return el; };
+  function displayDate(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return '';
+    const [year, month, day] = value.split('-').map(Number);
+    const date = new Date(year, month - 1, day);
+    if (Number.isNaN(date.getTime()) || date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return '';
+    return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(date);
+  }
+  function isStale(value) {
+    if (!displayDate(value)) return true;
+    const [year, month, day] = value.split('-').map(Number);
+    const date = new Date(year, month - 1, day);
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    return date > today || (Date.now() - date.getTime()) > 30 * 24 * 60 * 60 * 1000;
+  }
   function card(product) {
-    const item = node('article', 'catalog-card');
+    const item = node('article', 'catalog-card catalog-card-enhanced');
     const imageWrap = node('div', 'catalog-image');
-    const img = node('img');
-    img.loading = 'lazy'; img.alt = product.name;
+    const img = node('img'); img.loading = 'lazy'; img.decoding = 'async'; img.alt = product.imageAlt || product.name;
     img.src = safeImage(product.image) || `assets/catalog-${product.department}.svg`;
     img.addEventListener('error', () => { img.onerror = null; img.src = `assets/catalog-${product.department}.svg`; }, { once: true });
-    imageWrap.append(img, node('span', 'catalog-type', product.featured ? 'Featured gear' : 'Recently added'));
+    imageWrap.append(img, node('span', 'catalog-type', product.featured ? 'Featured gear' : 'Selected product'));
     const body = node('div', 'catalog-body');
-    const meta = node('div', 'catalog-meta');
-    meta.append(node('span', '', departments[product.department]), node('span', '', product.category || 'Gear'));
-    body.append(meta, node('h3', '', product.name), node('p', '', product.description || 'See the product page for the item’s current details and specifications.'), node('div', 'catalog-price', product.price || 'Price not entered'));
+    const meta = node('div', 'catalog-meta'); meta.append(node('span', '', DEPARTMENTS[product.department]), node('span', '', product.category || 'Gear'));
+    body.append(meta, node('h3', '', product.name), node('p', '', product.description || 'See the seller’s page for current details and specifications.'));
+    const info = [product.brand ? `Brand: ${product.brand}` : '', product.model ? `Model: ${product.model}` : '', product.seller ? `Seller: ${product.seller}` : ''].filter(Boolean);
+    if (info.length) body.append(node('small', 'catalog-note', info.join(' · ')));
+    if (product.checklist) body.append(node('p', 'catalog-specs', product.checklist));
+    body.append(node('span', `catalog-availability availability-${product.availability}`, AVAILABILITY[product.availability] || AVAILABILITY.check));
+    if (product.condition && product.condition !== 'unspecified') body.append(node('small', 'catalog-note', `Condition: ${{ new: 'New', used: 'Used', refurbished: 'Refurbished' }[product.condition] || 'Not specified'}`));
+    body.append(node('div', 'catalog-price', product.price || 'Price not provided — check seller'));
+    if (product.priceCheckedAt && !isStale(product.priceCheckedAt)) body.append(node('small', 'catalog-note', `Price / availability last checked: ${displayDate(product.priceCheckedAt)}. Confirm details with the seller.`));
+    else body.append(node('small', 'catalog-note catalog-note-warning', product.priceCheckedAt ? `Last checked ${displayDate(product.priceCheckedAt)} — may be out of date. Confirm with the seller.` : 'Price / availability not recently verified. Confirm with the seller.'));
+    if (product.shippingNote) body.append(node('small', 'catalog-note', `Shipping note: ${product.shippingNote}`));
     const actions = node('div', 'catalog-actions');
-    const url = safeURL(product.url);
-    if (url) {
-      const link = node('a', '', 'View exact product ↗'); link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer'; actions.append(link);
-    } else actions.append(node('span', 'catalog-no-link', 'Product page link not added'));
-    body.append(actions);
-    item.append(imageWrap, body);
-    return item;
+    const link = node('a', '', 'View exact product ↗'); link.href = safeURL(product.url); link.target = '_blank'; link.rel = 'noopener noreferrer';
+    const report = node('a', 'catalog-report-link', 'Report a listing issue');
+    const reportParams = new URLSearchParams({ type: 'Incorrect product information', product: product.name, url: product.url });
+    report.href = `help.html?${reportParams.toString()}#complaint-form`;
+    actions.append(link, report); body.append(actions);
+    item.append(imageWrap, body); return item;
   }
   fetch(`products.json?refresh=${Date.now()}`, { cache: 'no-store' })
-    .then((response) => { if (!response.ok) throw new Error(`Catalog could not be loaded (${response.status}).`); return response.json(); })
+    .then((response) => { if (!response.ok) throw new Error(`Catalog unavailable (${response.status}).`); return response.json(); })
     .then((data) => {
       const list = Array.isArray(data) ? data : data?.products;
       if (!Array.isArray(list)) throw new Error('Catalog file format is invalid.');
-      const active = list
-        .filter((p) => p && typeof p === 'object' && p.active !== false && p.active !== 'false' && p.active !== 0 && p.status !== 'draft' && String(p.name || p.title || '').trim())
-        .map((p) => ({ ...p, name: String(p.name || p.title || '').trim(), department: normalizeDepartment(p.department) }))
-        .filter((p) => departments[p.department]);
+      const active = list.filter((p) => p && typeof p === 'object' && p.active !== false && p.active !== 'false' && p.active !== 0 && p.status !== 'draft' && String(p.name || p.title || '').trim())
+        .map((p) => ({ ...p, name: String(p.name || p.title || '').trim(), department: aliases[String(p.department || 'camp').toLowerCase()] || '', availability: ['check','in-stock','out-of-stock','preorder','discontinued'].includes(p.availability) ? p.availability : 'check', condition: ['new','used','refurbished','unspecified'].includes(p.condition) ? p.condition : 'unspecified', priceCheckedAt: String(p.priceCheckedAt || '').trim(), shippingNote: String(p.shippingNote || '').trim(), imageAlt: String(p.imageAlt || '').trim() }))
+        .filter((p) => DEPARTMENTS[p.department] && safeURL(p.url));
       const featured = active.filter((p) => p.featured === true || p.featured === 'true' || p.featured === 1);
-      const recent = active.map((product, index) => ({ product, index, created: Date.parse(product.createdAt || '') || 0 }))
-        .sort((a, b) => b.created - a.created || a.index - b.index)
-        .map((entry) => entry.product);
-      const chosen = (featured.length ? featured : recent).slice(0, 3);
+      const chosen = (featured.length ? featured : [...active].sort((a,b) => (Date.parse(b.createdAt || '') || 0) - (Date.parse(a.createdAt || '') || 0))).slice(0, 3);
       if (chosen.length) {
         root.replaceChildren(...chosen.map(card));
-        status.textContent = featured.length ? 'Products marked as featured in the product manager.' : 'Recently added products from the catalog.';
+        status.textContent = featured.length ? 'Products selected as featured in the catalog.' : 'Recently added products from the catalog.';
       } else {
         const placeholder = node('div', 'empty-catalog');
-        placeholder.append(node('span', 'eyebrow', 'YOUR PRODUCT CATALOG'), node('h2', '', 'Your selected gear will appear here.'), node('p', '', 'Add your first specific product in the product manager. It will appear in the Gear Index and can be featured here.'));
-        const link = node('a', 'button', 'Open product manager ↗'); link.href = 'manage.html'; placeholder.append(link);
-        root.replaceChildren(placeholder);
-        status.textContent = 'The homepage updates from the products you publish in the catalog.';
+        placeholder.append(node('span', 'eyebrow', 'YOUR PRODUCT CATALOG'), node('h2', '', 'Your selected gear will appear here.'), node('p', '', 'The product catalog is being prepared. Check the Gear Index for updates.'));
+        root.replaceChildren(placeholder); status.textContent = 'Only products entered by the site owner are displayed.';
       }
     })
-    .catch((error) => { status.textContent = error.message; });
+    .catch((error) => {
+      status.textContent = 'The selected products could not be loaded.';
+      const notice = node('div', 'empty-catalog');
+      notice.append(node('span', 'eyebrow', 'CATALOG UNAVAILABLE'), node('h2', '', 'Products are temporarily unavailable.'), node('p', '', `${error.message} Please visit the Gear Index or try again later.`));
+      root.replaceChildren(notice);
+    });
 })();

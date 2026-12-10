@@ -9,6 +9,17 @@
   let preparedReport = '';
 
   if (!validSupportEmail) $('support-setup-notice').hidden = false;
+
+  // Product cards can send shoppers here with the exact item and seller URL prefilled.
+  const query = new URLSearchParams(window.location.search);
+  const prefilledProduct = (query.get('product') || '').slice(0, 140);
+  const prefilledType = query.get('type') || '';
+  const prefilledURL = query.get('url') || '';
+  if (prefilledProduct) $('help-product').value = prefilledProduct;
+  if ([...$('help-type').options].some((option) => option.value === prefilledType)) $('help-type').value = prefilledType;
+  if (prefilledURL) {
+    try { if (new URL(prefilledURL).protocol === 'https:') $('help-url').value = prefilledURL.slice(0, 500); } catch { /* Ignore malformed query values. */ }
+  }
   $('help-details').addEventListener('input', () => {
     $('help-char-count').textContent = `${$('help-details').value.length} / 3000`;
   });
@@ -43,7 +54,7 @@
       'Reply email': escapeMail($('help-email').value),
       'Topic': escapeMail($('help-type').value),
       'Product': escapeMail($('help-product').value) || 'Not provided',
-      'Order / reference number': escapeMail($('help-order').value) || 'Not provided',
+      'Earlier site report reference': escapeMail($('help-reference').value) || 'Not provided',
       'Page URL': escapeMail($('help-url').value) || 'Not provided',
       'Details': $('help-details').value.trim()
     };

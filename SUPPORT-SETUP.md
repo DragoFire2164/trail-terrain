@@ -10,7 +10,7 @@ The new `help.html` page includes FAQs and a complaint form. Because this site i
 4. Commit and publish the file with the rest of the website.
 5. Test the form using an email account you control. Confirm that the user's email app opens, that the subject/body are correct, and that pressing Send delivers the message.
 
-The form uses a `mailto:` link. It does not send automatically, guarantee delivery, or store complaints in a dashboard. The visitor must have an email app configured and press Send. If reliable web form intake and a complaint management inbox are needed, connect a form provider or backend after reviewing its privacy policy and any fees.
+Product cards include a “Report a listing issue” link that pre-fills the product name and exact product URL in the Help form. The form uses a `mailto:` link. It does not send automatically, guarantee delivery, or store complaints in a dashboard. The visitor must have an email app configured and press Send. If reliable web form intake and a complaint management inbox are needed, connect a form provider or backend after reviewing its privacy policy and any fees.
 
 ## Complaint handling boundaries
 
