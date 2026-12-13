@@ -1,0 +1,7 @@
+IMPORTANT: Before deleting the existing GitHub repository root, download your
+currently configured support-config.js:
+https://raw.githubusercontent.com/DragoFire2164/trail-terrain/main/support-config.js
+
+After extracting this ZIP, replace this package's support-config.js with the
+saved live version. The current email address was not retrievable to this build
+environment, so it must be carried forward from your repository.

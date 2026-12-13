@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# The owner pages carry noindex,nofollow metadata.
+# robots.txt is intentionally not used as access control.
+Sitemap: https://dragofire2164.github.io/trail-terrain/sitemap.xml
