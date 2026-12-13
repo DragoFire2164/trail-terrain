@@ -1,8 +1,47 @@
 {
   "schemaVersion": 2,
   "site": "Trail & Terrain",
-  "exportedAt": "2026-12-13T22:34:49.941Z",
+  "exportedAt": "2026-12-13T22:59:22.576Z",
   "products": [
+    {
+      "id": "0c514f95-c4db-42d7-8a4e-9a041ef98e98",
+      "name": "BAOFENG UV-5R Radio Ham Radio Handheld Long Range Walkie Talkies 2 Pack",
+      "department": "ready",
+      "category": "",
+      "model": "",
+      "brand": "",
+      "seller": "a.co",
+      "description": "Buy BAOFENG UV-5R Radio Ham Radio Handheld Long Range Walkie Talkies 2 Pack | BAOFENG Radio UV5R with Type-C Charing BAttery, Camping, Emergency, Survival Gear: Two-Way Radios - Amazon.com ✓ FREE DELIVERY possible on eligible purchases",
+      "checklist": "",
+      "tags": [],
+      "price": "$79.98",
+      "availability": "check",
+      "condition": "new",
+      "priceCheckedAt": "2026-12-13",
+      "shippingNote": "",
+      "url": "https://www.amazon.com/5RM-Handheld-Rechargeable-Emergency-Programming/dp/B0GY8YX3JN?dib=eyJ2IjoiMSJ9.y_ZuVKt6GNLQ_xErd2ZuEgFnrDWsWeCDVB8KsyoXy1pm3pqQdOc5kbQMsZc3GJPFqxdtqOKaenKYl9QNxKkoQPig9W_zeBiB5WLeLhvYdQnYvV6DIETL3lS4FLSPqExe0i021TPhWljp_zaCqBtdQQA3iptdhCJmFgw8FW5eJtTT1p3Z4ZhfXs6NeWUYGcLnMXYmccTQJ_kRDDEjWGHU1GNbl2sqznD7Q02AHO6qaKE.q2k_FCq2RYJGyMfTG-PwoD_nCUR-ZwY7YQ_rgEUgVAM&dib_tag=se&keywords=BAOFENG&qid=1797202582&sr=8-8&th=1&linkCode=ll2&tag=dragofire2164-20&linkId=68546015bf275e9d7b5d6bc2a38b651b&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
+      "offers": [
+        {
+          "id": "e32d183f-d9bb-49f1-ba89-1c2182f766bb",
+          "retailer": "a.co",
+          "sourceUrl": "https://a.co/d/09iFYl6g",
+          "url": "https://www.amazon.com/5RM-Handheld-Rechargeable-Emergency-Programming/dp/B0GY8YX3JN?dib=eyJ2IjoiMSJ9.y_ZuVKt6GNLQ_xErd2ZuEgFnrDWsWeCDVB8KsyoXy1pm3pqQdOc5kbQMsZc3GJPFqxdtqOKaenKYl9QNxKkoQPig9W_zeBiB5WLeLhvYdQnYvV6DIETL3lS4FLSPqExe0i021TPhWljp_zaCqBtdQQA3iptdhCJmFgw8FW5eJtTT1p3Z4ZhfXs6NeWUYGcLnMXYmccTQJ_kRDDEjWGHU1GNbl2sqznD7Q02AHO6qaKE.q2k_FCq2RYJGyMfTG-PwoD_nCUR-ZwY7YQ_rgEUgVAM&dib_tag=se&keywords=BAOFENG&qid=1797202582&sr=8-8&th=1&linkCode=ll2&tag=dragofire2164-20&linkId=68546015bf275e9d7b5d6bc2a38b651b&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
+          "price": "",
+          "priceCheckedAt": "",
+          "availability": "check",
+          "affiliate": true,
+          "primary": true
+        }
+      ],
+      "sourceUrl": "https://www.amazon.com/error/500",
+      "scrapedAt": "2026-12-13T22:57:25.081Z",
+      "image": "https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/71uOYSTeINL._AC_SL1200_.jpg",
+      "imageAlt": "BAOFENG UV-5R Radio Ham Radio Handheld Long Range Walkie Talkies 2 Pack",
+      "active": true,
+      "featured": false,
+      "createdAt": "2026-12-13T22:56:11.858Z",
+      "updatedAt": "2026-12-13T22:59:00.370Z"
+    },
     {
       "id": "8250966e-847d-4cd4-ac39-7799639115e2",
       "name": "Real Avid Gun Boss Pro Universal – 12 Ga., 20 Ga., .45, .40, .357, .38, 9MM, .30, .280, .270, 7MM, .243, .22 ca. univers",
