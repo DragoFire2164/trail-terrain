@@ -1,8 +1,86 @@
 {
   "schemaVersion": 2,
   "site": "Trail & Terrain",
-  "exportedAt": "2026-12-13T22:59:22.576Z",
+  "exportedAt": "2026-12-13T23:12:09.034Z",
   "products": [
+    {
+      "id": "8b242466-0907-4b9a-9b3b-18ce80b68ff6",
+      "name": "HOPPE'S No. 9 Lubricating Oil, 2-1/4 ounces Bottle (4-Pack)",
+      "department": "range",
+      "category": "",
+      "model": "",
+      "brand": "HOPPE'S",
+      "seller": "Amazon",
+      "description": "",
+      "checklist": "4 PACK OF HOPPE’S NO. 9 LUBRICATING OIL - Includes four 2.25 oz bottles of Hoppe’s gun oil for firearm cleaning kits, range bags, benches, and routine gun maintenance.",
+      "tags": [],
+      "price": "$16.95",
+      "availability": "check",
+      "condition": "new",
+      "priceCheckedAt": "2026-12-13",
+      "shippingNote": "",
+      "url": "https://www.amazon.com/HOPPES-Lubricating-ounces-Bottle-4-Pack/dp/B07ZFQN38W?crid=S7XILRIY3Q0F&dib=eyJ2IjoiMSJ9.vT4b4etIEdiwPTMq74BUOSuZkrx11_k9II4Wngz2U2cyI2zNfUu06GWX9kMRc5uEMgioYslxYeioWQJnF5ce-mc3p_6Y9imRz4sq3lo62P8_Qh5N4kO6aXI9BOlh4Hpwr9e5uWgHfYrz9jAlZLO2IaAcy3KJ4h5sa1raTq1rcXWzpq1gp7qBVbqiNBz8npluBxuBbcYCEkWzwp4nbbLT0c6Rtc2OUv0ITJmDdGPlWTzlQumITYg44wUesLSH4Ny8rLFHFW-xwzZADhKNTjDOj7yUVn7IW5Xo8pxTKI6xwPQ.DSYl5106OgcZkVmJzRaxjhMo70ws4kC1zxWRpNXavVo&dib_tag=se&keywords=hoppes&qid=1797202899&sprefix=%2Caps%2C267&sr=8-22&linkCode=ll2&tag=dragofire2164-20&linkId=0322a457dfb78a6c417ba18539b44478&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
+      "offers": [
+        {
+          "id": "c87b1970-eec3-4560-9e8e-36e215f46e70",
+          "retailer": "Amazon",
+          "sourceUrl": "https://www.amazon.com/HOPPES-Lubricating-ounces-Bottle-4-Pack/dp/B07ZFQN38W",
+          "url": "https://www.amazon.com/HOPPES-Lubricating-ounces-Bottle-4-Pack/dp/B07ZFQN38W?crid=S7XILRIY3Q0F&dib=eyJ2IjoiMSJ9.vT4b4etIEdiwPTMq74BUOSuZkrx11_k9II4Wngz2U2cyI2zNfUu06GWX9kMRc5uEMgioYslxYeioWQJnF5ce-mc3p_6Y9imRz4sq3lo62P8_Qh5N4kO6aXI9BOlh4Hpwr9e5uWgHfYrz9jAlZLO2IaAcy3KJ4h5sa1raTq1rcXWzpq1gp7qBVbqiNBz8npluBxuBbcYCEkWzwp4nbbLT0c6Rtc2OUv0ITJmDdGPlWTzlQumITYg44wUesLSH4Ny8rLFHFW-xwzZADhKNTjDOj7yUVn7IW5Xo8pxTKI6xwPQ.DSYl5106OgcZkVmJzRaxjhMo70ws4kC1zxWRpNXavVo&dib_tag=se&keywords=hoppes&qid=1797202899&sprefix=%2Caps%2C267&sr=8-22&linkCode=ll2&tag=dragofire2164-20&linkId=0322a457dfb78a6c417ba18539b44478&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
+          "price": "",
+          "priceCheckedAt": "",
+          "availability": "check",
+          "affiliate": true,
+          "primary": true
+        }
+      ],
+      "sourceUrl": "https://www.amazon.com/HOPPES-Lubricating-ounces-Bottle-4-Pack/dp/B07ZFQN38W",
+      "scrapedAt": "",
+      "image": "https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/51Zrmwu6PaL._AC_SL1000_.jpg",
+      "imageAlt": "",
+      "active": true,
+      "featured": false,
+      "createdAt": "2026-12-13T23:10:03.918Z",
+      "updatedAt": "2026-12-13T23:12:00.663Z"
+    },
+    {
+      "id": "6167a1c8-bd1f-4d3d-b002-e628aadea220",
+      "name": "HOPPE'S Oil Combo Pack - No. 9 Precision Bundled with 2-1/4 oz Refill",
+      "department": "range",
+      "category": "",
+      "model": "",
+      "brand": "HOPPE'S",
+      "seller": "Amazon",
+      "description": "",
+      "checklist": "Includes a full bottle of the 14.9 ml Needle Point Hoppe's No. 9 oil, and the 2 1/4 ounce squeeze bottle refill.",
+      "tags": [],
+      "price": "$14.70",
+      "availability": "check",
+      "condition": "new",
+      "priceCheckedAt": "2026-12-13",
+      "shippingNote": "",
+      "url": "https://www.amazon.com/Hoppes-Oil-Combo-Pack-Precision/dp/B073PHCTG2?crid=S7XILRIY3Q0F&dib=eyJ2IjoiMSJ9.vT4b4etIEdiwPTMq74BUOSuZkrx11_k9II4Wngz2U2cyI2zNfUu06GWX9kMRc5uEMgioYslxYeioWQJnF5ce-mc3p_6Y9imRz4sq3lo62P8_Qh5N4kO6aXI9BOlh4Hpwr9e5uWgHfYrz9jAlZLO2IaAcy3KJ4h5sa1raTq1rcXWzpq1gp7qBVbqiNBz8npluBxuBbcYCEkWzwp4nbbLT0c6Rtc2OUv0ITJmDdGPlWTzlQumITYg44wUesLSH4Ny8rLFHFW-xwzZADhKNTjDOj7yUVn7IW5Xo8pxTKI6xwPQ.DSYl5106OgcZkVmJzRaxjhMo70ws4kC1zxWRpNXavVo&dib_tag=se&keywords=hoppes&qid=1797202899&sprefix=%2Caps%2C267&sr=8-17&linkCode=ll2&tag=dragofire2164-20&linkId=3a0060f6e08f056f8f958fdcbf3475b4&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
+      "offers": [
+        {
+          "id": "0ab34672-6397-47cf-bcda-323d796b51c3",
+          "retailer": "Amazon",
+          "sourceUrl": "https://link.amazon/B0hFDobqh",
+          "url": "https://www.amazon.com/Hoppes-Oil-Combo-Pack-Precision/dp/B073PHCTG2?crid=S7XILRIY3Q0F&dib=eyJ2IjoiMSJ9.vT4b4etIEdiwPTMq74BUOSuZkrx11_k9II4Wngz2U2cyI2zNfUu06GWX9kMRc5uEMgioYslxYeioWQJnF5ce-mc3p_6Y9imRz4sq3lo62P8_Qh5N4kO6aXI9BOlh4Hpwr9e5uWgHfYrz9jAlZLO2IaAcy3KJ4h5sa1raTq1rcXWzpq1gp7qBVbqiNBz8npluBxuBbcYCEkWzwp4nbbLT0c6Rtc2OUv0ITJmDdGPlWTzlQumITYg44wUesLSH4Ny8rLFHFW-xwzZADhKNTjDOj7yUVn7IW5Xo8pxTKI6xwPQ.DSYl5106OgcZkVmJzRaxjhMo70ws4kC1zxWRpNXavVo&dib_tag=se&keywords=hoppes&qid=1797202899&sprefix=%2Caps%2C267&sr=8-17&linkCode=ll2&tag=dragofire2164-20&linkId=3a0060f6e08f056f8f958fdcbf3475b4&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
+          "price": "",
+          "priceCheckedAt": "",
+          "availability": "check",
+          "affiliate": true,
+          "primary": true
+        }
+      ],
+      "sourceUrl": "https://link.amazon/B0hFDobqh",
+      "scrapedAt": "",
+      "image": "https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/61bTZNcMK8L._AC_SL1500_.jpg",
+      "imageAlt": "",
+      "active": true,
+      "featured": false,
+      "createdAt": "2026-12-13T23:07:05.555Z",
+      "updatedAt": "2026-12-13T23:12:01.737Z"
+    },
     {
       "id": "0c514f95-c4db-42d7-8a4e-9a041ef98e98",
       "name": "BAOFENG UV-5R Radio Ham Radio Handheld Long Range Walkie Talkies 2 Pack",
@@ -27,8 +105,8 @@
           "sourceUrl": "https://a.co/d/09iFYl6g",
           "url": "https://www.amazon.com/5RM-Handheld-Rechargeable-Emergency-Programming/dp/B0GY8YX3JN?dib=eyJ2IjoiMSJ9.y_ZuVKt6GNLQ_xErd2ZuEgFnrDWsWeCDVB8KsyoXy1pm3pqQdOc5kbQMsZc3GJPFqxdtqOKaenKYl9QNxKkoQPig9W_zeBiB5WLeLhvYdQnYvV6DIETL3lS4FLSPqExe0i021TPhWljp_zaCqBtdQQA3iptdhCJmFgw8FW5eJtTT1p3Z4ZhfXs6NeWUYGcLnMXYmccTQJ_kRDDEjWGHU1GNbl2sqznD7Q02AHO6qaKE.q2k_FCq2RYJGyMfTG-PwoD_nCUR-ZwY7YQ_rgEUgVAM&dib_tag=se&keywords=BAOFENG&qid=1797202582&sr=8-8&th=1&linkCode=ll2&tag=dragofire2164-20&linkId=68546015bf275e9d7b5d6bc2a38b651b&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
           "price": "",
-          "priceCheckedAt": "",
           "availability": "check",
+          "priceCheckedAt": "",
           "affiliate": true,
           "primary": true
         }
@@ -40,7 +118,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-13T22:56:11.858Z",
-      "updatedAt": "2026-12-13T22:59:00.370Z"
+      "updatedAt": "2026-12-13T23:00:11.092Z"
     },
     {
       "id": "8250966e-847d-4cd4-ac39-7799639115e2",
@@ -66,8 +144,8 @@
           "sourceUrl": "https://a.co/d/0gfE303Y",
           "url": "https://link.amazon/B0dKkeQ2r",
           "price": "",
-          "priceCheckedAt": "",
           "availability": "check",
+          "priceCheckedAt": "",
           "affiliate": true,
           "primary": true
         }
@@ -79,7 +157,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-13T21:35:59.263Z",
-      "updatedAt": "2026-12-13T22:33:04.800Z"
+      "updatedAt": "2026-12-13T23:00:11.092Z"
     },
     {
       "id": "abb934a6-f6af-4f20-85a2-f3bbc7ca7bb4",
@@ -105,8 +183,8 @@
           "sourceUrl": "",
           "url": "https://www.amazon.com/Earmonix-Shooting-Impact-Ear-Plugs/dp/B072MJQ197?crid=2PWPGHK5KL2UL&dib=eyJ2IjoiMSJ9.fJIumUVnZV6FDXivWjBbbYKEepTyU5p34IFZiwCIcNyNq6oAxj796p15uzzW86RvtXtyuxav8fE_bp4JCiU0LZ4dnf7CFdycpcBFFhfLLzxfi1EOG95swMSZtHcbPtE3bM1NTrFmiRJjMJSgoky2fNgv_AsO3v6M0GYNSe-9hGxV_eQLxNOvwca_0WDnszNWseW8UefW_knX3zozx0uzbkU2lni2olwJCXu_W0x8iKktzatmx2UPAnF06aMBlRMZfpPxD3NRU_-LfM2FRTp-MUtFCs_5X5kJJfNvGVKL5Io.2B1otiOr9oR9oNaZWI6Dct6IAyB_2E7ifeHbsy8uSqo&dib_tag=se&keywords=safariland+ear+pro&qid=1796870761&s=sporting-goods&sprefix=safariland+ear+pro%2Csporting%2C224&sr=1-4&linkCode=ll2&tag=dragofire2164-20&linkId=1791fee4b2c41c042a73acebb0e980e8&language=en_US&gaOptInStatus=false&optOutTS=1796870786607&ref_=as_li_ss_tl",
           "price": "",
-          "priceCheckedAt": "",
           "availability": "check",
+          "priceCheckedAt": "",
           "affiliate": false,
           "primary": true
         }
@@ -118,7 +196,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-10T02:47:55.415Z",
-      "updatedAt": "2026-12-13T22:33:57.127Z"
+      "updatedAt": "2026-12-13T23:00:11.092Z"
     },
     {
       "id": "dc13f8d3-40a9-4dea-ac4a-51bbd5477940",
@@ -144,8 +222,8 @@
           "sourceUrl": "",
           "url": "https://www.amazon.com/Samurai-Tactical-Wakizashi-Backpack-Black/dp/B075VJZWNH?crid=1NJ9KI1S9IXNS&dib=eyJ2IjoiMSJ9.8P4T1yP13T3eveo-LEcL7mbK08sMoKbW7gbkzqlc20SnsuQ6In5Of029N1lVK-FGWNx21PV6WLe1DHtyS_IPcScLukHBAtp2k_RsdPT28YLIpOFgoQyZNWmo0hfZXSYUJaapr1_32vk4OVcdyKoot_NyU1aLG2WW8ImDHFMpMigdIg-A6pKHIMc3XycoT8J4Rk_gq5_UCXTW8Es9XdukOie-uSHF5WXKKajgqT8t8HhZLyMdIg4d5VgkoCt66MRP4ist3TuxRLDiaK3r6h2LF4VqGiTPiiBR18zAYMiP-c0.yiJYGPDZMaJ4C9jwNZWb4PAZoGRTpQf88532f3oRrpM&dib_tag=se&keywords=samurai%2Btactical%2Bbackpack&qid=1796870269&s=sporting-goods&sprefix=samurai%2Btactia%2Csporting%2C238&sr=1-1&th=1&linkCode=ll2&tag=dragofire2164-20&linkId=ea4561af3e5b3d2befced32d84d9a35c&language=en_US&gaOptInStatus=false&optOutTS=1796870382167&ref_=as_li_ss_tl",
           "price": "",
-          "priceCheckedAt": "",
           "availability": "check",
+          "priceCheckedAt": "",
           "affiliate": false,
           "primary": true
         }
@@ -157,7 +235,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-10T02:40:31.753Z",
-      "updatedAt": "2026-12-13T22:34:40.744Z"
+      "updatedAt": "2026-12-13T23:00:11.092Z"
     }
   ]
 }
