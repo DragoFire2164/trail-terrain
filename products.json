@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "site": "Trail & Terrain",
-  "exportedAt": "2026-12-13T21:41:09.690Z",
+  "exportedAt": "2026-12-13T22:30:42.394Z",
   "products": [
     {
       "id": "8250966e-847d-4cd4-ac39-7799639115e2",
@@ -27,8 +27,8 @@
           "sourceUrl": "https://a.co/d/0gfE303Y",
           "url": "https://link.amazon/B0dKkeQ2r",
           "price": "",
-          "priceCheckedAt": "",
           "availability": "check",
+          "priceCheckedAt": "",
           "affiliate": true,
           "primary": true
         }
@@ -37,10 +37,10 @@
       "scrapedAt": "2026-12-13T21:35:36.493Z",
       "image": "https://m.media-amazon.com/images/I/71kV1ggiTuL._AC_SL1200_.jpg",
       "imageAlt": "Real Avid Gun Boss Pro Universal – 12 Ga., 20 Ga., .45, .40, .357, .38, 9MM, .30, .280, .270, 7MM, .243, .22 ca. univers",
-      "active": false,
+      "active": true,
       "featured": false,
       "createdAt": "2026-12-13T21:35:59.263Z",
-      "updatedAt": "2026-12-13T21:36:08.207Z"
+      "updatedAt": "2026-12-13T22:30:02.855Z"
     },
     {
       "id": "abb934a6-f6af-4f20-85a2-f3bbc7ca7bb4",
@@ -79,7 +79,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-10T02:47:55.415Z",
-      "updatedAt": "2026-12-13T21:18:27.039Z"
+      "updatedAt": "2026-12-13T22:30:02.856Z"
     },
     {
       "id": "dc13f8d3-40a9-4dea-ac4a-51bbd5477940",
@@ -118,7 +118,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-10T02:40:31.753Z",
-      "updatedAt": "2026-12-13T21:18:27.039Z"
+      "updatedAt": "2026-12-13T22:30:02.856Z"
     }
   ]
 }
