@@ -1,8 +1,47 @@
 {
   "schemaVersion": 2,
   "site": "Trail & Terrain",
-  "exportedAt": "2026-12-13T20:26:10.575Z",
+  "exportedAt": "2026-12-13T21:41:09.690Z",
   "products": [
+    {
+      "id": "8250966e-847d-4cd4-ac39-7799639115e2",
+      "name": "Real Avid Gun Boss Pro Universal – 12 Ga., 20 Ga., .45, .40, .357, .38, 9MM, .30, .280, .270, 7MM, .243, .22 ca. univers",
+      "department": "range",
+      "category": "",
+      "model": "",
+      "brand": "",
+      "seller": "Amazon",
+      "description": "Amazon.com : Real Avid Gun Boss Pro Universal – 12 Ga., 20 Ga., .45, .40, .357, .38, 9MM, .30, .280, .270, 7MM, .243, .22 ca. universal gun cleaning kit : Sports & Outdoors",
+      "checklist": "",
+      "tags": [],
+      "price": "",
+      "availability": "check",
+      "condition": "unspecified",
+      "priceCheckedAt": "",
+      "shippingNote": "",
+      "url": "https://link.amazon/B0dKkeQ2r",
+      "offers": [
+        {
+          "id": "7764dcfa-9b15-47e0-b481-35740fa0a05c",
+          "retailer": "Amazon",
+          "sourceUrl": "https://a.co/d/0gfE303Y",
+          "url": "https://link.amazon/B0dKkeQ2r",
+          "price": "",
+          "priceCheckedAt": "",
+          "availability": "check",
+          "affiliate": true,
+          "primary": true
+        }
+      ],
+      "sourceUrl": "https://www.amazon.com/clp/B0185PB9HO",
+      "scrapedAt": "2026-12-13T21:35:36.493Z",
+      "image": "https://m.media-amazon.com/images/I/71kV1ggiTuL._AC_SL1200_.jpg",
+      "imageAlt": "Real Avid Gun Boss Pro Universal – 12 Ga., 20 Ga., .45, .40, .357, .38, 9MM, .30, .280, .270, 7MM, .243, .22 ca. univers",
+      "active": false,
+      "featured": false,
+      "createdAt": "2026-12-13T21:35:59.263Z",
+      "updatedAt": "2026-12-13T21:36:08.207Z"
+    },
     {
       "id": "abb934a6-f6af-4f20-85a2-f3bbc7ca7bb4",
       "name": "Shooting & Impact Ear Plugs - Impulse Noise Reducing - Protects from Harmful Noise Levels - Tactical",
@@ -29,18 +68,18 @@
           "price": "",
           "availability": "check",
           "priceCheckedAt": "",
-          "affiliate": true,
+          "affiliate": false,
           "primary": true
         }
       ],
       "sourceUrl": "",
       "scrapedAt": "",
       "image": "https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/71Mh8QvWP+L._AC_SL1500_.jpg",
-      "imageAlt": "Shooting & Impact Ear Plugs - Impulse Noise Reducing - Protects from Harmful Noise Levels - Tactical",
+      "imageAlt": "",
       "active": true,
       "featured": false,
       "createdAt": "2026-12-10T02:47:55.415Z",
-      "updatedAt": "2026-12-13T20:22:18.894Z"
+      "updatedAt": "2026-12-13T21:18:27.039Z"
     },
     {
       "id": "dc13f8d3-40a9-4dea-ac4a-51bbd5477940",
@@ -49,7 +88,7 @@
       "category": "",
       "model": "ZPB001EC-008",
       "brand": "SAMURAI TACTICAL",
-      "seller": "Amazon",
+      "seller": "",
       "description": "RELIABLE & DURABLE MATERIAL: 17.1 x 11.1 x 6.1 inches, Capacity: 24L; The Wakizashi Backpack is made of high density fabric-durable (100% Polyester) and has 1475 cu. inches\nMOLLE SYSTEM: Mole webbing throughout for attaching additional tactical pouches or gear\nCOMFORTABLE & FUNCTIONAL: Heavy duty zippers and utility-style cord pulls, load compression system on both sides, top carry handle, Velcro patch holder, ventilated mesh padded back area & shoulder strap, breathable and comfortable.\nHYDRATION COMPATIBLE: You will be able to quench your thirst whenever you roam with a hydration bladder.",
       "checklist": "",
       "tags": [],
@@ -68,18 +107,18 @@
           "price": "",
           "availability": "check",
           "priceCheckedAt": "",
-          "affiliate": true,
+          "affiliate": false,
           "primary": true
         }
       ],
       "sourceUrl": "",
       "scrapedAt": "",
       "image": "https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/81emPnsiShL._AC_SL1500_.jpg",
-      "imageAlt": "SAMURAI TACTICAL Wakizashi Tactical Backpack (Black), One Size,",
+      "imageAlt": "",
       "active": true,
       "featured": false,
       "createdAt": "2026-12-10T02:40:31.753Z",
-      "updatedAt": "2026-12-13T20:22:18.894Z"
+      "updatedAt": "2026-12-13T21:18:27.039Z"
     }
   ]
 }
