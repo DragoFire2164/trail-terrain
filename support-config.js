@@ -4,6 +4,6 @@
  * Example: email: 'support@yourdomain.com'
  */
 window.TRAIL_TERRAIN_SUPPORT = {
-  email: '',
+  email: 'trailterrainsupport@gmail.com',
   name: 'Trail & Terrain Support'
 };
