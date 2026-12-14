@@ -1,8 +1,47 @@
 {
   "schemaVersion": 2,
   "site": "Trail & Terrain",
-  "exportedAt": "2026-12-14T00:36:09.097Z",
+  "exportedAt": "2026-12-14T00:40:56.029Z",
   "products": [
+    {
+      "id": "4d41feb8-aaed-40c4-b687-452fe1f55afd",
+      "name": "Aluminum 5 pc. Mess Kit by Ozark Trail Outdoor Equipment",
+      "department": "camp",
+      "category": "",
+      "model": "",
+      "brand": "Ozark Trail",
+      "seller": "Amazon",
+      "description": "",
+      "checklist": "",
+      "tags": [],
+      "price": "$34.48",
+      "availability": "check",
+      "condition": "new",
+      "priceCheckedAt": "2026-12-13",
+      "shippingNote": "",
+      "url": "https://www.amazon.com/Aluminum-Ozark-Trail-Outdoor-Equipment/dp/B000VGQBM4?dib=eyJ2IjoiMSJ9.N6nN2KedXeosjPvdIPv3ZdGp7-8Pwuuli_mS73ZSGtkL6D-dolGAhxjTrMIUANssQMWcp-6Y6_PwsSRQSfOhvYHkCEicfFQpJC4eCHvZUPE2NkdEYdEDa9OziuDRmOAeDrYzGpGrkcfBPSfSLOcp-86vy9ugFzPbSmKDyjZHfN5FCwSJJmiCa2ywTaJWHSZERbpYXA9-SDUmdhQVasi9-mU1mGurRhHItbfqLDD9LVUcbKFlxZGs77BR_v_coXrtUd5sciA_1idqhgS4bTUiGLu8r3hpqE6lwToS3ibPDy0.tnPMd-IK7xfKGKvo84vsUjKP265xufJ7nnlOhvMejb4&dib_tag=se&qid=1797208428&refinements=p_89%3AOzark+Trail&sr=8-10&srs=3037795011&linkCode=ll2&tag=dragofire2164-20&linkId=aea795fb06c3fcce2da2eb4f7db3e911&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
+      "offers": [
+        {
+          "id": "f8d6ee06-e694-4227-aa19-de56864d76cf",
+          "retailer": "Amazon",
+          "sourceUrl": "https://www.amazon.com/Aluminum-Ozark-Trail-Outdoor-Equipment/dp/B000VGQBM4?refinements=p_89%3AOzark+Trail&srs=3037795011",
+          "url": "https://www.amazon.com/Aluminum-Ozark-Trail-Outdoor-Equipment/dp/B000VGQBM4?dib=eyJ2IjoiMSJ9.N6nN2KedXeosjPvdIPv3ZdGp7-8Pwuuli_mS73ZSGtkL6D-dolGAhxjTrMIUANssQMWcp-6Y6_PwsSRQSfOhvYHkCEicfFQpJC4eCHvZUPE2NkdEYdEDa9OziuDRmOAeDrYzGpGrkcfBPSfSLOcp-86vy9ugFzPbSmKDyjZHfN5FCwSJJmiCa2ywTaJWHSZERbpYXA9-SDUmdhQVasi9-mU1mGurRhHItbfqLDD9LVUcbKFlxZGs77BR_v_coXrtUd5sciA_1idqhgS4bTUiGLu8r3hpqE6lwToS3ibPDy0.tnPMd-IK7xfKGKvo84vsUjKP265xufJ7nnlOhvMejb4&dib_tag=se&qid=1797208428&refinements=p_89%3AOzark+Trail&sr=8-10&srs=3037795011&linkCode=ll2&tag=dragofire2164-20&linkId=aea795fb06c3fcce2da2eb4f7db3e911&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
+          "price": "",
+          "priceCheckedAt": "",
+          "availability": "check",
+          "affiliate": true,
+          "primary": true
+        }
+      ],
+      "sourceUrl": "https://www.amazon.com/Aluminum-Ozark-Trail-Outdoor-Equipment/dp/B000VGQBM4?refinements=p_89%3AOzark+Trail&srs=3037795011",
+      "scrapedAt": "",
+      "image": "https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/81-OGjWqzVL._SL1500_.jpg",
+      "imageAlt": "",
+      "active": true,
+      "featured": false,
+      "createdAt": "2026-12-14T00:38:22.993Z",
+      "updatedAt": "2026-12-14T00:40:49.632Z"
+    },
     {
       "id": "e5217695-39ab-4962-8382-1d01596b6c01",
       "name": "Igloo 6 gal. Water Jug Blue",
