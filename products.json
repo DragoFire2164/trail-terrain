@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "site": "Trail & Terrain",
-  "exportedAt": "2026-12-14T00:40:56.029Z",
+  "exportedAt": "2026-12-14T00:46:59.163Z",
   "products": [
     {
       "id": "4d41feb8-aaed-40c4-b687-452fe1f55afd",
@@ -27,8 +27,8 @@
           "sourceUrl": "https://www.amazon.com/Aluminum-Ozark-Trail-Outdoor-Equipment/dp/B000VGQBM4?refinements=p_89%3AOzark+Trail&srs=3037795011",
           "url": "https://www.amazon.com/Aluminum-Ozark-Trail-Outdoor-Equipment/dp/B000VGQBM4?dib=eyJ2IjoiMSJ9.N6nN2KedXeosjPvdIPv3ZdGp7-8Pwuuli_mS73ZSGtkL6D-dolGAhxjTrMIUANssQMWcp-6Y6_PwsSRQSfOhvYHkCEicfFQpJC4eCHvZUPE2NkdEYdEDa9OziuDRmOAeDrYzGpGrkcfBPSfSLOcp-86vy9ugFzPbSmKDyjZHfN5FCwSJJmiCa2ywTaJWHSZERbpYXA9-SDUmdhQVasi9-mU1mGurRhHItbfqLDD9LVUcbKFlxZGs77BR_v_coXrtUd5sciA_1idqhgS4bTUiGLu8r3hpqE6lwToS3ibPDy0.tnPMd-IK7xfKGKvo84vsUjKP265xufJ7nnlOhvMejb4&dib_tag=se&qid=1797208428&refinements=p_89%3AOzark+Trail&sr=8-10&srs=3037795011&linkCode=ll2&tag=dragofire2164-20&linkId=aea795fb06c3fcce2da2eb4f7db3e911&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
           "price": "",
-          "priceCheckedAt": "",
           "availability": "check",
+          "priceCheckedAt": "",
           "affiliate": true,
           "primary": true
         }
@@ -40,7 +40,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-14T00:38:22.993Z",
-      "updatedAt": "2026-12-14T00:40:49.632Z"
+      "updatedAt": "2026-12-14T00:43:38.139Z"
     },
     {
       "id": "e5217695-39ab-4962-8382-1d01596b6c01",
@@ -66,8 +66,8 @@
           "sourceUrl": "https://www.amazon.com/Igloo-Water-Container-Gal-Blue/dp/B00Y5R3VJ6",
           "url": "https://www.amazon.com/Igloo-Water-Container-Gal-Blue/dp/B00Y5R3VJ6?crid=3PITFRQNM2Z5E&dib=eyJ2IjoiMSJ9.ve0wVtR7KqU9D12bxa70hLCdgzpAFBIl0_EvQiIs2XJWXUmYjfD8F5dEqoK9PMa57nk3WRaN_FyhL3Dj4Xny7EHr-msRuxZmjddhncEmsAnqa8vjyv-vDbTvWENoHOiKtP0bUf2XqaqQ4PZaGkjTp5R5iQJu0cSxMrir_SRHLPOvBjpdrUQn5Na38jw0ZWTYyX5CZM8csA9-V6xh0ihHCH4IROLw7Rk3Z6o39k1gM3xH6a0nScMuU7oz3Hgy8Jy-ZjGbZDA5oA_vVl43OJFkNTqGRV_6jmgcIKbLyaenxDE.arIn7q-vlZaKYKdhlGj7xtxyR2T6l50rStUI2tD6WYQ&dib_tag=se&keywords=igloo+6+gal&qid=1797208051&sprefix=igloo+6+ga%2Caps%2C265&sr=8-1&linkCode=ll2&tag=dragofire2164-20&linkId=8ad1b72e00f3e72a4947097c75bbe8ae&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
           "price": "",
-          "priceCheckedAt": "",
           "availability": "check",
+          "priceCheckedAt": "",
           "affiliate": true,
           "primary": true
         }
@@ -79,7 +79,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-14T00:29:25.513Z",
-      "updatedAt": "2026-12-14T00:33:05.668Z"
+      "updatedAt": "2026-12-14T00:43:38.139Z"
     },
     {
       "id": "8b242466-0907-4b9a-9b3b-18ce80b68ff6",
@@ -118,7 +118,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-13T23:10:03.918Z",
-      "updatedAt": "2026-12-14T00:28:01.730Z"
+      "updatedAt": "2026-12-14T00:43:38.139Z"
     },
     {
       "id": "6167a1c8-bd1f-4d3d-b002-e628aadea220",
@@ -157,7 +157,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-13T23:07:05.555Z",
-      "updatedAt": "2026-12-14T00:28:01.730Z"
+      "updatedAt": "2026-12-14T00:43:38.139Z"
     },
     {
       "id": "0c514f95-c4db-42d7-8a4e-9a041ef98e98",
@@ -183,8 +183,8 @@
           "sourceUrl": "https://a.co/d/09iFYl6g",
           "url": "https://www.amazon.com/5RM-Handheld-Rechargeable-Emergency-Programming/dp/B0GY8YX3JN?dib=eyJ2IjoiMSJ9.y_ZuVKt6GNLQ_xErd2ZuEgFnrDWsWeCDVB8KsyoXy1pm3pqQdOc5kbQMsZc3GJPFqxdtqOKaenKYl9QNxKkoQPig9W_zeBiB5WLeLhvYdQnYvV6DIETL3lS4FLSPqExe0i021TPhWljp_zaCqBtdQQA3iptdhCJmFgw8FW5eJtTT1p3Z4ZhfXs6NeWUYGcLnMXYmccTQJ_kRDDEjWGHU1GNbl2sqznD7Q02AHO6qaKE.q2k_FCq2RYJGyMfTG-PwoD_nCUR-ZwY7YQ_rgEUgVAM&dib_tag=se&keywords=BAOFENG&qid=1797202582&sr=8-8&th=1&linkCode=ll2&tag=dragofire2164-20&linkId=68546015bf275e9d7b5d6bc2a38b651b&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
           "price": "",
-          "priceCheckedAt": "",
           "availability": "check",
+          "priceCheckedAt": "",
           "affiliate": true,
           "primary": true
         }
@@ -196,7 +196,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-13T22:56:11.858Z",
-      "updatedAt": "2026-12-14T00:32:43.410Z"
+      "updatedAt": "2026-12-14T00:43:38.139Z"
     },
     {
       "id": "8250966e-847d-4cd4-ac39-7799639115e2",
@@ -235,7 +235,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-13T21:35:59.263Z",
-      "updatedAt": "2026-12-14T00:28:01.730Z"
+      "updatedAt": "2026-12-14T00:43:38.139Z"
     },
     {
       "id": "abb934a6-f6af-4f20-85a2-f3bbc7ca7bb4",
@@ -274,7 +274,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-10T02:47:55.415Z",
-      "updatedAt": "2026-12-14T00:28:01.731Z"
+      "updatedAt": "2026-12-14T00:43:38.139Z"
     },
     {
       "id": "dc13f8d3-40a9-4dea-ac4a-51bbd5477940",
@@ -313,7 +313,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-10T02:40:31.753Z",
-      "updatedAt": "2026-12-14T00:28:01.731Z"
+      "updatedAt": "2026-12-14T00:43:38.139Z"
     }
   ]
 }
