@@ -1,8 +1,47 @@
 {
   "schemaVersion": 2,
   "site": "Trail & Terrain",
-  "exportedAt": "2026-12-14T02:15:14.500Z",
+  "exportedAt": "2026-12-14T13:06:48.312Z",
   "products": [
+    {
+      "id": "44a2429e-aaf7-445f-91e6-0dc6306e9d93",
+      "name": "Sawyer Products SP340 Mini Water Filtration System",
+      "department": "ready",
+      "category": "",
+      "model": "",
+      "brand": "Sawyer",
+      "seller": "Amazon",
+      "description": "",
+      "checklist": "",
+      "tags": [],
+      "price": "$16.99",
+      "availability": "check",
+      "condition": "new",
+      "priceCheckedAt": "2026-12-13",
+      "shippingNote": "",
+      "url": "https://www.amazon.com/Sawyer-Products-SP340-Filtration-Cleaning/dp/B0DTJGSPRF?th=1&linkCode=ll2&tag=dragofire2164-20&linkId=3f3697061ef355e79499edee51485563&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
+      "offers": [
+        {
+          "id": "3c7d97e9-571e-4f1a-97dc-b59420d2ad1a",
+          "retailer": "Amazon",
+          "sourceUrl": "https://www.amazon.com/Sawyer-Products-SP340-Filtration-Cleaning/dp/B0DTJGSPRF",
+          "url": "https://www.amazon.com/Sawyer-Products-SP340-Filtration-Cleaning/dp/B0DTJGSPRF?th=1&linkCode=ll2&tag=dragofire2164-20&linkId=3f3697061ef355e79499edee51485563&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
+          "price": "",
+          "priceCheckedAt": "",
+          "availability": "check",
+          "affiliate": true,
+          "primary": true
+        }
+      ],
+      "sourceUrl": "https://www.amazon.com/Sawyer-Products-SP340-Filtration-Cleaning/dp/B0DTJGSPRF",
+      "scrapedAt": "",
+      "image": "https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/61McNlzgLjL._SL1500_.jpg",
+      "imageAlt": "",
+      "active": true,
+      "featured": false,
+      "createdAt": "2026-12-14T11:14:22.810Z",
+      "updatedAt": "2026-12-14T13:06:36.344Z"
+    },
     {
       "id": "5d0368e1-d046-4da1-9509-5abf720b52a7",
       "name": "Coghlan's Portable Can Opener 2-Pack",
@@ -27,8 +66,8 @@
           "sourceUrl": "https://www.amazon.com/Coghlans-Portable-Lightweight-Survival-Adventures/dp/B0000AUSNM",
           "url": "https://www.amazon.com/Coghlans-Portable-Lightweight-Survival-Adventures/dp/B0000AUSNM?crid=QYM8OHZ25DBK&dib=eyJ2IjoiMSJ9.0RAf9kaTAezBlDzwsU32wdYHkC0GEw2V-Zi8768IC52VwIRBf9T3F43Iii_0lGQKjSN2A5MNNton_j6PrNVQ9hPE-XKWyIZK7ANnOEBsH30J96eOUCylrpu8Erhsj9nnTdMiHArKWRoD3E4cEqqTVW3VJvlnjOkOnoS86j7PEiwXqmcD3DqE93m9j_UOv8DMDYWS-SvPgpKIXHyGQlzucM4ClDuZG7P6ggs8Dwg3KYOBg7gptOlhhYgeWgcREcpvto0bnhRGSsIKXGN-uuKctA4KEVohgMWJ8pgyz4Qr4rQ.tablZA5wREidN_EPFXIS8QIcD3oKFTezlahNuXOcSq8&dib_tag=se&keywords=prepper%2Bgear&qid=1797214025&sprefix=prep%2Caps%2C284&sr=8-41&th=1&linkCode=ll2&tag=dragofire2164-20&linkId=86eb4eabe530e48aa5db5c080845eca5&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
           "price": "",
-          "priceCheckedAt": "",
           "availability": "check",
+          "priceCheckedAt": "",
           "affiliate": true,
           "primary": true
         }
@@ -40,7 +79,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-14T02:08:50.529Z",
-      "updatedAt": "2026-12-14T02:08:56.038Z"
+      "updatedAt": "2026-12-14T10:49:31.278Z"
     },
     {
       "id": "0131e9ef-6f36-4bb6-b292-c0af5dcf06dd",
@@ -66,8 +105,8 @@
           "sourceUrl": "https://www.amazon.com/Potable-Aqua-Water-Purification-Treatment/dp/B001949TKS",
           "url": "https://www.amazon.com/Potable-Aqua-Water-Purification-Treatment/dp/B001949TKS?crid=1FNPXN88AY6EO&dib=eyJ2IjoiMSJ9.9mu4gkoXyauuZI7jFOPRUS3pCYDCWVxaHv-cDNPotF-xgxVbSvf_eJZorrEghQyuelm0Us1XjmFNUdUm0J4BT4tonP18llQ38iZe2VThKRvDE65n_D--2HB_Kt5ge4eu4SiMx0CErKiqo32UpTf0plQ5RIPjhtFk0hgF8Ig80b_-_EtDm-iYCbVaRHkwISlzYPpBxFAfGwT5qb98boGh4QVfdra7kqEig9N8meBPlK1CL7za6prA-o7lZZMKL8FM7WYq7MWmnISs37tNQgrxH42xlVTD6aiLkR4JjmB0ZQM.s2A6FbMJKdXPs8KvjDacaY4E23PmQvUhBij-ytcp4wg&dib_tag=se&keywords=water%2Bpurification&qid=1797213874&sprefix=water%2Bpur%2Caps%2C268&sr=8-9&th=1&linkCode=ll2&tag=dragofire2164-20&linkId=0ba41f28bbcb7f8cc4ea380c3fe6a15d&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
           "price": "",
-          "priceCheckedAt": "",
           "availability": "check",
+          "priceCheckedAt": "",
           "affiliate": true,
           "primary": true
         }
@@ -79,7 +118,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-14T02:06:11.386Z",
-      "updatedAt": "2026-12-14T02:08:55.604Z"
+      "updatedAt": "2026-12-14T10:49:31.279Z"
     },
     {
       "id": "14cf1330-40de-428f-8093-35394465ad32",
@@ -105,8 +144,8 @@
           "sourceUrl": "https://www.amazon.com/PETAC-GEAR-Drawstring-Foldable-Tactical/dp/B0BKFT46MP?xpid=D6Sgz3MEEpYHm",
           "url": "https://www.amazon.com/PETAC-GEAR-Drawstring-Foldable-Tactical/dp/B0BKFT46MP?content-id=amzn1.sym.3be64970-3b95-4a6d-a45d-78077a3ff871%3Aamzn1.sym.3be64970-3b95-4a6d-a45d-78077a3ff871&dib=eyJ2IjoiMSJ9.kQOyOMUVjbgBglGUFsz8h5D9vI0LypQjXTO6TbDlUp3ZcXE3uqZqhRMErmwmOzCdG-qmMf0rXAT0Y5f8vmN5u3Vyyyeu7JOKwynDxupuW5yHbilbJtwSceS9tmXXS3tMWLqYIAeIYpvip94wO2x4yScN3d0zL3CSt1vMmKRSDB9DdVC-GOD4zALCoDzPNmVamNPDMRG2yt0ZZvOlQGDGR2QylqRDWAsO7nk3WSbcHxe8x2J9QcT96X8pYjoete8aDD69GZhKfGPpFmYw6G9sZBDACobRIOaMPimbg2IIsO8.3dN5elma_W42hZ9fkGXYCOVP4l5VZUbcihxRo_8grMk&dib_tag=se&keywords=tactical%2Bgear%2Band%2Bequipment&pd_rd_r=0ea8b816-3884-4b7e-b995-295e4e2d5aac&pd_rd_w=e265U&pd_rd_wg=rECnC&qid=1797212686&sr=8-171&xpid=D6Sgz3MEEpYHm&th=1&linkCode=ll2&tag=dragofire2164-20&linkId=27b5e8d8365900b5c587695a5646639c&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
           "price": "",
-          "priceCheckedAt": "",
           "availability": "check",
+          "priceCheckedAt": "",
           "affiliate": true,
           "primary": true
         }
@@ -118,7 +157,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-14T01:47:13.411Z",
-      "updatedAt": "2026-12-14T01:48:06.451Z"
+      "updatedAt": "2026-12-14T10:49:31.279Z"
     },
     {
       "id": "5a326bc1-4c73-43bd-9c6b-45d72a589e59",
@@ -144,8 +183,8 @@
           "sourceUrl": "https://www.amazon.com/dp/B005I6R0WC",
           "url": "https://www.amazon.com/dp/B005I6R0WC?_encoding=UTF8&th=1&linkCode=ll2&tag=dragofire2164-20&linkId=88a4fecb46afe397e6bc279c4047bdc7&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
           "price": "",
-          "priceCheckedAt": "",
           "availability": "check",
+          "priceCheckedAt": "",
           "affiliate": true,
           "primary": true
         }
@@ -157,7 +196,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-14T01:22:30.388Z",
-      "updatedAt": "2026-12-14T01:23:12.727Z"
+      "updatedAt": "2026-12-14T10:49:31.279Z"
     },
     {
       "id": "04a20dbc-a5c3-4775-a6fa-21129734f8f8",
@@ -183,8 +222,8 @@
           "sourceUrl": "https://www.amazon.com/BRS-Ultralight-Backpacking-Titanium-BRS-3000T/dp/B083CWHB9B?xpid=CdVky45eQ3rxn",
           "url": "https://www.amazon.com/BRS-Ultralight-Backpacking-Titanium-BRS-3000T/dp/B083CWHB9B?content-id=amzn1.sym.c881f47e-e791-4f83-a085-34fd24938266%3Aamzn1.sym.c881f47e-e791-4f83-a085-34fd24938266&dib=eyJ2IjoiMSJ9.OjA9k8X0GqN4xMc_kPLjSfWtpVkd29uDurWnC3igcXJetjh8Luuy0bVbw9n1d7R5AqT-n6tV7AA1p2TsyX5rn5QpduVMPMCLK9bCUwW8zer9V4pAx7FPSrctH1ybDez5_xU8JPnY3ZUluCd0j-u7mjq60nqXsjfoKl6TmQbB3X9Q_sFjQ_t2S_vJB7XP1U0JwNLbxDPUYJcCG4seMTry1mh8I-ov6TkctKpTWfb2YOp75Id_mZzBDeV2YZfSoRNsJ7fIsX0TQavebJVXJ6vEfXpq2H0zxS9c4CMhDwEAkj4.LZoBdcWSeoDgqZSi8mFVpEoQUR7ovQYKLpykhluC5Fg&dib_tag=se&keywords=ultralight+camping+equipment&pd_rd_i=camping+family+essentials&pd_rd_r=235c3f47-3c5d-4027-bbb6-a22ad8022240&pd_rd_w=HUOyv&pd_rd_wg=3LTgL&qid=1797211132&sr=8-213&xpid=CdVky45eQ3rxn&linkCode=ll2&tag=dragofire2164-20&linkId=56aae9f9ab5b661f6eedd81a8da0189d&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
           "price": "",
-          "priceCheckedAt": "",
           "availability": "check",
+          "priceCheckedAt": "",
           "affiliate": true,
           "primary": true
         }
@@ -196,7 +235,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-14T01:20:24.861Z",
-      "updatedAt": "2026-12-14T01:20:30.102Z"
+      "updatedAt": "2026-12-14T10:49:31.279Z"
     },
     {
       "id": "20657b22-273b-4b80-a860-33cd716e15da",
@@ -222,8 +261,8 @@
           "sourceUrl": "https://www.amazon.com/RHINO-RESCUE-Tourniquet-Tactical-Military/dp/B0DNQ2QTDV/138-9159860-0718237",
           "url": "https://www.amazon.com/RHINO-RESCUE-Tourniquet-Tactical-Military/dp/B0DNQ2QTDV/138-9159860-0718237?pd_rd_w=9UE5w&content-id=amzn1.sym.658de084-bf40-4760-8670-d0020c73a758&pf_rd_p=658de084-bf40-4760-8670-d0020c73a758&pf_rd_r=VSV7FXA6JP6CQB36P5VK&pd_rd_wg=sohPa&pd_rd_r=dfc09508-d4d4-4c4e-9090-4ffa0af64561&pd_rd_i=B0DNQ2QTDV&th=1&linkCode=ll2&tag=dragofire2164-20&linkId=64f74081d02476c61266200ca2583b05&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
           "price": "",
-          "priceCheckedAt": "",
           "availability": "check",
+          "priceCheckedAt": "",
           "affiliate": true,
           "primary": true
         }
@@ -235,7 +274,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-14T01:06:33.934Z",
-      "updatedAt": "2026-12-14T01:06:41.524Z"
+      "updatedAt": "2026-12-14T10:49:31.280Z"
     },
     {
       "id": "f274bb99-7ec1-4bf1-8a2d-160503149f66",
@@ -261,8 +300,8 @@
           "sourceUrl": "https://www.amazon.com/Rapala-Fillet-Single-Sharpener-Sheath/dp/B001NXC8AI",
           "url": "https://www.amazon.com/Rapala-Fillet-Single-Sharpener-Sheath/dp/B001NXC8AI?crid=11XIKRA4LC5U3&dib=eyJ2IjoiMSJ9.ENPSOlChfxWcRxtuZMbeNPBRdULKxzDmASuaRHwPRkcH__BEm02S4Hx9PS30EuOPKNajvbhJSvnlzuEDAH6fHCUIguk-xBn2Cw7OtgagTZ4ERq93lk-wzHHUZITVe2iaogl30ugtVqu8DdrwG9Q0hLVmQJtT2x2HYUBmHbzfbPEhcelnJq4LJGv1gCcoopNczPrj0KhQiHsAisHrzqjsyvIdattrLnfz-k-p71HUb83A1ArR1AnKX_S4cb9aHw6uTWofNpV35eDirb3kdQr1FVen4_6S_0e23kx47mzz4a0.UqudR0D-Q7upldzbAh7KKVJfuau3PIwgBsH5ELDJ4JA&dib_tag=se&keywords=rapala+fillet+knife&qid=1797209456&sprefix=rapala%2Caps%2C311&sr=8-6&linkCode=ll2&tag=dragofire2164-20&linkId=1bf980df62748b3b414a68018ab51812&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
           "price": "",
-          "priceCheckedAt": "",
           "availability": "check",
+          "priceCheckedAt": "",
           "affiliate": true,
           "primary": true
         }
@@ -274,7 +313,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-14T00:52:37.938Z",
-      "updatedAt": "2026-12-14T00:56:53.239Z"
+      "updatedAt": "2026-12-14T10:49:31.280Z"
     },
     {
       "id": "786996ab-8cba-4d7e-b76a-c7d528a048a7",
@@ -300,8 +339,8 @@
           "sourceUrl": "https://www.amazon.com/Allen-Company-BackcountryTM-Bruiser-Quarter/dp/B09K83MLMS?crid=3ESTZN64LONJS&dib=eyJ2IjoiMSJ9.-PtKfSoH82tYauF2d6XOCfK2kGIFkPGo-7iF48gfAjr79okk478PZW8JjwJQgkx_gYEpKHoyyMNgJlHnjK-WHnKoDVmKD1R5-vTqLhHEu2cdysFbQbxSHJwZwx0gFOYp66F-AA_aojDRHeCiWk6Oue1gHDjnf6E5EF-iyPvmZQcS1TZkeEoVwnCaTkKDaqd-3C5-9x8nFCBm4lLtBFEHHlDPodao0nuB2wIPAsiPJU13AjzEkXPSada0v9nNo6hBtiSVfUPl-H3BbWRs4EBrYXq9XBr6C6fAlQbG9uM75mY.ZvAZISBFQPHRBrr9iP4RCsRsNSCM8BZRrWjc4IM76w4&dib_tag=se&keywords=allen%2Bgame%2Bbags&qid=1797209344&sbo=RZvfv%2F%2FHxDF%2BO5021pAnSA%3D%3D&sprefix=allen%2Bgame%2Caps%2C271&sr=8-1&th=1",
           "url": "https://www.amazon.com/Allen-Company-BackcountryTM-Bruiser-Quarter/dp/B09K83MLMS?crid=3ESTZN64LONJS&dib=eyJ2IjoiMSJ9.-PtKfSoH82tYauF2d6XOCfK2kGIFkPGo-7iF48gfAjr79okk478PZW8JjwJQgkx_gYEpKHoyyMNgJlHnjK-WHnKoDVmKD1R5-vTqLhHEu2cdysFbQbxSHJwZwx0gFOYp66F-AA_aojDRHeCiWk6Oue1gHDjnf6E5EF-iyPvmZQcS1TZkeEoVwnCaTkKDaqd-3C5-9x8nFCBm4lLtBFEHHlDPodao0nuB2wIPAsiPJU13AjzEkXPSada0v9nNo6hBtiSVfUPl-H3BbWRs4EBrYXq9XBr6C6fAlQbG9uM75mY.ZvAZISBFQPHRBrr9iP4RCsRsNSCM8BZRrWjc4IM76w4&dib_tag=se&keywords=allen%2Bgame%2Bbags&qid=1797209344&sbo=RZvfv%2F%2FHxDF%2BO5021pAnSA%3D%3D&sprefix=allen%2Bgame%2Caps%2C271&sr=8-1&th=1&linkCode=ll2&tag=dragofire2164-20&linkId=e346cfcb25ddc3059f25c8b938eed48a&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
           "price": "",
-          "priceCheckedAt": "",
           "availability": "check",
+          "priceCheckedAt": "",
           "affiliate": true,
           "primary": true
         }
@@ -313,7 +352,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-14T00:50:47.987Z",
-      "updatedAt": "2026-12-14T00:56:54.003Z"
+      "updatedAt": "2026-12-14T10:49:31.280Z"
     },
     {
       "id": "4d41feb8-aaed-40c4-b687-452fe1f55afd",
@@ -352,7 +391,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-14T00:38:22.993Z",
-      "updatedAt": "2026-12-14T00:43:38.139Z"
+      "updatedAt": "2026-12-14T10:49:31.280Z"
     },
     {
       "id": "e5217695-39ab-4962-8382-1d01596b6c01",
@@ -391,7 +430,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-14T00:29:25.513Z",
-      "updatedAt": "2026-12-14T00:43:38.139Z"
+      "updatedAt": "2026-12-14T10:49:31.281Z"
     },
     {
       "id": "8b242466-0907-4b9a-9b3b-18ce80b68ff6",
@@ -430,7 +469,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-13T23:10:03.918Z",
-      "updatedAt": "2026-12-14T00:43:38.139Z"
+      "updatedAt": "2026-12-14T10:49:31.281Z"
     },
     {
       "id": "6167a1c8-bd1f-4d3d-b002-e628aadea220",
@@ -469,7 +508,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-13T23:07:05.555Z",
-      "updatedAt": "2026-12-14T00:43:38.139Z"
+      "updatedAt": "2026-12-14T10:49:31.282Z"
     },
     {
       "id": "0c514f95-c4db-42d7-8a4e-9a041ef98e98",
@@ -508,7 +547,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-13T22:56:11.858Z",
-      "updatedAt": "2026-12-14T00:43:38.139Z"
+      "updatedAt": "2026-12-14T10:49:31.282Z"
     },
     {
       "id": "8250966e-847d-4cd4-ac39-7799639115e2",
@@ -547,7 +586,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-13T21:35:59.263Z",
-      "updatedAt": "2026-12-14T00:43:38.139Z"
+      "updatedAt": "2026-12-14T10:49:31.282Z"
     },
     {
       "id": "abb934a6-f6af-4f20-85a2-f3bbc7ca7bb4",
@@ -586,7 +625,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-10T02:47:55.415Z",
-      "updatedAt": "2026-12-14T00:43:38.139Z"
+      "updatedAt": "2026-12-14T10:49:31.282Z"
     },
     {
       "id": "dc13f8d3-40a9-4dea-ac4a-51bbd5477940",
@@ -625,7 +664,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-10T02:40:31.753Z",
-      "updatedAt": "2026-12-14T00:43:38.139Z"
+      "updatedAt": "2026-12-14T10:49:31.282Z"
     }
   ]
 }
