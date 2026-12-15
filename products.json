@@ -1,8 +1,125 @@
 {
   "schemaVersion": 2,
   "site": "Trail & Terrain",
-  "exportedAt": "2026-12-14T13:06:48.312Z",
+  "exportedAt": "2026-12-15T05:13:54.613Z",
   "products": [
+    {
+      "id": "dcf04104-ee86-489e-bf69-6c84a6b493e7",
+      "name": "Helinox Table Zero LT",
+      "department": "camp",
+      "category": "",
+      "model": "",
+      "brand": "",
+      "seller": "Amazon",
+      "description": "",
+      "checklist": "",
+      "tags": [],
+      "price": "$149.95",
+      "availability": "check",
+      "condition": "new",
+      "priceCheckedAt": "2026-12-13",
+      "shippingNote": "",
+      "url": "https://www.amazon.com/Helinox-Lightweight-Ultralight-Backpacking-Essential/dp/B0GGRH8YCV?crid=2YUY5O86U6PNY&dib=eyJ2IjoiMSJ9.K2VOsk4PX-JfdGSDuPzBJuJ2qJCyqtSW0oVAnXr564OGfOb0GeRUaDM426YS77YDSy4K4ef6-pyeDSIaDGkbcsA86e7TaxnQxaZeEkvy67rmb2bD7NZKqg3at-WkFViUK5kdA8lBRVucjBrK3s5HRNoJkXzY7q6Fzz7B8fqIHqzysxyGHWhkviRK2H5sYWZdEobWLLV3CVIHGo_P5knbqJa3oV85o4P_yUCLq4QTux5rP3vb2hZtYQFl-5RaaKhorjHU9cuS0kMq2vj1WYdQnuYNjLUOKj4H1CDPPBiwpzM.XjWIXC_lIEarc98iyh0qyRa4VPf3ABNYvdXkhgnVPsI&dib_tag=se&keywords=ultralight+portable+camping&qid=1797310586&refinements=p_n_g-101015887018111%3A204376014011&rnid=204376013011&sprefix=ultralight+portable+camping+%2Caps%2C306&sr=8-19&linkCode=ll2&tag=dragofire2164-20&linkId=078345d1027fa51d165756693510c8bd&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
+      "offers": [
+        {
+          "id": "7af5723d-2f2a-4402-a84a-9ed9886c760d",
+          "retailer": "Amazon",
+          "sourceUrl": "https://www.amazon.com/Helinox-Lightweight-Ultralight-Backpacking-Essential/dp/B0GGRH8YCV?refinements=p_n_g-101015887018111%3A204376014011&rnid=204376013011",
+          "url": "https://www.amazon.com/Helinox-Lightweight-Ultralight-Backpacking-Essential/dp/B0GGRH8YCV?crid=2YUY5O86U6PNY&dib=eyJ2IjoiMSJ9.K2VOsk4PX-JfdGSDuPzBJuJ2qJCyqtSW0oVAnXr564OGfOb0GeRUaDM426YS77YDSy4K4ef6-pyeDSIaDGkbcsA86e7TaxnQxaZeEkvy67rmb2bD7NZKqg3at-WkFViUK5kdA8lBRVucjBrK3s5HRNoJkXzY7q6Fzz7B8fqIHqzysxyGHWhkviRK2H5sYWZdEobWLLV3CVIHGo_P5knbqJa3oV85o4P_yUCLq4QTux5rP3vb2hZtYQFl-5RaaKhorjHU9cuS0kMq2vj1WYdQnuYNjLUOKj4H1CDPPBiwpzM.XjWIXC_lIEarc98iyh0qyRa4VPf3ABNYvdXkhgnVPsI&dib_tag=se&keywords=ultralight+portable+camping&qid=1797310586&refinements=p_n_g-101015887018111%3A204376014011&rnid=204376013011&sprefix=ultralight+portable+camping+%2Caps%2C306&sr=8-19&linkCode=ll2&tag=dragofire2164-20&linkId=078345d1027fa51d165756693510c8bd&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
+          "price": "",
+          "priceCheckedAt": "",
+          "availability": "check",
+          "affiliate": true,
+          "primary": true
+        }
+      ],
+      "sourceUrl": "https://www.amazon.com/Helinox-Lightweight-Ultralight-Backpacking-Essential/dp/B0GGRH8YCV?refinements=p_n_g-101015887018111%3A204376014011&rnid=204376013011",
+      "scrapedAt": "",
+      "image": "https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/714HNRqHUfL._AC_SL1500_.jpg",
+      "imageAlt": "",
+      "active": true,
+      "featured": false,
+      "createdAt": "2026-12-15T05:09:52.857Z",
+      "updatedAt": "2026-12-15T05:10:30.535Z"
+    },
+    {
+      "id": "0d3aa991-d3fc-4775-bbd1-f99606e9c681",
+      "name": "Nitecore NU21 360 Lumen Ultra Lightweight Outdoor Headlamp Dual Beam USB-C Rechargeable Headlight",
+      "department": "camp",
+      "category": "",
+      "model": "",
+      "brand": "",
+      "seller": "Amazon",
+      "description": "",
+      "checklist": "",
+      "tags": [],
+      "price": "$29.95",
+      "availability": "check",
+      "condition": "new",
+      "priceCheckedAt": "2026-12-13",
+      "shippingNote": "",
+      "url": "https://www.amazon.com/Nitecore-NU21-Lightweight-Rechargeable-Headlight/dp/B0C77J4L7D?crid=CYE6NBV1EWA&dib=eyJ2IjoiMSJ9.B2wVCAVDJxZw5U58vNnL4IflC-Bx9-dVDXVnUf4AwGrx4koKky-XrKkZYNNqw34EDpcTsWuzbpgpjGkz0qfeQk3c4DqxsLOO_yJSYc_BQf9pYc3aFEZlvxKVgYkNDkusGmwzhmrRcHc2ClkTmsIl_8WGAa0-8STjyRXWzMLEtqFZRVtx3Cg3QtD_TfuaepDuffmBvety-HvKBQT82sEElICDL9DAEdkmTRW_5AoumJxVVqBMUjHcfUQVHfD6YYUliyOYkMNBBAATLPXkoWP6ryQBQwYveiFV3FLQRNPkq3c.beVAGaFPk3-k0yaZ567Q2sRTWbJlrE6ic5aLacoclgk&dib_tag=se&keywords=ultralight%2Bcamping&qid=1797311069&refinements=p_n_g-101015887018111%3A204376014011&rnid=204376013011&sprefix=ultralightcamping%2Caps%2C260&sr=8-155&xpid=VoDIOaqqr6QI_&th=1&linkCode=ll2&tag=dragofire2164-20&linkId=9551004dfd9e0c5eadb204287508b643&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
+      "offers": [
+        {
+          "id": "815425a8-fae9-4490-9c37-0a3cc5d1348e",
+          "retailer": "Amazon",
+          "sourceUrl": "https://www.amazon.com/Nitecore-NU21-Lightweight-Rechargeable-Headlight/dp/B0C77J4L7D?refinements=p_n_g-101015887018111%3A204376014011&rnid=204376013011&xpid=VoDIOaqqr6QI_",
+          "url": "https://www.amazon.com/Nitecore-NU21-Lightweight-Rechargeable-Headlight/dp/B0C77J4L7D?crid=CYE6NBV1EWA&dib=eyJ2IjoiMSJ9.B2wVCAVDJxZw5U58vNnL4IflC-Bx9-dVDXVnUf4AwGrx4koKky-XrKkZYNNqw34EDpcTsWuzbpgpjGkz0qfeQk3c4DqxsLOO_yJSYc_BQf9pYc3aFEZlvxKVgYkNDkusGmwzhmrRcHc2ClkTmsIl_8WGAa0-8STjyRXWzMLEtqFZRVtx3Cg3QtD_TfuaepDuffmBvety-HvKBQT82sEElICDL9DAEdkmTRW_5AoumJxVVqBMUjHcfUQVHfD6YYUliyOYkMNBBAATLPXkoWP6ryQBQwYveiFV3FLQRNPkq3c.beVAGaFPk3-k0yaZ567Q2sRTWbJlrE6ic5aLacoclgk&dib_tag=se&keywords=ultralight%2Bcamping&qid=1797311069&refinements=p_n_g-101015887018111%3A204376014011&rnid=204376013011&sprefix=ultralightcamping%2Caps%2C260&sr=8-155&xpid=VoDIOaqqr6QI_&th=1&linkCode=ll2&tag=dragofire2164-20&linkId=9551004dfd9e0c5eadb204287508b643&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
+          "price": "",
+          "priceCheckedAt": "",
+          "availability": "check",
+          "affiliate": true,
+          "primary": true
+        }
+      ],
+      "sourceUrl": "https://www.amazon.com/Nitecore-NU21-Lightweight-Rechargeable-Headlight/dp/B0C77J4L7D?refinements=p_n_g-101015887018111%3A204376014011&rnid=204376013011&xpid=VoDIOaqqr6QI_",
+      "scrapedAt": "",
+      "image": "https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/71N9Qmm31UL._AC_SL1500_.jpg",
+      "imageAlt": "",
+      "active": true,
+      "featured": false,
+      "createdAt": "2026-12-15T05:08:45.092Z",
+      "updatedAt": "2026-12-15T05:10:31.368Z"
+    },
+    {
+      "id": "3c4d9e31-5f4e-4f05-a6ad-25fe94bdc2e6",
+      "name": "Helinox Chair Zero LT",
+      "department": "camp",
+      "category": "",
+      "model": "",
+      "brand": "",
+      "seller": "Amazon",
+      "description": "",
+      "checklist": "",
+      "tags": [],
+      "price": "$159.95",
+      "availability": "check",
+      "condition": "new",
+      "priceCheckedAt": "2026-12-13",
+      "shippingNote": "",
+      "url": "https://www.amazon.com/Helinox-Lightweight-Ultralight-Backpacking-Essential/dp/B0GG9QP7QK?crid=1TWY06S8TGDD2&dib=eyJ2IjoiMSJ9.VUImZLOn0eU2gLZ-nBM3YGa0Sx74ybSiPN1fMWpoCGPaOPiXHa5FfjUEUwIWQioO_0bmZCMmXlKNxjr6LEamxBjrasUcYFEY2l8hAK402bSWwQKJ46yMVlkpVzhJM6_UrSvEWI3OS0zYrqOPHrI33WsceX1Dgo81nKX-8XS2zsh7l9P_fprQ5hv9-jjvXI5Wa7EmwY3lO5WwopBms81_s97fGFZWF63w3PkYgaTjnYnF_5dXDmCH5Cj6O8kNqa7NGnqj7xEE7PzK2pgolCLeG0fekmtEhHXvSCTghEQ9RW0.2nnq_a2vAVGTL7DH3VP0ZctEr2Uivtt-4sK8udSG22Q&dib_tag=se&keywords=ultralight%2Bportable%2Bcamping%2Bchairs&qid=1797310343&refinements=p_n_g-1001427165111%3A15863143011&rnid=15863142011&sprefix=ultralight%2Bportable%2B%2Caps%2C276&sr=8-8&th=1&linkCode=ll2&tag=dragofire2164-20&linkId=ec84a5c0f50859f9d8e1308d36b2d7a7&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
+      "offers": [
+        {
+          "id": "349f9dc3-25c1-432e-b3dc-3066397abdb9",
+          "retailer": "Amazon",
+          "sourceUrl": "https://www.amazon.com/Helinox-Lightweight-Ultralight-Backpacking-Essential/dp/B0GG9QP7QK?refinements=p_n_g-1001427165111%3A15863143011&rnid=15863142011",
+          "url": "https://www.amazon.com/Helinox-Lightweight-Ultralight-Backpacking-Essential/dp/B0GG9QP7QK?crid=1TWY06S8TGDD2&dib=eyJ2IjoiMSJ9.VUImZLOn0eU2gLZ-nBM3YGa0Sx74ybSiPN1fMWpoCGPaOPiXHa5FfjUEUwIWQioO_0bmZCMmXlKNxjr6LEamxBjrasUcYFEY2l8hAK402bSWwQKJ46yMVlkpVzhJM6_UrSvEWI3OS0zYrqOPHrI33WsceX1Dgo81nKX-8XS2zsh7l9P_fprQ5hv9-jjvXI5Wa7EmwY3lO5WwopBms81_s97fGFZWF63w3PkYgaTjnYnF_5dXDmCH5Cj6O8kNqa7NGnqj7xEE7PzK2pgolCLeG0fekmtEhHXvSCTghEQ9RW0.2nnq_a2vAVGTL7DH3VP0ZctEr2Uivtt-4sK8udSG22Q&dib_tag=se&keywords=ultralight%2Bportable%2Bcamping%2Bchairs&qid=1797310343&refinements=p_n_g-1001427165111%3A15863143011&rnid=15863142011&sprefix=ultralight%2Bportable%2B%2Caps%2C276&sr=8-8&th=1&linkCode=ll2&tag=dragofire2164-20&linkId=ec84a5c0f50859f9d8e1308d36b2d7a7&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
+          "price": "",
+          "priceCheckedAt": "",
+          "availability": "check",
+          "affiliate": true,
+          "primary": true
+        }
+      ],
+      "sourceUrl": "https://www.amazon.com/Helinox-Lightweight-Ultralight-Backpacking-Essential/dp/B0GG9QP7QK?refinements=p_n_g-1001427165111%3A15863143011&rnid=15863142011",
+      "scrapedAt": "",
+      "image": "https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/81KO2n36jOL._AC_SL1500_.jpg",
+      "imageAlt": "",
+      "active": true,
+      "featured": false,
+      "createdAt": "2026-12-15T04:54:39.753Z",
+      "updatedAt": "2026-12-15T05:10:28.518Z"
+    },
     {
       "id": "44a2429e-aaf7-445f-91e6-0dc6306e9d93",
       "name": "Sawyer Products SP340 Mini Water Filtration System",
@@ -27,8 +144,8 @@
           "sourceUrl": "https://www.amazon.com/Sawyer-Products-SP340-Filtration-Cleaning/dp/B0DTJGSPRF",
           "url": "https://www.amazon.com/Sawyer-Products-SP340-Filtration-Cleaning/dp/B0DTJGSPRF?th=1&linkCode=ll2&tag=dragofire2164-20&linkId=3f3697061ef355e79499edee51485563&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
           "price": "",
-          "priceCheckedAt": "",
           "availability": "check",
+          "priceCheckedAt": "",
           "affiliate": true,
           "primary": true
         }
@@ -40,7 +157,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-14T11:14:22.810Z",
-      "updatedAt": "2026-12-14T13:06:36.344Z"
+      "updatedAt": "2026-12-15T04:45:53.147Z"
     },
     {
       "id": "5d0368e1-d046-4da1-9509-5abf720b52a7",
@@ -79,7 +196,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-14T02:08:50.529Z",
-      "updatedAt": "2026-12-14T10:49:31.278Z"
+      "updatedAt": "2026-12-15T04:45:53.148Z"
     },
     {
       "id": "0131e9ef-6f36-4bb6-b292-c0af5dcf06dd",
@@ -118,7 +235,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-14T02:06:11.386Z",
-      "updatedAt": "2026-12-14T10:49:31.279Z"
+      "updatedAt": "2026-12-15T04:45:53.148Z"
     },
     {
       "id": "14cf1330-40de-428f-8093-35394465ad32",
@@ -157,7 +274,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-14T01:47:13.411Z",
-      "updatedAt": "2026-12-14T10:49:31.279Z"
+      "updatedAt": "2026-12-15T04:45:53.148Z"
     },
     {
       "id": "5a326bc1-4c73-43bd-9c6b-45d72a589e59",
@@ -196,7 +313,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-14T01:22:30.388Z",
-      "updatedAt": "2026-12-14T10:49:31.279Z"
+      "updatedAt": "2026-12-15T04:45:53.148Z"
     },
     {
       "id": "04a20dbc-a5c3-4775-a6fa-21129734f8f8",
@@ -235,7 +352,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-14T01:20:24.861Z",
-      "updatedAt": "2026-12-14T10:49:31.279Z"
+      "updatedAt": "2026-12-15T04:45:53.149Z"
     },
     {
       "id": "20657b22-273b-4b80-a860-33cd716e15da",
@@ -274,7 +391,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-14T01:06:33.934Z",
-      "updatedAt": "2026-12-14T10:49:31.280Z"
+      "updatedAt": "2026-12-15T04:45:53.149Z"
     },
     {
       "id": "f274bb99-7ec1-4bf1-8a2d-160503149f66",
@@ -313,7 +430,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-14T00:52:37.938Z",
-      "updatedAt": "2026-12-14T10:49:31.280Z"
+      "updatedAt": "2026-12-15T04:45:53.149Z"
     },
     {
       "id": "786996ab-8cba-4d7e-b76a-c7d528a048a7",
@@ -352,7 +469,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-14T00:50:47.987Z",
-      "updatedAt": "2026-12-14T10:49:31.280Z"
+      "updatedAt": "2026-12-15T04:45:53.149Z"
     },
     {
       "id": "4d41feb8-aaed-40c4-b687-452fe1f55afd",
@@ -391,7 +508,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-14T00:38:22.993Z",
-      "updatedAt": "2026-12-14T10:49:31.280Z"
+      "updatedAt": "2026-12-15T04:45:53.150Z"
     },
     {
       "id": "e5217695-39ab-4962-8382-1d01596b6c01",
@@ -430,7 +547,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-14T00:29:25.513Z",
-      "updatedAt": "2026-12-14T10:49:31.281Z"
+      "updatedAt": "2026-12-15T04:45:53.151Z"
     },
     {
       "id": "8b242466-0907-4b9a-9b3b-18ce80b68ff6",
@@ -469,7 +586,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-13T23:10:03.918Z",
-      "updatedAt": "2026-12-14T10:49:31.281Z"
+      "updatedAt": "2026-12-15T04:45:53.152Z"
     },
     {
       "id": "6167a1c8-bd1f-4d3d-b002-e628aadea220",
@@ -508,7 +625,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-13T23:07:05.555Z",
-      "updatedAt": "2026-12-14T10:49:31.282Z"
+      "updatedAt": "2026-12-15T04:45:53.152Z"
     },
     {
       "id": "0c514f95-c4db-42d7-8a4e-9a041ef98e98",
@@ -547,7 +664,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-13T22:56:11.858Z",
-      "updatedAt": "2026-12-14T10:49:31.282Z"
+      "updatedAt": "2026-12-15T04:45:53.152Z"
     },
     {
       "id": "8250966e-847d-4cd4-ac39-7799639115e2",
@@ -586,7 +703,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-13T21:35:59.263Z",
-      "updatedAt": "2026-12-14T10:49:31.282Z"
+      "updatedAt": "2026-12-15T04:45:53.152Z"
     },
     {
       "id": "abb934a6-f6af-4f20-85a2-f3bbc7ca7bb4",
@@ -625,7 +742,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-10T02:47:55.415Z",
-      "updatedAt": "2026-12-14T10:49:31.282Z"
+      "updatedAt": "2026-12-15T04:45:53.152Z"
     },
     {
       "id": "dc13f8d3-40a9-4dea-ac4a-51bbd5477940",
@@ -664,7 +781,7 @@
       "active": true,
       "featured": false,
       "createdAt": "2026-12-10T02:40:31.753Z",
-      "updatedAt": "2026-12-14T10:49:31.282Z"
+      "updatedAt": "2026-12-15T04:45:53.152Z"
     }
   ]
 }
