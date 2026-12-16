@@ -1,8 +1,47 @@
 {
   "schemaVersion": 2,
   "site": "Trail & Terrain",
-  "exportedAt": "2026-12-15T05:13:54.613Z",
+  "exportedAt": "2026-12-16T00:36:36.231Z",
   "products": [
+    {
+      "id": "fdd42d2c-9819-41f6-a826-929796e70fdf",
+      "name": "KLYMIT STATIC V Sleeping Pad",
+      "department": "camp",
+      "category": "",
+      "model": "",
+      "brand": "",
+      "seller": "Amazon",
+      "description": "",
+      "checklist": "",
+      "tags": [],
+      "price": "$54.95",
+      "availability": "check",
+      "condition": "new",
+      "priceCheckedAt": "2026-12-13",
+      "shippingNote": "",
+      "url": "https://www.amazon.com/Klymit-Static-Lightweight-Sleeping-Navy/dp/B085D7WXT2?crid=XH8ZPQDBBYSC&dib=eyJ2IjoiMSJ9.lmZ5-KnTvNfdan204S700dZPlrHoKWU1E7e4fQvKJ-BQsVBIrxNq1ZTNTNthsmsoiOVtI32M_i33TwfTQ-LrXsMzPmpfqUz6ryhqMjMxkPQ.sacujiLLpi2ig5LW4q6bEHf5TTRwdHWdtNI6H6eIyf0&dib_tag=se&keywords=ultralight+camping&qid=1797311748&refinements=p_n_g-101015887018111%3A204376014011&rnid=204376013011&sprefix=%2Caps%2C262&sr=8-56&xpid=7SNvuOlMBLAgT&linkCode=ll2&tag=dragofire2164-20&linkId=39860c432b1fdc708577923cff1423b2&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
+      "offers": [
+        {
+          "id": "6416e3ef-ff01-45bd-b7fd-64a53edc078f",
+          "retailer": "Amazon",
+          "sourceUrl": "https://www.amazon.com/Klymit-Static-Lightweight-Sleeping-Navy/dp/B085D7WXT2?refinements=p_n_g-101015887018111%3A204376014011&rnid=204376013011&xpid=7SNvuOlMBLAgT",
+          "url": "https://www.amazon.com/Klymit-Static-Lightweight-Sleeping-Navy/dp/B085D7WXT2?crid=XH8ZPQDBBYSC&dib=eyJ2IjoiMSJ9.lmZ5-KnTvNfdan204S700dZPlrHoKWU1E7e4fQvKJ-BQsVBIrxNq1ZTNTNthsmsoiOVtI32M_i33TwfTQ-LrXsMzPmpfqUz6ryhqMjMxkPQ.sacujiLLpi2ig5LW4q6bEHf5TTRwdHWdtNI6H6eIyf0&dib_tag=se&keywords=ultralight+camping&qid=1797311748&refinements=p_n_g-101015887018111%3A204376014011&rnid=204376013011&sprefix=%2Caps%2C262&sr=8-56&xpid=7SNvuOlMBLAgT&linkCode=ll2&tag=dragofire2164-20&linkId=39860c432b1fdc708577923cff1423b2&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
+          "price": "",
+          "priceCheckedAt": "",
+          "availability": "check",
+          "affiliate": true,
+          "primary": true
+        }
+      ],
+      "sourceUrl": "https://www.amazon.com/Klymit-Static-Lightweight-Sleeping-Navy/dp/B085D7WXT2?refinements=p_n_g-101015887018111%3A204376014011&rnid=204376013011&xpid=7SNvuOlMBLAgT",
+      "scrapedAt": "",
+      "image": "https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/81-TJXA8qDL._AC_SL1500_.jpg",
+      "imageAlt": "",
+      "active": true,
+      "featured": false,
+      "createdAt": "2026-12-15T21:31:11.772Z",
+      "updatedAt": "2026-12-15T22:23:27.949Z"
+    },
     {
       "id": "dcf04104-ee86-489e-bf69-6c84a6b493e7",
       "name": "Helinox Table Zero LT",
