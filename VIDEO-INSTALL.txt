@@ -1,0 +1,17 @@
+TRAIL & TERRAIN — HOMEPAGE VIDEO UPDATE
+
+This ZIP is a patch for the Trail & Terrain site files previously provided.
+
+UPLOAD / INSTALL
+1. Unzip this package.
+2. Copy index.html into the root of your trail-terrain GitHub repository, replacing the existing index.html.
+3. Copy styles.css into the root, replacing the existing styles.css.
+4. Copy assets/hero-video.mp4 into the repository's assets folder.
+5. Commit and push the changes to GitHub Pages.
+
+The video appears beside the homepage headline on desktop and below it on smaller screens.
+It loops and attempts to autoplay with sound. Browsers commonly block autoplay audio; when blocked,
+the video automatically retries muted. The on-video Sound on / Sound off button lets visitors
+unmute or mute it at any time.
+
+Do not rename or move assets/hero-video.mp4 unless you also update its path in index.html.

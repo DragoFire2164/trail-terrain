@@ -89,3 +89,18 @@
 .catalog-note-warning{color:#946a36;font-weight:700}
 
 .catalog-actions{display:flex;flex-direction:column;gap:7px}.catalog-actions a.catalog-report-link{display:inline-flex;justify-content:flex-start;align-items:center;background:transparent;color:#657064;padding:3px 0;font-size:10px;font-weight:700;text-transform:none;letter-spacing:0;text-decoration:underline;text-decoration-color:#b7c0b2;text-underline-offset:3px}.catalog-actions a.catalog-report-link:hover{background:transparent;color:#244b38}
+
+
+/* Homepage hero video addition */
+.hero{background:linear-gradient(90deg,rgba(14,34,27,.98),rgba(14,34,27,.9));}
+.hero-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);align-items:center;gap:clamp(28px,4vw,58px);padding:52px 0 42px;}
+.hero-layout .hero-inner{min-width:0;padding:28px 0 0;}
+.hero-layout .hero h1{font-size:clamp(40px,5vw,65px);}
+.hero-layout .hero-proof{gap:18px;flex-wrap:wrap;margin-top:40px;}
+.hero-video-wrap{position:relative;min-width:0;overflow:hidden;border:1px solid rgba(217,196,155,.45);border-radius:5px;background:#0b1712;box-shadow:0 22px 55px rgba(0,0,0,.28);}
+.hero-video{display:block;width:100%;height:clamp(310px,36vw,480px);object-fit:cover;}
+.hero-video-sound{position:absolute;right:14px;bottom:14px;display:inline-flex;align-items:center;gap:9px;padding:10px 14px;border:1px solid rgba(255,255,255,.65);border-radius:3px;background:rgba(13,31,24,.88);color:#fff;font:700 10px/1.2 'DM Sans',sans-serif;letter-spacing:1px;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(5px);}
+.hero-video-sound:hover,.hero-video-sound:focus-visible{background:#d9c49b;color:#14291f;outline:2px solid #fff;outline-offset:2px;}
+.sound-icon{font-size:16px;line-height:1;}
+@media(max-width:850px){.hero-layout{grid-template-columns:1fr;gap:26px;padding:38px 0 30px}.hero-layout .hero-inner{padding:10px 0 0}.hero-video{height:clamp(240px,56vw,420px)}.hero-layout .hero-proof{margin-top:30px}}
+@media(max-width:650px){.hero{min-height:0}.hero-layout{padding:42px 0 28px}.hero-layout .hero-inner{padding:0}.hero-layout .hero h1{font-size:clamp(37px,10vw,48px)}.hero-video{height:240px}.hero-layout .hero-proof{margin-top:30px}}
