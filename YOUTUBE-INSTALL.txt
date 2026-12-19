@@ -1,0 +1,11 @@
+TRAIL & TERRAIN — YOUTUBE HERO VIDEO UPDATE
+
+This update embeds your unlisted YouTube video (ID: 3y7CCZYjZRk) instead of hosting an MP4.
+
+1. Unzip this file.
+2. In your GitHub repository, replace the existing root index.html and styles.css with these two files.
+3. Do NOT upload an MP4. No assets folder or video file is needed for this embed.
+4. Commit the changes and wait for GitHub Pages to publish.
+5. Open the site and hard-refresh with Ctrl+F5.
+
+Autoplay starts muted because browsers generally block autoplay with sound. The Sound off button turns audio on after a visitor clicks it. YouTube may still show limited platform UI depending on browser/device.

@@ -104,3 +104,7 @@
 .sound-icon{font-size:16px;line-height:1;}
 @media(max-width:850px){.hero-layout{grid-template-columns:1fr;gap:26px;padding:38px 0 30px}.hero-layout .hero-inner{padding:10px 0 0}.hero-video{height:clamp(240px,56vw,420px)}.hero-layout .hero-proof{margin-top:30px}}
 @media(max-width:650px){.hero{min-height:0}.hero-layout{padding:42px 0 28px}.hero-layout .hero-inner{padding:0}.hero-layout .hero h1{font-size:clamp(37px,10vw,48px)}.hero-video{height:240px}.hero-layout .hero-proof{margin-top:30px}}
+
+/* YouTube hero embed */
+.youtube-hero-video{border:0;aspect-ratio:16/9;height:auto;min-height:310px;}
+@media(max-width:850px){.youtube-hero-video{min-height:0;height:auto;aspect-ratio:16/9}}
