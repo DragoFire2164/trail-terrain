@@ -7,12 +7,15 @@
   const count = document.querySelector('#result-count');
   const sortControl = document.querySelector('#gear-sort');
   const availabilityControl = document.querySelector('#availability-filter');
+  const categoryControl = document.querySelector('#product-category-filter');
   const empty = document.querySelector('#no-results');
   const DEPARTMENTS = { camp: 'Camping & Backpacking', field: 'Hunting & Field', range: 'Shooting Sports Accessories', ready: 'Survival & Preparedness' };
   const AVAILABILITY = { check: 'Check seller for current availability', 'in-stock': 'Marked in stock · verify with seller', 'out-of-stock': 'Marked out of stock', preorder: 'Pre-order · verify with seller', discontinued: 'Discontinued' };
   const CONDITION = { new: 'New', used: 'Used', refurbished: 'Refurbished', unspecified: 'Condition not specified' };
   let products = [];
-  let category = new URLSearchParams(location.search).get('category') || 'all';
+  const pageParams = new URLSearchParams(location.search);
+  let category = pageParams.get('category') || 'all';
+  let productCategory = pageParams.get('product-category') || 'all';
   let loadError = '';
   if (!['all', ...Object.keys(DEPARTMENTS)].includes(category)) category = 'all';
 
@@ -170,7 +173,7 @@
     const availability = availabilityControl?.value || 'all';
     const shown = products.filter((product) => {
       const searchable = [product.name, product.category, product.description, product.brand, product.seller, product.model, product.checklist, product.price, ...product.tags, ...(product.offers || []).map((offer) => offer.retailer), DEPARTMENTS[product.department]].join(' ').toLowerCase();
-      return (category === 'all' || product.department === category) && (availability === 'all' || product.availability === availability) && (!query || searchable.includes(query));
+      return (category === 'all' || product.department === category) && (productCategory === 'all' || product.category === productCategory) && (availability === 'all' || product.availability === availability) && (!query || searchable.includes(query));
     });
     const sort = sortControl?.value || 'featured';
     shown.sort((a, b) => {
@@ -204,7 +207,7 @@
         wrapper.append(make('span', 'eyebrow', 'YOUR PRODUCT CATALOG'), make('h2', '', 'Your catalog is ready for your products.'), make('p', '', 'The owner has not added any public products yet. Please check back later.'));
       } else {
         wrapper.append(make('span', 'eyebrow', 'NO MATCHES'), make('h2', '', 'No products match those filters.'), make('p', '', 'Try a different search, department or availability filter.'));
-        const clear = make('button', 'button', 'Clear filters'); clear.type = 'button'; clear.addEventListener('click', () => { if (search) search.value = ''; if (availabilityControl) availabilityControl.value = 'all'; category = 'all'; if (sortControl) sortControl.value = 'featured'; const url = new URL(location.href); url.searchParams.delete('category'); history.replaceState({}, '', url); render(); }); wrapper.append(clear);
+        const clear = make('button', 'button', 'Clear filters'); clear.type = 'button'; clear.addEventListener('click', () => { if (search) search.value = ''; if (availabilityControl) availabilityControl.value = 'all'; category = 'all'; if (sortControl) sortControl.value = 'featured'; productCategory = 'all'; if (categoryControl) categoryControl.value = 'all'; const url = new URL(location.href); url.searchParams.delete('category'); url.searchParams.delete('product-category'); history.replaceState({}, '', url); render(); }); wrapper.append(clear);
       }
       empty.append(wrapper);
     }
@@ -218,9 +221,17 @@
   search?.addEventListener('input', render);
   sortControl?.addEventListener('change', render);
   availabilityControl?.addEventListener('change', render);
+  categoryControl?.addEventListener('change', () => {
+    productCategory = categoryControl.value || 'all';
+    const url = new URL(location.href);
+    if (productCategory === 'all') url.searchParams.delete('product-category');
+    else url.searchParams.set('product-category', productCategory);
+    history.replaceState({}, '', url);
+    render();
+  });
   // Resolve the catalog relative to this page (works on GitHub Pages project paths too).
   const catalogURL = new URL('products.json', window.location.href);
-  catalogURL.searchParams.set('v', '20261213-products-fix');
+  catalogURL.searchParams.set('v', '20261220-categories');
   fetch(catalogURL.href, { cache: 'no-store' })
     .then((response) => {
       if (!response.ok) throw new Error(`products.json returned HTTP ${response.status}.`);
@@ -230,6 +241,14 @@
       const rawList = Array.isArray(data) ? data : data?.products;
       if (!Array.isArray(rawList)) throw new Error('The catalog file is not a JSON array or an object containing a products array.');
       products = normalize(data);
+      if (categoryControl) {
+        const names = [...new Set(products.map((product) => product.category).filter(Boolean))]
+          .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+        categoryControl.replaceChildren(new Option('All categories', 'all'));
+        names.forEach((name) => categoryControl.add(new Option(name, name)));
+        if (!names.includes(productCategory)) productCategory = 'all';
+        categoryControl.value = productCategory;
+      }
       if (rawList.length > 0 && products.length === 0) {
         loadError = `Found ${rawList.length} product record(s), but none passed the display checks. Each product needs a name, a supported department (camp, field, range or ready), and a valid HTTPS retailer link.`;
       } else if (rawList.length > products.length) {
