@@ -53,13 +53,12 @@ The repository includes a GitHub Actions workflow that requests fresh product-im
 
 1. Confirm your Associates account is enrolled in the US marketplace and has access to the Amazon Creators API.
 2. In this repository, open **Settings → Secrets and variables → Actions → New repository secret**.
-3. Add these three secrets:
+3. Add these two repository secrets:
    - `AMAZON_CREATORS_CLIENT_ID` — your Creators API credential ID.
    - `AMAZON_CREATORS_CLIENT_SECRET` — your Creators API credential secret.
-   - `AMAZON_ASSOCIATES_TAG` — your US tracking ID, currently `dragofire2164-20`.
 4. Under **Settings → Secrets and variables → Actions → Variables**, optionally add `AMAZON_CREATORS_CREDENTIAL_VERSION` with the credential version shown in Associates Central. For North America credentials this is normally `3.1`; the workflow defaults to `3.1`.
 5. Open **Actions → Refresh Amazon product images → Run workflow** for the first refresh.
 
-The client ID and secret are used only by the server-side GitHub Actions runner. Do not put them in HTML, JavaScript, `products.json`, or any public repository file. The script asks Amazon for batches of up to ten ASINs and clears an image link when Amazon no longer returns an image for that item. The store falls back to its local department placeholder in that case.
+The Partner Tag is already set to `dragofire2164-20` in the script. The client ID and secret are used only by the server-side GitHub Actions runner. Do not put them in HTML, JavaScript, `products.json`, or any public repository file. The script asks Amazon for batches of up to ten ASINs and clears an image link when Amazon no longer returns an image for that item. The store falls back to its local department placeholder in that case.
 
 **Important:** GitHub Actions cannot successfully refresh until the three repository secrets are added and the Creators API account is approved. The workflow uses Amazon's official API only; it does not scrape Amazon product pages or use another image source.
