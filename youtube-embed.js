@@ -12,6 +12,8 @@
   let player = null;
   let soundOn = false;
   let playerReady = false;
+  button.disabled = true;
+  button.setAttribute('aria-disabled', 'true');
 
   function paintButton() {
     button.setAttribute('aria-pressed', String(soundOn));
@@ -22,6 +24,8 @@
 
   function handlePlayerReady(event) {
     playerReady = true;
+    button.disabled = false;
+    button.setAttribute('aria-disabled', 'false');
     event.target.mute();
     event.target.playVideo();
   }
@@ -41,6 +45,10 @@
         },
         onError(event) {
           console.warn('Trail & Terrain hero video could not be played. YouTube error:', event.data);
+          button.disabled = true;
+          button.setAttribute('aria-disabled', 'true');
+          if (label) label.textContent = 'Video unavailable';
+          button.setAttribute('aria-label', 'Video unavailable');
         }
       }
     });
@@ -65,8 +73,11 @@
   // Preserve any other page callback, but initialize this player only once.
   const previousReadyCallback = window.onYouTubeIframeAPIReady;
   window.onYouTubeIframeAPIReady = function () {
-    if (typeof previousReadyCallback === 'function') previousReadyCallback();
-    initPlayer();
+    try {
+      if (typeof previousReadyCallback === 'function') previousReadyCallback();
+    } finally {
+      initPlayer();
+    }
   };
 
   if (window.YT && typeof window.YT.Player === 'function') {
