@@ -1200,7 +1200,7 @@
     if (quoted) throw new Error('CSV has an unmatched quotation mark.');
     if (value.length || row.length) { row.push(value.replace(/\r$/, '')); rows.push(row); }
     if (!rows.length) return [];
-    const headerAliases = { pricecheckedat: 'priceCheckedAt', price_checked_at: 'priceCheckedAt', shippingnote: 'shippingNote', shipping_note: 'shippingNote', imagealt: 'imageAlt', image_alt: 'imageAlt', createdat: 'createdAt', updatedat: 'updatedAt', lastcatalogaudit: 'lastCatalogAudit', offers_json: 'offers', affiliatelinks: 'offers', affiliate_links: 'offers' };
+    const headerAliases = { pricecheckedat: 'priceCheckedAt', price_checked_at: 'priceCheckedAt', shippingnote: 'shippingNote', shipping_note: 'shippingNote', imagealt: 'imageAlt', image_alt: 'imageAlt', createdat: 'createdAt', updatedat: 'updatedAt', productresearch: 'productResearch', lastcatalogaudit: 'lastCatalogAudit', offers_json: 'offers', affiliatelinks: 'offers', affiliate_links: 'offers' };
     const headers = rows.shift().map((header) => {
       const lower = header.trim().toLowerCase();
       return headerAliases[lower] || lower;
