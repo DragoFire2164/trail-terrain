@@ -1,5 +1,16 @@
 # Change log
 
+## December 20, 2026 — resource library, homepage rotation and validation
+
+- Expanded the public Resource Library from one entry to 11 references, adding Arizona Game & Fish, National Park Service, National Weather Service, Arizona interagency fire restrictions, USGS, BLM, FEMA/Ready.gov and Leave No Trace sources.
+- Corrected two tracked Amazon offers that were not marked as affiliate links, so their public links receive the affiliate disclosure and sponsored/nofollow attributes.
+- Fixed the Gear Index result count so pre-filtered links keep showing the filtered count after catalog load.
+- Improved homepage and Gear Index image fallback alt text so local department illustrations are not described as exact product photographs.
+- Fixed social-preview references that pointed to a nonexistent PNG instead of the existing SVG, added missing social metadata to Field Notes and Resource Library, and refreshed cached CSS/JavaScript versions.
+- Updated the web manifest theme color and owner documentation for the current 103-record catalog, 102 active products and 11 resource entries.
+- Removed the canceled scheduled Amazon image refresh workflow and script. Product images remain empty until permitted product images are available; local department illustrations are used as placeholders.
+- Added `scripts/validate-site.mjs` and a GitHub Actions workflow to validate HTML/CSS paths, JavaScript syntax, catalog JSON, HTTPS destinations, affiliate flags, the sitemap and web manifest. The first run passed.
+
 ## December 20, 2026 — catalog, assets and code cleanup
 
 - Categorized all 103 product records and added product-family search tags, brand/model metadata where identifiable, accessible image alt text and neutral category-level descriptions where descriptions were missing.
