@@ -1,6 +1,27 @@
 {
   "schemaVersion": 1,
   "site": "Trail & Terrain",
-  "exportedAt": "",
-  "resources": []
+  "exportedAt": "2026-12-20T04:08:12.343Z",
+  "resources": [
+    {
+      "id": "3857e0bd-b337-4b4a-8c2b-dadfe2d0ac1b",
+      "title": "DIY MREs.....a Tutorial...",
+      "url": "https://www.instructables.com/DIY-MREsa-tutorial/",
+      "sourceName": "Instructables",
+      "summary": "DIY MREs.....a Tutorial...: I’m gonna be showing you a way to store meals at a fraction of the cost of commercial or even surplus MRE cost.... Your average MRE will run you between 5 and 8 bucks....My MREs cost under 3 dollars each, and are customized to my taste.…",
+      "description": "DIY MREs.....a Tutorial...: I’m gonna be showing you a way to store meals at a fraction of the cost of commercial or even surplus MRE cost.... Your average MRE will run you between 5 and 8 bucks....My MREs cost under 3 dollars each, and are customized to my taste.…",
+      "image": "https://content.instructables.com/FPA/ZAYU/FRK45FAD/FPAZAYUFRK45FAD.jpg?auto=webp&frame=1",
+      "imageAlt": "DIY MREs.....a Tutorial...",
+      "sourceIcon": "",
+      "category": "camping",
+      "type": "Official guide",
+      "tags": [],
+      "author": "Instructables",
+      "publishedAt": "2017-11-08T00:00:00.000Z",
+      "affiliate": false,
+      "active": true,
+      "createdAt": "2026-12-20T04:07:59.390Z",
+      "updatedAt": "2026-12-20T04:07:59.390Z"
+    }
+  ]
 }
