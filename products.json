@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "site": "Trail & Terrain",
-  "exportedAt": "2026-12-20T09:37:30.315Z",
+  "exportedAt": "2026-12-20T09:39:13.129Z",
   "products": [
     {
       "id": "9ee579e5-b183-451b-8e10-e236134af613",
@@ -1639,14 +1639,14 @@
       "id": "902185b4-655b-4986-ae98-0f9f06e2b648",
       "name": "Stealth Cam SD Card Reader",
       "department": "field",
-      "category": "Camera Storage & Memory",
+      "category": "Trail Camera Accessories",
       "model": "",
       "brand": "Stealth Cam",
       "seller": "Amazon",
       "description": "Removable memory for compatible cameras and trail-camera equipment. Verify the exact card format, capacity, speed class, and device compatibility.",
       "checklist": "",
       "tags": [
-        "camera storage & memory",
+        "trail camera accessories",
         "hunting",
         "field gear",
         "wildlife",
@@ -4954,7 +4954,7 @@
       "department": "ready",
       "category": "Water Purification",
       "model": "",
-      "brand": "",
+      "brand": "Potable Aqua",
       "seller": "Amazon",
       "description": "Water-treatment product for emergency and outdoor water preparation. Follow the label for dosage, contact time, water clarity, and use limitations.",
       "checklist": "",
@@ -4963,6 +4963,7 @@
         "preparedness",
         "emergency gear",
         "outdoor safety",
+        "potable aqua",
         "potable",
         "aqua",
         "water",
@@ -5010,7 +5011,7 @@
       "department": "range",
       "category": "Range Organization",
       "model": "",
-      "brand": "",
+      "brand": "PETAC Gear",
       "seller": "Amazon",
       "description": "Utility pouch for carrying and organizing range accessories. Confirm dimensions, closure, attachment system, and material.",
       "checklist": "",
@@ -5019,14 +5020,14 @@
         "range safety",
         "shooting accessories",
         "protective gear",
+        "petac gear",
         "petac",
         "gear",
         "mag",
         "net",
         "multi",
         "use",
-        "molle",
-        "dump"
+        "molle"
       ],
       "price": "$18.95",
       "availability": "check",
@@ -5686,15 +5687,15 @@
       "scrapedAt": "2026-12-13T21:35:36.493Z",
       "image": "https://m.media-amazon.com/images/I/71kV1ggiTuL._AC_SL1200_.jpg",
       "imageAlt": "Real Avid Gun Boss Pro Universal – 12 Ga., 20 Ga., .45, .40, .357, .38, 9MM, .30, .280, .270, 7MM, .243, .22 ca. univers",
-      "active": true,
+      "active": false,
       "featured": false,
       "createdAt": "2026-12-13T21:35:59.263Z",
       "updatedAt": "2026-12-19T22:27:37.119Z",
       "productResearch": {
         "checkedAt": "2026-12-20",
-        "status": "manual-listing-check-needed",
+        "status": "link-invalid-hidden",
         "sourceUrl": "",
-        "note": "The product name and intended category were reviewed, but the exact seller page could not be independently verified in this pass. Confirm the exact item, variant, and seller URL before adding claims or ratings. Pay particular attention to the item title/ASIN match before publishing. The saved customer URL uses link.amazon/B0dKkeQ2r rather than a standard amazon.com product URL; test the redirect and replace with the canonical Amazon item link if necessary."
+        "note": "Temporarily hidden because the saved customer link uses link.amazon/B0dKkeQ2r, not a standard Amazon product URL, and the supplied identifier appears incomplete. Restore only after confirming the exact item and canonical link."
       },
       "lastCatalogAudit": "2026-12-20"
     },
