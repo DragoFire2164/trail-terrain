@@ -1,19 +1,19 @@
 # Trail & Terrain — static outdoor product directory
 
-A GitHub Pages website where the owner adds the exact product listings they choose. The catalog ships empty. There are no sample products, sponsor blocks, paid placements or preselected affiliate links. The owner can add exact products and multiple retailer or affiliate URLs for each item.
+A GitHub Pages outdoor product directory with 103 product records across camping/backpacking, hunting/field, shooting-sports accessories and preparedness. At the December 20, 2026 catalog audit, 102 listings are active and one is temporarily hidden until its broken customer URL is corrected. The site has no sponsor placements or paid placements; listings and affiliate links are owner-managed.
 
 ## Start here
 - `QUICKSTART.md` — upload the site, configure GitHub Pages and manage products.
 
 ## Public pages
 - `index.html` — storefront homepage and selected products
-- `shop.html` — searchable, filterable gear index
+- `shop.html` — searchable gear index with department and product-category filters
 - `guides.html` — outdoor field notes
 - `about.html` — how the directory works
 - `help.html` — support questions and complaint/report builder; product cards can prefill a report with the exact item
 - `privacy.html`, `terms.html`, `disclosure.html` — site policies and link transparency
 - `404.html` — custom not-found page
-- `assets/social-card.png` — social sharing preview image
+- `assets/social-card.svg` — social sharing preview image; `assets/` also contains the logo, favicon, hero and department fallback artwork
 
 ## Owner tools
 - `manage.html` — product manager (local browser draft; no login and not a secure admin panel)
@@ -35,6 +35,9 @@ The product manager has no login and cannot write to GitHub automatically. Use i
 This is not checkout software. Customers leave Trail & Terrain to view/buy from the seller. Trail & Terrain does not collect payments, calculate taxes, handle inventory, fulfill orders, manage cancellations or issue refunds. Product links must go to the exact item page and use HTTPS.
 
 Availability and price are manually entered labels or values imported from publicly available page metadata at import time. They are not live inventory or price feeds. The link importer uses Microlink's public free metadata endpoint, currently advertised at up to 25 requests per day. Quotas and API behavior can change. The package does not place private API keys in public front-end code. If you need an authenticated plan or higher quota, put credentials behind a private server-side proxy rather than adding them to GitHub Pages JavaScript. Some sites block automated extraction or hide fields; do not bypass a block. Import is a convenience, not a guarantee of complete or correct data. Add a price/availability check date and ask visitors to confirm details with each seller. Use only images and text you own or have permission to publish. A product can have up to 12 `offers`, each containing `retailer`, optional original-page `sourceUrl`, customer-facing `url`, optional `price`, `priceCheckedAt`, `affiliate`, `primary` and `availability` fields. The top-level `url` remains a backwards-compatible primary link.
+
+## Catalog research status
+The live `products.json` has categories and search tags for every record. The December 20, 2026 product audit recorded manufacturer reference links for 29 entries; 73 still require manual exact-item/seller matching; one malformed Amazon destination is hidden. A manufacturer page can confirm a product family, but it does not prove the current Amazon offer is the same model, bundle or variant. See `PRODUCT-AUDIT-2026-12-20.md` for the full item-by-item status. Prices and stock are not live feeds.
 
 ## Help & complaints
 `help.html` creates a complaint report in the visitor's browser. The owner can set a public inbox in `support-config.js`. The visitor must review and send the email; the site does not transmit or store reports automatically. For real order, payment, warranty or return issues, the customer must contact the seller that accepted their payment.
