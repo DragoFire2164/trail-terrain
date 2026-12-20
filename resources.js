@@ -87,7 +87,17 @@
     if (!response.ok) throw new Error(`Resource file returned HTTP ${response.status}`); return response.json();
   }).then(data => {
     if (!Array.isArray(data.resources)) throw new Error('resources.json does not contain a resources array');
-    resources = data.resources.filter(item => item && item.active !== false && text(item.title) && safeUrl(item.url)); render();
+    resources = data.resources.filter(item => item && item.active !== false && text(item.title) && safeUrl(item.url));
+    // Hide topic buttons that currently have no published resources.
+    // The button reappears automatically as soon as a resource is added for that category.
+    filters.forEach(button => {
+      const category = button.dataset.resourceFilter || 'all';
+      button.hidden = category !== 'all' && !resources.some(item => item.category === category);
+    });
+    if (activeFilter !== 'all' && !resources.some(item => item.category === activeFilter)) activeFilter = 'all';
+    const selectedButton = filters.find(button => (button.dataset.resourceFilter || 'all') === activeFilter);
+    filters.forEach(button => button.setAttribute('aria-pressed', String(button === selectedButton)));
+    render();
   }).catch(error => {
     resources = []; render();
     if (empty) { empty.hidden = false; const p = empty.querySelector('[data-resource-empty-message]'); if (p) p.textContent = `The resource directory could not load its data file (${error.message}). Check that resources.json is in the repository root.`; }
