@@ -26,9 +26,19 @@
   function card(product) {
     const item = node('article', 'catalog-card catalog-card-enhanced');
     const imageWrap = node('div', 'catalog-image');
-    const img = node('img'); img.loading = 'lazy'; img.decoding = 'async'; img.alt = product.imageAlt || product.name;
-    img.src = safeImage(product.image) || `assets/catalog-${product.department}.svg`;
-    img.addEventListener('error', () => { img.onerror = null; img.src = `assets/catalog-${product.department}.svg`; }, { once: true });
+    const img = node('img');
+    const fallbackImage = `assets/catalog-${product.department}.svg`;
+    const productImage = safeImage(product.image);
+    img.loading = 'lazy'; img.decoding = 'async';
+    img.alt = productImage
+      ? (product.imageAlt || product.name)
+      : `${DEPARTMENTS[product.department]} category illustration; product photo not supplied for ${product.name}.`;
+    img.src = productImage || fallbackImage;
+    img.addEventListener('error', () => {
+      img.onerror = null;
+      img.src = fallbackImage;
+      img.alt = `${DEPARTMENTS[product.department]} category illustration; product photo unavailable.`;
+    }, { once: true });
     imageWrap.append(img, node('span', 'catalog-type', product.featured ? 'Featured gear' : 'Selected product'));
     const body = node('div', 'catalog-body');
     const meta = node('div', 'catalog-meta'); meta.append(node('span', '', DEPARTMENTS[product.department]), node('span', '', product.category || 'Gear'));
