@@ -1,14 +1,9 @@
-TRAIL & TERRAIN — HOMEPAGE VIDEO UPDATE
+TRAIL & TERRAIN — HOMEPAGE VIDEO NOTE
 
-This version does NOT require an assets folder for the video.
+The homepage uses the YouTube embed in index.html and the single player controller in youtube-embed.js.
 
-Upload these three files to the same top-level/root folder of your GitHub Pages repository:
-- index.html (replace the existing file)
-- styles.css (replace the existing file)
-- hero-video.mp4 (new file; keep it beside index.html)
+There is no local MP4 file in the current site. The previously committed hero-video.mp4 was only a two-byte placeholder and has been removed. Do not upload that placeholder again.
 
-Then commit the changes and allow GitHub Pages to publish.
+The hero background still uses assets/hero.svg. The rest of assets/ contains the logo, favicon, department placeholder artwork and social preview.
 
-The video is set to loop and play inline. Browsers may block autoplay with sound, so the page attempts sound first and falls back to muted autoplay with an on-video sound button.
-
-Do not put hero-video.mp4 inside another folder. It must sit beside index.html.
+Autoplay starts muted. The visitor can enable audio with the Sound off button after the YouTube player reports that it is ready. Browser autoplay rules, network conditions and YouTube's own anti-bot checks are outside the site's control. The site does not attempt to bypass those checks.
