@@ -62,7 +62,7 @@ The live catalog is the root-level `products.json` file. The manager exports a v
 }
 ```
 
-The example is a schema illustration only; `products.json` starts empty and no example product is preloaded. Imported text, images, ratings, price and availability must be checked against the seller/manufacturer page before publishing.
+The example is a schema illustration only. The live catalog currently contains 103 product records (102 active; one hidden pending a corrected URL). Imported text, images, ratings, price and availability must be checked against the seller/manufacturer page before publishing. A `productResearch` record is an internal audit note, not an independent product test or review.
 
 ## Fields
 
@@ -91,6 +91,8 @@ The example is a schema illustration only; `products.json` starts empty and no e
 | `active` | `true` to show; `false` for a hidden draft |
 | `featured` | `true` to include in homepage featured area |
 | `createdAt`, `updatedAt` | ISO timestamps maintained by the manager |
+| `productResearch` | Internal audit metadata: `checkedAt`, `status`, `sourceUrl` and a note describing whether a manufacturer reference was found or exact seller matching remains open |
+| `lastCatalogAudit` | Date the item was last included in the catalog classification/research audit (`YYYY-MM-DD`) |
 
 ## Departments
 - `camp`: Camping & Backpacking
@@ -100,6 +102,13 @@ The example is a schema illustration only; `products.json` starts empty and no e
 
 ## Image handling
 Photos uploaded in the manager are resized to a maximum 900-pixel dimension and compressed to WebP/JPEG. Each embedded image is limited to about 480 KB and the JSON export is limited to 15 MB. Use HTTPS image URLs for larger catalogs. CSV export omits embedded photo data; blank/missing Active fields import as drafts. JSON is the full backup.
+
+## Product research status
+- `manufacturer-reference-found`: an official manufacturer/family reference was located; the exact marketplace offer and variant still need to be checked.
+- `manual-listing-check-needed`: the exact seller page/ASIN was not independently confirmed during the automated pass.
+- `link-invalid-hidden`: a customer-facing URL needs repair before the listing is made active again.
+
+These fields are audit notes only. They do not imply product testing, verified reviews or live inventory.
 
 ## Important
 Availability/price are manual notes, not live feeds. Active listings need at least one valid HTTPS retailer/product URL in `offers` (or the legacy top-level `url`). The site is a product directory only; it has no checkout, stock sync or fulfillment. Use photos/text you own or are licensed to publish. No firearms, ammunition or weapon components are listed.
