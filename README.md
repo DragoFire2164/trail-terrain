@@ -9,6 +9,7 @@ A GitHub Pages outdoor product directory with 103 product records across camping
 - `index.html` — storefront homepage and selected products
 - `shop.html` — searchable gear index with department and product-category filters
 - `guides.html` — outdoor field notes
+- `resources.html` — public reference library with official Arizona and federal sources
 - `about.html` — how the directory works
 - `help.html` — support questions and complaint/report builder; product cards can prefill a report with the exact item
 - `privacy.html`, `terms.html`, `disclosure.html` — site policies and link transparency
@@ -17,11 +18,12 @@ A GitHub Pages outdoor product directory with 103 product records across camping
 
 ## Owner tools
 - `manage.html` — product manager (local browser draft; no login and not a secure admin panel)
+- `resources-manager.html` — resource library editor (local browser draft; export `resources.json` to publish)
 - `launch-plan.html` — publishing and operating notes (not indexed)
 
 ## Product workflow
 1. Open `manage.html` on your live site.
-2. Add products by pasting a product page URL into the Link-first import panel. The manager uses Microlink's metadata API to attempt to retrieve page title, description, image, publisher and any Product JSON-LD exposed by the page. You can also enter everything manually.
+2. Add products by pasting a product page URL into the Link-first import panel. For supported non-Amazon pages, the manager attempts to read public page metadata and Product JSON-LD. Amazon links are saved as customer-facing links; Amazon product text, prices and images are not copied by this page importer. Use manually entered permitted details or an approved Amazon data source if eligible.
 3. Add multiple retailer/source links to the same product. Paste the exact customer-facing affiliate/tracking URL for each retailer, name the retailer, enter its price if verified, and mark affiliate links so the public card labels them and uses sponsored/nofollow link attributes.
 4. Review every imported field before saving. Scraping does not grant rights to reuse photos or descriptions. Retailers may block extraction, omit fields or expose incomplete/outdated information; use permitted affiliate feeds/content and verify every listing manually.
 5. Save. The working draft is stored in IndexedDB in the browser/device used by the manager.
@@ -48,3 +50,9 @@ Camping, backpacking, hunting/field equipment, shooting-sports accessories and p
 ## Product imagery
 
 Product cards use locally stored department illustrations whenever an item photo is not available. These are category placeholders, not photographs of the exact item. Amazon product imagery is not copied into the public catalog through page scraping; use only product content and images permitted by the current Associates program or an approved feed/API.
+
+## Resource library
+The public Resource Library contains 11 references on Arizona hunting rules, wildlife viewing, desert hiking, weather hazards, fire restrictions, topographic maps, public-land camping, emergency kits and low-impact outdoor practices. Use `resources-manager.html` to add a reference, export `resources.json`, and commit it to the repository root. Write original summaries and use only images/text that may be republished.
+
+## Automated validation
+GitHub Actions runs `scripts/validate-site.mjs` on pushes and pull requests to `main`. It checks local page and asset references, JavaScript syntax, product and resource JSON structure, IDs, categories, HTTPS destinations, affiliate flags, the web manifest and sitemap paths. A pass does not replace live deployment or retailer-page checks.
