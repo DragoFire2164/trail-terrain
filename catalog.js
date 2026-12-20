@@ -98,9 +98,18 @@
     const card = make('article', 'catalog-card catalog-card-enhanced');
     const imageWrap = make('div', 'catalog-image');
     const image = make('img');
-    image.loading = 'lazy'; image.decoding = 'async'; image.alt = product.imageAlt || product.name;
-    image.src = product.image || `assets/catalog-${product.department}.svg`;
-    image.addEventListener('error', () => { image.onerror = null; image.src = `assets/catalog-${product.department}.svg`; }, { once: true });
+    const fallbackImage = `assets/catalog-${product.department}.svg`;
+    const hasProductImage = Boolean(product.image);
+    image.loading = 'lazy'; image.decoding = 'async';
+    image.alt = hasProductImage
+      ? (product.imageAlt || product.name)
+      : `${DEPARTMENTS[product.department]} category illustration; product photo not supplied for ${product.name}.`;
+    image.src = hasProductImage ? product.image : fallbackImage;
+    image.addEventListener('error', () => {
+      image.onerror = null;
+      image.src = fallbackImage;
+      image.alt = `${DEPARTMENTS[product.department]} category illustration; product photo unavailable.`;
+    }, { once: true });
     const featured = make('span', 'catalog-type', product.featured ? 'Featured gear' : DEPARTMENTS[product.department]);
     imageWrap.append(image, featured);
     const body = make('div', 'catalog-body');
@@ -255,7 +264,6 @@
         console.warn(`Trail & Terrain: ${rawList.length - products.length} product record(s) were skipped because a required field was missing or invalid.`);
       }
       render();
-      if (count && products.length) count.textContent = `${products.length} ${products.length === 1 ? 'product' : 'products'} loaded`;
     })
     .catch((error) => {
       loadError = `${error.message} Check that products.json is in the repository root beside shop.html.`;
