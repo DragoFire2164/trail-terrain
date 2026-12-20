@@ -1,42 +1,44 @@
 # Publish Trail & Terrain to GitHub Pages
 
-## Preserve your working support address first
+## Normal updates
 
-Download the existing configured file before replacing the repository:
+The site is published from the repository root on branch `main`. Changes committed to `main` are picked up by GitHub Pages automatically.
+
+For ordinary product or resource updates:
+1. Make the changes in the relevant source file or JSON data file.
+2. Commit the updates to `main`.
+3. Check the GitHub Actions **Validate Trail & Terrain** run.
+4. Open the live page and hard-refresh with Ctrl+Shift+R if an older cached version appears.
+
+## Full replacement only
+
+Before a complete file replacement, preserve the existing configured support address:
+
 https://raw.githubusercontent.com/DragoFire2164/trail-terrain/main/support-config.js
 
-Use that file to replace the ZIP's `support-config.js` after extracting. This
-keeps the support email that is already on your live site.
+1. Save the live `support-config.js` file.
+2. Upload the replacement site files to the repository root. Do not upload an enclosing folder.
+3. Restore the saved `support-config.js` in the root.
+4. Commit to branch `main`.
+5. In Settings → Pages, confirm the source is **Deploy from a branch**, branch `main`, folder `/ (root)`.
 
-## Full clean replacement
-
-1. Download and extract the complete ZIP.
-2. Restore the saved `support-config.js` into the extracted root.
-3. Open https://github.com/DragoFire2164/trail-terrain
-4. Delete the old files and folders from the repository root (or upload the
-   new files as replacements if you are not doing a clean reset).
-5. Upload every file and folder from the extracted package. Do not upload the
-   outer ZIP or an enclosing folder. `index.html`, `products.json`, and all
-   root HTML files must be at repository root.
-6. Commit to branch `main`.
-7. Open repository Settings → Pages. Set source to **Deploy from a branch**,
-   branch `main`, folder `/ (root)`.
-8. Wait for the Pages workflow to finish. Then hard-refresh with Ctrl+Shift+R.
+Do not delete and replace the repository for normal updates.
 
 ## Verify after publishing
 
-- `/` — home page
-- `/shop.html — searchable gear index (102 active listings)
+- `/` — homepage and rotating selected-product section
+- `/shop.html` — searchable Gear Index (102 active listings)
+- `/guides.html` — Field Notes
+- `/resources.html` — Resource Library (11 references)
 - `/manage.html` — product manager
-- `/help.html` — help & complaints
-- `/resources.html` — curated public information library
-- `/products.json` — should return a JSON object with `products` array
-- `/resources.json` — should return a JSON object with `resources` array
-- `/support-config.js` — should show your configured public support address;
-  do not share passwords or private credentials in this public file.
+- `/resources-manager.html` — resource manager
+- `/help.html` — Help & Complaints
+- `/products.json` — product data object
+- `/resources.json` — resource data object
+- `/support-config.js` — public support contact configuration; never place passwords or API secrets in this file
 
-## Publishing new products
+## Publishing products and resources
 
-Use the manager to save products, export `products.json`, upload it to the
-repository root, and commit. GitHub Pages is static; it does not sync local
-browser drafts automatically.
+The product and resource managers save drafts in the current browser. Export the relevant JSON file, upload it to the repository root, and commit it to publish. Local drafts do not sync to GitHub automatically.
+
+Product prices and availability are not live feeds. Amazon listing content is not copied by the page importer; only use Amazon product text, prices and images when authorized under the applicable Associates program and approved data methods.
