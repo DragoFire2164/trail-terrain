@@ -91,10 +91,10 @@
         })
         .filter((p) => DEPARTMENTS[p.department] && (p.url || p.offers.length));
       const featured = active.filter((p) => p.featured === true || p.featured === 'true' || p.featured === 1);
-      const chosen = (featured.length ? featured : [...active].sort((a,b) => (Date.parse(b.createdAt || '') || 0) - (Date.parse(a.createdAt || '') || 0))).slice(0, 3);
+      const chosen = (featured.length ? featured : [...active].sort((a,b) => (Date.parse(b.createdAt || '') || 0) - (Date.parse(a.createdAt || '') || 0))).slice(0, 4);
       if (chosen.length) {
         root.replaceChildren(...chosen.map(card));
-        status.textContent = featured.length ? 'Products selected as featured in the catalog.' : 'Recently added products from the catalog.';
+        status.textContent = featured.length ? 'A selection of featured gear across the four departments.' : 'Recently added products from the catalog.';
       } else {
         const placeholder = node('div', 'empty-catalog');
         placeholder.append(node('span', 'eyebrow', 'YOUR PRODUCT CATALOG'), node('h2', '', 'Your selected gear will appear here.'), node('p', '', 'The product catalog is being prepared. Check the Gear Index for updates.'));
