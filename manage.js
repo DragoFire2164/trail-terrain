@@ -229,6 +229,15 @@
     const checkedDateValid = checkedDateObj && checkedDateObj.getFullYear() === Number(checkedParts[1]) && checkedDateObj.getMonth() === Number(checkedParts[2]) - 1 && checkedDateObj.getDate() === Number(checkedParts[3]);
     const checkedDate = checkedDateValid && checkedDateRaw <= localDateString() ? checkedDateRaw : '';
     if (checkedDateRaw && !checkedDate) warnings.push(`Row ${index + 1}: invalid or future price-check date was cleared.`);
+    const researchRaw = source.productResearch && typeof source.productResearch === 'object' && !Array.isArray(source.productResearch) ? source.productResearch : null;
+    const researchStatuses = ['manufacturer-reference-found', 'manual-listing-check-needed', 'link-invalid-hidden'];
+    const productResearch = researchRaw ? {
+      checkedAt: tidyText(researchRaw.checkedAt, 10),
+      status: researchStatuses.includes(researchRaw.status) ? researchRaw.status : 'manual-listing-check-needed',
+      sourceUrl: safeExternalURL(researchRaw.sourceUrl || ''),
+      note: tidyText(researchRaw.note, 700)
+    } : undefined;
+    const lastCatalogAudit = tidyText(source.lastCatalogAudit, 10);
     return {
       providedFields: Object.keys(source).map((key) => key.toLowerCase()),
       product: {
@@ -253,6 +262,8 @@
         imageAlt: tidyText(source.imageAlt || source.image_alt || source.imagealt, 160),
         active,
         featured: source.featured === true || ['true', '1', 'yes', 'on'].includes(String(source.featured || '').trim().toLowerCase()),
+        productResearch,
+        lastCatalogAudit,
         createdAt: tidyText(source.createdAt || source.createdat, 40) || new Date().toISOString(),
         updatedAt: new Date().toISOString()
       },
@@ -371,6 +382,7 @@
       const sourceCount = Array.isArray(product.offers) ? product.offers.length : (product.url ? 1 : 0);
       const priceReview = isProductPriceCheckStale(product);
       const reviewFlags = [!product.url ? 'Missing product link' : '', priceReview ? 'Retailer price needs a recent check' : ''].filter(Boolean).join(' · ');
+      const researchLabel = product.productResearch?.status === 'manufacturer-reference-found' ? 'Manufacturer reference found · confirm exact retailer variant' : product.productResearch?.status === 'link-invalid-hidden' ? 'Hidden · repair product link' : product.productResearch?.status === 'manual-listing-check-needed' ? 'Exact seller / ASIN match needed' : '';
       return `<tr>
         <td data-label="Select" class="select-col"><input class="row-select" data-select="${id}" type="checkbox" aria-label="Select ${escapeHTML(product.name)}" ${selectedIds.has(product.id) ? 'checked' : ''}></td>
         <td data-label="Product"><div class="table-product"><img src="${image}" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/catalog-${product.department}.svg'"><div><b>${escapeHTML(product.name)}</b><small>${escapeHTML(product.category || 'Uncategorized')}${product.model ? ` · ${escapeHTML(product.model)}` : ''}${product.featured ? ' · Featured' : ''}</small></div></div></td>
@@ -378,7 +390,7 @@
         <td data-label="Price" class="price-cell">${product.price ? escapeHTML(product.price) : '<span class="price-empty">Not set</span>'}${product.priceCheckedAt ? `<small class="needs-link">Checked ${escapeHTML(product.priceCheckedAt)}</small>` : (product.offers || []).some((offer) => offer.priceCheckedAt) ? `<small class="needs-link">Retailer dates recorded</small>` : ''}</td>
         <td data-label="Brand / seller" class="retailer-cell">${sellerBrand}<small class="needs-link">${sourceCount} retailer/source link${sourceCount === 1 ? '' : 's'}</small></td>
         <td data-label="Availability"><span class="availability-pill ${escapeHTML(product.availability)}">${escapeHTML(AVAILABILITY_LABELS[product.availability] || 'Check seller')}</span></td>
-        <td data-label="Status"><span class="status-pill ${statusClass}"><i></i>${statusText}</span>${reviewFlags ? `<small class="needs-link">${escapeHTML(reviewFlags)}</small>` : ''}</td>
+        <td data-label="Status"><span class="status-pill ${statusClass}"><i></i>${statusText}</span>${reviewFlags ? `<small class="needs-link">${escapeHTML(reviewFlags)}</small>` : ''}${researchLabel ? `<small class="needs-link">${escapeHTML(researchLabel)}</small>` : ''}</td>
         <td data-label="Actions"><div class="row-actions"><button class="row-action edit" data-edit="${id}" type="button">Edit</button><button class="row-action" data-duplicate="${id}" type="button">Copy</button><button class="row-action" data-toggle="${id}" type="button">${product.active ? 'Hide' : 'Show'}</button><button class="row-action delete" data-delete="${id}" type="button" aria-label="Delete ${escapeHTML(product.name)}">Delete</button></div></td>
       </tr>`;
     }).join('');
@@ -693,6 +705,8 @@
       imageAlt: tidyText($('imageAlt').value, 160),
       active: $('active').value === 'true',
       featured: $('featured').checked,
+      productResearch: existing?.productResearch,
+      lastCatalogAudit: existing?.lastCatalogAudit || '',
       createdAt: existing?.createdAt || new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
@@ -1154,12 +1168,13 @@
   }
 
   function exportCSV() {
-    const headers = ['id', 'name', 'department', 'category', 'model', 'brand', 'seller', 'description', 'checklist', 'tags', 'price', 'availability', 'condition', 'priceCheckedAt', 'shippingNote', 'url', 'offers', 'sourceUrl', 'scrapedAt', 'image', 'imageAlt', 'active', 'featured', 'createdAt', 'updatedAt'];
+    const headers = ['id', 'name', 'department', 'category', 'model', 'brand', 'seller', 'description', 'checklist', 'tags', 'price', 'availability', 'condition', 'priceCheckedAt', 'shippingNote', 'url', 'offers', 'sourceUrl', 'scrapedAt', 'image', 'imageAlt', 'active', 'featured', 'productResearch', 'lastCatalogAudit', 'createdAt', 'updatedAt'];
     const rows = [headers.join(',')];
     products.forEach((product) => {
       rows.push(headers.map((key) => {
         let value = product[key] ?? '';
         if (key === 'image' && String(value).startsWith('data:')) value = '';
+        if (key === 'productResearch' && value && typeof value === 'object') value = JSON.stringify(value);
         if (Array.isArray(value)) value = key === 'offers' ? JSON.stringify(value) : value.join(', ');
         return csvCell(value);
       }).join(','));
@@ -1185,7 +1200,7 @@
     if (quoted) throw new Error('CSV has an unmatched quotation mark.');
     if (value.length || row.length) { row.push(value.replace(/\r$/, '')); rows.push(row); }
     if (!rows.length) return [];
-    const headerAliases = { pricecheckedat: 'priceCheckedAt', price_checked_at: 'priceCheckedAt', shippingnote: 'shippingNote', shipping_note: 'shippingNote', imagealt: 'imageAlt', image_alt: 'imageAlt', createdat: 'createdAt', updatedat: 'updatedAt', offers_json: 'offers', affiliatelinks: 'offers', affiliate_links: 'offers' };
+    const headerAliases = { pricecheckedat: 'priceCheckedAt', price_checked_at: 'priceCheckedAt', shippingnote: 'shippingNote', shipping_note: 'shippingNote', imagealt: 'imageAlt', image_alt: 'imageAlt', createdat: 'createdAt', updatedat: 'updatedAt', lastcatalogaudit: 'lastCatalogAudit', offers_json: 'offers', affiliatelinks: 'offers', affiliate_links: 'offers' };
     const headers = rows.shift().map((header) => {
       const lower = header.trim().toLowerCase();
       return headerAliases[lower] || lower;
@@ -1200,6 +1215,9 @@
       });
       if (typeof item.offers === 'string' && item.offers.trim()) {
         try { item.offers = JSON.parse(item.offers); } catch { item.offers = []; }
+      }
+      if (typeof item.productResearch === 'string' && item.productResearch.trim()) {
+        try { item.productResearch = JSON.parse(item.productResearch); } catch { item.productResearch = undefined; }
       }
       if (headers.includes('active')) item.active = ['true', '1', 'yes', 'on'].includes(String(item.active ?? '').trim().toLowerCase());
       else item.active = false;
@@ -1220,7 +1238,7 @@
       if (matchIndex >= 0) {
         const previous = merged[matchIndex];
         const provided = new Set(importResult.providedFields[importIndex] || []);
-        const fieldsToPreserveWhenOmitted = ['category','model','brand','seller','description','checklist','tags','price','availability','condition','priceCheckedAt','shippingNote','url','offers','sourceUrl','scrapedAt','image','imageAlt','active','featured'];
+        const fieldsToPreserveWhenOmitted = ['category','model','brand','seller','description','checklist','tags','price','availability','condition','priceCheckedAt','shippingNote','url','offers','sourceUrl','scrapedAt','image','imageAlt','active','featured','productResearch','lastCatalogAudit'];
         fieldsToPreserveWhenOmitted.forEach((field) => {
           if (!provided.has(field.toLowerCase())) incoming[field] = previous[field];
         });
