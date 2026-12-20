@@ -11,6 +11,7 @@
 - Removed the canceled scheduled Amazon image refresh workflow and script. Product images remain empty until permitted product images are available; local department illustrations are used as placeholders.
 - Added `scripts/validate-site.mjs` and a GitHub Actions workflow to validate HTML/CSS paths, JavaScript syntax, catalog JSON, HTTPS destinations, affiliate flags, the sitemap and web manifest. The validation run passed on the updated policy pages.
 - Clarified the About, Privacy and Affiliate Disclosure pages: Amazon product pages are not sent through Microlink, and category illustrations are not exact product photos.
+- Hid empty Resource Library topic filters until a resource exists for that topic.
 
 ## December 20, 2026 — catalog, assets and code cleanup
 
