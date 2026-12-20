@@ -9,7 +9,8 @@
 - Fixed social-preview references that pointed to a nonexistent PNG instead of the existing SVG, added missing social metadata to Field Notes and Resource Library, and refreshed cached CSS/JavaScript versions.
 - Updated the web manifest theme color and owner documentation for the current 103-record catalog, 102 active products and 11 resource entries.
 - Removed the canceled scheduled Amazon image refresh workflow and script. Product images remain empty until permitted product images are available; local department illustrations are used as placeholders.
-- Added `scripts/validate-site.mjs` and a GitHub Actions workflow to validate HTML/CSS paths, JavaScript syntax, catalog JSON, HTTPS destinations, affiliate flags, the sitemap and web manifest. The first run passed.
+- Added `scripts/validate-site.mjs` and a GitHub Actions workflow to validate HTML/CSS paths, JavaScript syntax, catalog JSON, HTTPS destinations, affiliate flags, the sitemap and web manifest. The validation run passed on the updated policy pages.
+- Clarified the About, Privacy and Affiliate Disclosure pages: Amazon product pages are not sent through Microlink, and category illustrations are not exact product photos.
 
 ## December 20, 2026 — catalog, assets and code cleanup
 
