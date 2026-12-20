@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 
 const PRODUCTS_PATH = "products.json";
 const MARKETPLACE = "www.amazon.com";
-const PARTNER_TAG = process.env.AMAZON_ASSOCIATES_TAG;
+const PARTNER_TAG = process.env.AMAZON_ASSOCIATES_TAG || "dragofire2164-20";
 const CLIENT_ID = process.env.AMAZON_CREATORS_CLIENT_ID;
 const CLIENT_SECRET = process.env.AMAZON_CREATORS_CLIENT_SECRET;
 const CREDENTIAL_VERSION = process.env.AMAZON_CREATORS_CREDENTIAL_VERSION || "3.1";
@@ -17,7 +17,6 @@ function requireConfiguration() {
   const missing = [];
   if (!CLIENT_ID) missing.push("AMAZON_CREATORS_CLIENT_ID");
   if (!CLIENT_SECRET) missing.push("AMAZON_CREATORS_CLIENT_SECRET");
-  if (!PARTNER_TAG) missing.push("AMAZON_ASSOCIATES_TAG");
   if (!TOKEN_ENDPOINTS[CREDENTIAL_VERSION]) {
     throw new Error(`Unsupported credential version "${CREDENTIAL_VERSION}". Use 3.1, 3.2, or 3.3.`);
   }
