@@ -1,5 +1,17 @@
 # Change log
 
+## December 20, 2026 — catalog, assets and code cleanup
+
+- Categorized all 103 product records and added product-family search tags, brand/model metadata where identifiable, accessible image alt text and neutral category-level descriptions where descriptions were missing.
+- Added an internal `productResearch` audit record to each listing. 29 records have a manufacturer reference; 73 still need exact marketplace listing/ASIN matching; one malformed product URL was hidden pending repair.
+- Added an item-by-item report at `PRODUCT-AUDIT-2026-12-20.md`; no unverified ratings, review counts, safety certifications or live-stock claims were invented.
+- Added the missing `assets/` brand, favicon, hero, social-preview and department placeholder artwork used throughout the site.
+- Added product-category filtering alongside department, availability, search and sorting on the Gear Index.
+- Consolidated homepage YouTube control into the existing external `youtube-embed.js` module, removed duplicate inline player code, and made the sound control wait for player readiness.
+- Updated public social-preview and freshness version references.
+
+
+
 ## Catalog manager refresh
 
 - Rebuilt product editor labels and workflow around exact items chosen by the owner.
