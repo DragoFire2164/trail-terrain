@@ -45,20 +45,6 @@ The live `products.json` has categories and search tags for every record. The De
 ## Product scope
 Camping, backpacking, hunting/field equipment, shooting-sports accessories and preparedness. No firearms, ammunition or weapon components are offered for sale through this directory.
 
-## Automatic Amazon image refresh
+## Product imagery
 
-The repository includes a GitHub Actions workflow that requests fresh product-image links directly from the Amazon Creators API. It runs on a ten-hour schedule (00:00, 10:00 and 20:00 UTC) and can also be started manually from the Actions tab. It updates only image links in `products.json`; it does not change product names, descriptions, prices, affiliate links, categories or tags.
-
-### One-time setup
-
-1. Confirm your Associates account is enrolled in the US marketplace and has access to the Amazon Creators API.
-2. In this repository, open **Settings → Secrets and variables → Actions → New repository secret**.
-3. Add these two repository secrets:
-   - `AMAZON_CREATORS_CLIENT_ID` — your Creators API credential ID.
-   - `AMAZON_CREATORS_CLIENT_SECRET` — your Creators API credential secret.
-4. Under **Settings → Secrets and variables → Actions → Variables**, optionally add `AMAZON_CREATORS_CREDENTIAL_VERSION` with the credential version shown in Associates Central. For North America credentials this is normally `3.1`; the workflow defaults to `3.1`.
-5. Open **Actions → Refresh Amazon product images → Run workflow** for the first refresh.
-
-The Partner Tag is already set to `dragofire2164-20` in the script. The client ID and secret are used only by the server-side GitHub Actions runner. Do not put them in HTML, JavaScript, `products.json`, or any public repository file. The script asks Amazon for batches of up to ten ASINs and clears an image link when Amazon no longer returns an image for that item. The store falls back to its local department placeholder in that case.
-
-**Important:** GitHub Actions cannot successfully refresh until the three repository secrets are added and the Creators API account is approved. The workflow uses Amazon's official API only; it does not scrape Amazon product pages or use another image source.
+Product cards use locally stored department illustrations whenever an item photo is not available. These are category placeholders, not photographs of the exact item. Amazon product imagery is not copied into the public catalog through page scraping; use only product content and images permitted by the current Associates program or an approved feed/API.
