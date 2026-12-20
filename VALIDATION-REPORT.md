@@ -4,9 +4,9 @@
 
 GitHub Actions workflow: **Validate Trail & Terrain**  
 Result: **Passed**  
-Run: [50611747305](https://github.com/DragoFire2164/trail-terrain/actions/runs/50611747305)
+Run: [50611984378](https://github.com/DragoFire2164/trail-terrain/actions/runs/50611984378)
 
-The successful run checked the repository state at commit `9813fdd3ec7db132e0133253e192fcd43bf46765`.
+The successful run checked the repository state at commit `41f13c2a2f6ad3cecfb68fc5784369694af47654`.
 
 - 13 HTML pages checked for local references.
 - 6 CSS files checked for local image/font references.
