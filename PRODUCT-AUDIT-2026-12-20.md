@@ -10,6 +10,8 @@
 
 Manufacturer references are not proof that the linked Amazon offer is the exact current variant. Amazon direct page reads were not consistently accessible to automated checks, so seller-page matching, current price, stock, shipping and review information have not been represented as verified. Do not treat the reference count as a completed seller-link audit.
 
+**Image-use caution:** all 103 product image fields in the supplied catalog point to Amazon-hosted image URLs. The audit did not verify that each image is currently authorized for reuse or complies with the current Amazon Associates / Product Advertising API requirements. Confirm permission before launch; otherwise replace the image with a photo you own or are licensed to use. The new department SVGs are available as safe generic fallbacks.
+
 ## Listing-by-listing review
 
 | # | Product | Department | Category | Brand | Research status |
