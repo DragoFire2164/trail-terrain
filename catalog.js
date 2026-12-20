@@ -206,7 +206,7 @@
       } else if (products.length === 0) {
         wrapper.append(make('span', 'eyebrow', 'YOUR PRODUCT CATALOG'), make('h2', '', 'Your catalog is ready for your products.'), make('p', '', 'The owner has not added any public products yet. Please check back later.'));
       } else {
-        wrapper.append(make('span', 'eyebrow', 'NO MATCHES'), make('h2', '', 'No products match those filters.'), make('p', '', 'Try a different search, department or availability filter.'));
+        wrapper.append(make('span', 'eyebrow', 'NO MATCHES'), make('h2', '', 'No products match those filters.'), make('p', '', 'Try a different search, department, product category or availability filter.'));
         const clear = make('button', 'button', 'Clear filters'); clear.type = 'button'; clear.addEventListener('click', () => { if (search) search.value = ''; if (availabilityControl) availabilityControl.value = 'all'; category = 'all'; if (sortControl) sortControl.value = 'featured'; productCategory = 'all'; if (categoryControl) categoryControl.value = 'all'; const url = new URL(location.href); url.searchParams.delete('category'); url.searchParams.delete('product-category'); history.replaceState({}, '', url); render(); }); wrapper.append(clear);
       }
       empty.append(wrapper);
