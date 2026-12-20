@@ -90,11 +90,97 @@
           return { ...p, offers, url: primary?.url || legacy, name: String(p.name || p.title || '').trim(), department: aliases[String(p.department || 'camp').toLowerCase()] || '', availability: ['check','in-stock','out-of-stock','preorder','discontinued'].includes(p.availability) ? p.availability : 'check', condition: ['new','used','refurbished','unspecified'].includes(p.condition) ? p.condition : 'unspecified', priceCheckedAt: String(p.priceCheckedAt || '').trim(), shippingNote: String(p.shippingNote || '').trim(), imageAlt: String(p.imageAlt || '').trim() };
         })
         .filter((p) => DEPARTMENTS[p.department] && (p.url || p.offers.length));
-      const featured = active.filter((p) => p.featured === true || p.featured === 'true' || p.featured === 1);
-      const chosen = (featured.length ? featured : [...active].sort((a,b) => (Date.parse(b.createdAt || '') || 0) - (Date.parse(a.createdAt || '') || 0))).slice(0, 4);
-      if (chosen.length) {
-        root.replaceChildren(...chosen.map(card));
-        status.textContent = featured.length ? 'A selection of featured gear across the four departments.' : 'Recently added products from the catalog.';
+      if (active.length) {
+        const departments = Object.keys(DEPARTMENTS);
+        const buckets = Object.fromEntries(departments.map((department) => [
+          department,
+          active.filter((p) => p.department === department).sort((a, b) =>
+            Number(Boolean(b.featured)) - Number(Boolean(a.featured))
+          )
+        ]));
+        // Shuffle within each department, while keeping explicitly featured items first.
+        for (const department of departments) {
+          const featuredItems = buckets[department].filter((p) => p.featured);
+          const regularItems = buckets[department].filter((p) => !p.featured);
+          const shuffle = (items) => {
+            for (let i = items.length - 1; i > 0; i -= 1) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [items[i], items[j]] = [items[j], items[i]];
+            }
+            return items;
+          };
+          buckets[department] = [...shuffle(featuredItems), ...shuffle(regularItems)];
+        }
+        const rotation = [];
+        let offset = 0;
+        while (departments.some((department) => buckets[department][offset])) {
+          departments.forEach((department) => {
+            if (buckets[department][offset]) rotation.push(buckets[department][offset]);
+          });
+          offset += 1;
+        }
+
+        const pageSize = 4;
+        const pageCount = Math.ceil(rotation.length / pageSize);
+        let page = 0;
+        let manuallyPaused = false;
+        const rotationMs = 8000;
+        const controls = node('div', 'home-product-controls');
+        const previous = node('button', 'home-rotation-button', '← Previous');
+        const pause = node('button', 'home-rotation-button home-rotation-pause', 'Ⅱ Pause');
+        const next = node('button', 'home-rotation-button', 'Next →');
+        const counter = node('span', 'home-rotation-count', '');
+        previous.type = pause.type = next.type = 'button';
+        previous.setAttribute('aria-label', 'Show previous products');
+        next.setAttribute('aria-label', 'Show next products');
+        pause.setAttribute('aria-pressed', 'false');
+        counter.setAttribute('aria-live', 'polite');
+        controls.append(previous, counter, pause, next);
+        root.after(controls);
+
+        const setPausedLabel = () => {
+          pause.textContent = manuallyPaused ? '▶ Resume' : 'Ⅱ Pause';
+          pause.setAttribute('aria-label', manuallyPaused ? 'Resume automatic product rotation' : 'Pause automatic product rotation');
+          pause.setAttribute('aria-pressed', String(manuallyPaused));
+        };
+        const render = () => {
+          const start = page * pageSize;
+          const shown = rotation.slice(start, start + pageSize);
+          root.replaceChildren(...shown.map(card));
+          const end = Math.min(start + shown.length, rotation.length);
+          counter.textContent = `Showing ${start + 1}–${end} of ${rotation.length} products · Set ${page + 1} of ${pageCount}`;
+          status.textContent = 'A rotating selection from all active products, balanced across the four departments.';
+          previous.disabled = pageCount < 2;
+          next.disabled = pageCount < 2;
+          pause.disabled = pageCount < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        };
+        const move = (direction) => {
+          page = (page + direction + pageCount) % pageCount;
+          render();
+        };
+        previous.addEventListener('click', () => move(-1));
+        next.addEventListener('click', () => move(1));
+        pause.addEventListener('click', () => {
+          manuallyPaused = !manuallyPaused;
+          setPausedLabel();
+        });
+        controls.addEventListener('mouseenter', () => { controls.dataset.hovered = 'true'; });
+        controls.addEventListener('mouseleave', () => { delete controls.dataset.hovered; });
+        root.addEventListener('mouseenter', () => { root.dataset.hovered = 'true'; });
+        root.addEventListener('mouseleave', () => { delete root.dataset.hovered; });
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const autoRotate = () => {
+          if (manuallyPaused || document.hidden || root.dataset.hovered === 'true' ||
+              controls.dataset.hovered === 'true' || root.contains(document.activeElement) ||
+              controls.contains(document.activeElement) || reduceMotion.matches) return;
+          move(1);
+        };
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) render();
+        });
+        window.setInterval(autoRotate, rotationMs);
+        render();
+        setPausedLabel();
       } else {
         const placeholder = node('div', 'empty-catalog');
         placeholder.append(node('span', 'eyebrow', 'YOUR PRODUCT CATALOG'), node('h2', '', 'Your selected gear will appear here.'), node('p', '', 'The product catalog is being prepared. Check the Gear Index for updates.'));
