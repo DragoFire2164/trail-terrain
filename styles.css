@@ -113,3 +113,13 @@
 .hero-video-sound:disabled{opacity:.62;cursor:wait}
 @media(max-width:920px){#home-products.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.shop-toolbar .search-wrap,.shop-toolbar .catalog-sort{flex-basis:100%;max-width:none}#home-products.catalog-grid{grid-template-columns:1fr}}
+
+
+/* Homepage product rotation controls */
+.home-product-controls{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:22px auto 0}
+.home-rotation-button{border:1px solid #b8c0b4;background:var(--paper);color:var(--pine);padding:10px 14px;font:700 10px/1.2 'DM Sans',system-ui,sans-serif;letter-spacing:.7px;text-transform:uppercase;cursor:pointer}
+.home-rotation-button:hover:not(:disabled){background:var(--pine);border-color:var(--pine);color:#fff}
+.home-rotation-button:focus-visible{outline:3px solid var(--sand);outline-offset:3px}
+.home-rotation-button:disabled{opacity:.45;cursor:not-allowed}
+.home-rotation-count{min-width:220px;text-align:center;color:var(--muted);font-size:10px;letter-spacing:.45px}
+@media(max-width:600px){.home-product-controls{gap:8px}.home-rotation-count{order:-1;flex:1 0 100%;min-width:0}.home-rotation-button{flex:1}}
