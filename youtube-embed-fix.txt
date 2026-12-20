@@ -1,0 +1,104 @@
+TRAIL & TERRAIN — YOUTUBE EMBED REPAIR
+
+This removes the duplicate player initialization currently in index.html and uses one YouTube IFrame API player. It does not and cannot automate YouTube's “not a bot” verification.
+
+1) In index.html, replace the current <iframe ... id="hero-youtube" ...></iframe> with:
+
+<iframe
+  class="hero-video youtube-hero-video"
+  id="hero-youtube"
+  src="https://www.youtube.com/embed/3y7CCZYjZRk?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=3y7CCZYjZRk&amp;controls=0&amp;rel=0&amp;playsinline=1&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fdragofire2164.github.io"
+  title="Trail &amp; Terrain outdoor video"
+  allow="autoplay; encrypted-media; picture-in-picture; web-share"
+  referrerpolicy="strict-origin-when-cross-origin"
+  tabindex="-1"
+></iframe>
+
+2) In index.html, delete BOTH existing inline YouTube player scripts:
+   - the first script immediately after </footer> (the one that starts with (function () { and ends before script.js)
+   - the second script after github-freshness.js (the one that starts with (function(){ and ends before </body>)
+
+   Keep these existing site scripts:
+   <script src="script.js"></script>
+   <script src="home-products.js?v=20261213-products-fix"></script>
+   <script src="github-freshness.js?v=20261213"></script>
+
+3) Immediately before </body>, add this ONE replacement script:
+
+<script>
+(() => {
+  const frame = document.getElementById('hero-youtube');
+  const button = document.getElementById('hero-video-sound');
+  if (!frame || !button) return;
+
+  let player = null;
+  let soundOn = false;
+  let apiRequested = false;
+
+  const label = button.querySelector('.sound-label');
+  const icon = button.querySelector('.sound-icon');
+
+  function paintButton() {
+    button.setAttribute('aria-pressed', String(soundOn));
+    button.setAttribute('aria-label', soundOn ? 'Mute video' : 'Turn video sound on');
+    if (label) label.textContent = soundOn ? 'Sound on' : 'Sound off';
+    if (icon) icon.textContent = soundOn ? '♪' : '◖';
+  }
+
+  function initPlayer() {
+    if (player || !window.YT || !window.YT.Player) return;
+
+    player = new YT.Player(frame, {
+      events: {
+        onReady(event) {
+          event.target.mute();
+          event.target.playVideo();
+        },
+        onStateChange(event) {
+          if (event.data === YT.PlayerState.ENDED) {
+            event.target.seekTo(0);
+            event.target.playVideo();
+          }
+        },
+        onError(event) {
+          console.warn('Trail & Terrain hero video could not play. YouTube player error:', event.data);
+        }
+      }
+    });
+  }
+
+  button.addEventListener('click', () => {
+    if (!player || typeof player.mute !== 'function') return;
+
+    if (soundOn) {
+      player.mute();
+      soundOn = false;
+    } else {
+      player.unMute();
+      player.setVolume(100);
+      player.playVideo();
+      soundOn = true;
+    }
+
+    paintButton();
+  });
+
+  paintButton();
+
+  if (window.YT && window.YT.Player) {
+    initPlayer();
+  } else if (!apiRequested) {
+    apiRequested = true;
+    window.onYouTubeIframeAPIReady = initPlayer;
+    const api = document.createElement('script');
+    api.src = 'https://www.youtube.com/iframe_api';
+    api.async = true;
+    document.head.appendChild(api);
+  }
+})();
+</script>
+
+IMPORTANT:
+- This fixes the duplicate player/script conflict and keeps autoplay muted, looping, and the sound toggle.
+- Changing from youtube-nocookie.com to youtube.com may avoid some embed-specific loading issues, but YouTube can still require verification for certain visitors or networks.
+- No website code can legitimately click through or dismiss YouTube's anti-bot verification. If YouTube serves that challenge, the player cannot reliably bypass it.
