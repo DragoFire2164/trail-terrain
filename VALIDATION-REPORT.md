@@ -1,22 +1,31 @@
-# Validation Report — Complete Rebuild
+# Validation Report — December 20, 2026
 
-This report describes checks performed on the files included in this archive.
+## Latest automated result
 
-- ZIP directory is rooted correctly (no enclosing project folder).
-- Product JSON parses and contains the two product records supplied by the owner.
-- Both product records are active, have supported department codes and HTTPS product URLs.
-- Amazon Associate tracking tag `dragofire2164-20` is present in both offer URLs and those offers are marked as affiliate links.
-- Prices remain blank; no prices were fabricated.
-- Every local HTML/CSS/JS/SVG asset reference was checked for an existing target.
-- All JavaScript files pass `node --check`.
-- HTML files have matching parser-visible document structure and unique IDs.
-- Sitemap XML and web manifest parse successfully.
-- Archive integrity check passes.
+GitHub Actions workflow: **Validate Trail & Terrain**  
+Result: **Passed**  
+Run: [50611747305](https://github.com/DragoFire2164/trail-terrain/actions/runs/50611747305)
 
-Not verified in this environment: live GitHub Pages deployment, retailer-side
-metadata extraction for every retailer, email-client behavior on every device,
-and payment/checkout (not part of this static catalog site).
+The successful run checked the repository state at commit `9813fdd3ec7db132e0133253e192fcd43bf46765`.
 
-Support email note: the configured live `support-config.js` could not be
-retrieved. Preserve the copy already in the user's GitHub repository when
-performing the clean replacement.
+- 13 HTML pages checked for local references.
+- 6 CSS files checked for local image/font references.
+- 11 JavaScript files passed Node syntax checks.
+- `products.json` parsed and passed its product ID, department, HTTPS URL, image and affiliate-flag checks.
+- 103 product records were found; 102 are active.
+- `resources.json` parsed and all 11 resource records passed ID, category and HTTPS URL checks.
+- The PWA manifest and sitemap paths were checked.
+- All referenced local HTML/CSS files and assets passed the path checks.
+
+## Current catalog notes
+
+- One product remains hidden until its malformed Amazon destination is corrected.
+- Amazon product images are currently blank in the data file. Public cards use local department illustrations instead of presenting category art as exact product photos.
+- Prices and stock are not live feeds.
+- Product-page and marketplace exact-item matching still requires owner review. See `PRODUCT-AUDIT-2026-12-20.md`.
+
+## Not covered by automated validation
+
+The workflow does not prove that GitHub Pages has finished deploying or that every external retailer/resource website is reachable. It does not test email behavior on every device, external checkout, product suitability, or current retailer prices and inventory. Check the live site and seller pages separately before relying on them.
+
+The validation workflow runs on pushes and pull requests targeting `main`, and can be started manually from the Actions tab.
