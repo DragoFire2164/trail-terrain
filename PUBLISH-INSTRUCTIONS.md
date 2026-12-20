@@ -26,10 +26,12 @@ keeps the support email that is already on your live site.
 ## Verify after publishing
 
 - `/` — home page
-- `/shop.html` — gear catalog (includes the two supplied products)
+- `/shop.html — searchable gear index (102 active listings)
 - `/manage.html` — product manager
 - `/help.html` — help & complaints
+- `/resources.html` — curated public information library
 - `/products.json` — should return a JSON object with `products` array
+- `/resources.json` — should return a JSON object with `resources` array
 - `/support-config.js` — should show your configured public support address;
   do not share passwords or private credentials in this public file.
 
