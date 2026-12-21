@@ -14,7 +14,8 @@
     navigation: 'Navigation',
     hunting: 'Hunting & field',
     'shooting-safety': 'Shooting safety',
-    preparedness: 'Preparedness',
+    preparedness: 'Preparedness & go-bags',
+    'first-aid': 'First aid & training',
     equipment: 'Equipment care',
     other: 'Other'
   };
