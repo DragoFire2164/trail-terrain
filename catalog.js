@@ -12,6 +12,13 @@
   const DEPARTMENTS = { camp: 'Camping & Backpacking', field: 'Hunting & Field', range: 'Shooting Sports Accessories', ready: 'Survival & Preparedness' };
   const AVAILABILITY = { check: 'Check seller for current availability', 'in-stock': 'Marked in stock · verify with seller', 'out-of-stock': 'Marked out of stock', preorder: 'Pre-order · verify with seller', discontinued: 'Discontinued' };
   const CONDITION = { new: 'New', used: 'Used', refurbished: 'Refurbished', unspecified: 'Condition not specified' };
+  // Editorial category photos are not exact product photographs.
+  const CATEGORY_PHOTOS = {
+    camp: 'https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=1000&q=82',
+    field: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1000&q=82',
+    range: 'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1000&q=82',
+    ready: 'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1000&q=82'
+  };
   let products = [];
   const pageParams = new URLSearchParams(location.search);
   let category = pageParams.get('category') || 'all';
@@ -103,8 +110,8 @@
     image.loading = 'lazy'; image.decoding = 'async';
     image.alt = hasProductImage
       ? (product.imageAlt || product.name)
-      : `${DEPARTMENTS[product.department]} category illustration; product photo not supplied for ${product.name}.`;
-    image.src = hasProductImage ? product.image : fallbackImage;
+      : DEPARTMENTS[product.department] + ' category photo; illustrative only, not a photograph of ' + product.name + '.';
+    image.src = hasProductImage ? product.image : (CATEGORY_PHOTOS[product.department] || fallbackImage);
     image.addEventListener('error', () => {
       image.onerror = null;
       image.src = fallbackImage;
