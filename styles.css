@@ -66,7 +66,7 @@
 
 /* Catalog metadata and availability badges */
 .catalog-card-enhanced .catalog-image{position:relative;overflow:hidden;background:#e9e7dc;aspect-ratio:4/3}
-.catalog-card-enhanced .catalog-image img{width:100%;height:100%;object-fit:cover;display:block}
+.catalog-card-enhanced .catalog-image img{width:100%;height:100%;object-fit:contain;display:block;padding:12px;background:#fff}.catalog-image-empty{width:100%;height:100%;min-height:190px;display:grid;place-items:center;padding:24px;color:#7b8178;background:linear-gradient(135deg,#f5f3ec,#e9e7dc);font-size:12px;font-weight:700;letter-spacing:.08em;text-align:center;text-transform:uppercase}.catalog-card-enhanced .catalog-image .catalog-type{z-index:2}
 .catalog-card-enhanced .catalog-body{display:flex;flex-direction:column;gap:9px}
 .catalog-identity{display:flex;flex-wrap:wrap;gap:5px 12px;color:#6b746a;font-size:10px}
 .catalog-specs{border-left:2px solid #c7cbbf;padding:7px 10px;background:#f0f0e9;color:#566257;font-size:11px}
