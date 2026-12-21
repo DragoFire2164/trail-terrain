@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#18362d">
+<title>Product Spotlight | Trail &amp; Terrain</title>
+<style>
+:root{--pine:#18362d;--pine2:#29483d;--sand:#e5dcc8;--paper:#f3eee3;--rust:#bd6b43;--ink:#20251f}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;background:#101713;color:var(--paper)}
+body{display:grid;place-items:center;padding:16px}.shell{width:min(100%,440px);display:grid;gap:12px}
+.stage{position:relative;aspect-ratio:9/16;overflow:hidden;background:var(--pine);border:1px solid #e5dcc833;box-shadow:0 24px 70px #0009}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateY(9px);transition:opacity .45s ease,transform .45s ease,visibility .45s}
+.slide.active{opacity:1;visibility:visible;transform:none}
+.intro,.outro{justify-content:center;padding:9%;background:radial-gradient(ellipse at 70% 22%,#45634c,#29483d 36%,#18362d 78%)}
+.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#d6b58e}
+h1{font:500 clamp(38px,10vw,54px)/1.02 Georgia,serif;letter-spacing:-.04em;margin:18px 0 14px}
+.intro p,.outro p{font-size:14px;line-height:1.55;color:#e3e5d9;max-width:29ch}
+.url{margin-top:28px;color:#f0c29a;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.product{background:linear-gradient(180deg,#29483d,#1b382f)}
+.brandline{display:flex;justify-content:space-between;padding:6% 7% 3%;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#d9dfd2}
+.photo{height:49%;margin:5% 6% 0;background:var(--paper);display:grid;place-items:center;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:contain;padding:6%}
+.fallback{padding:20px;color:#283c31;text-align:center;font-size:13px}
+.copy{padding:6% 8% 8%;display:flex;flex:1;flex-direction:column}
+.copy .category{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#d7b48d}
+.copy h2{font:500 clamp(24px,6.6vw,34px)/1.07 Georgia,serif;margin:10px 0 7px;letter-spacing:-.02em}
+.model{font-size:11px;color:#cfdbce;letter-spacing:.07em;text-transform:uppercase}
+.desc{font-size:13px;line-height:1.45;color:#e2e7dc;margin:14px 0 0;max-width:35ch}
+.bottom{display:flex;justify-content:space-between;align-items:end;gap:10px;margin-top:auto;padding-top:16px}
+.site{font-size:10px;letter-spacing:.11em;text-transform:uppercase;line-height:1.45;color:#e1d5c2}
+.cta{background:var(--sand);color:var(--ink);padding:11px 13px;text-decoration:none;font-size:10px;font-weight:bold;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+.disclosure{font-size:9px;color:#c5cdbf;line-height:1.35;margin-top:10px}
+.controls{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+button{background:#273e34;border:1px solid #56695d;color:#f2eee4;padding:10px 13px;border-radius:2px;font-size:12px;cursor:pointer}
+button.record{background:#a84f32;border-color:#a84f32}
+.status,.hint{text-align:center;color:#b9c2b5;font-size:11px;line-height:1.4;min-height:14px}
+body.recording{padding:0}body.recording .shell{width:min(100vw,56.25vh);gap:0}body.recording .controls,body.recording .status,body.recording .hint{display:none}body.recording .stage{border:0;box-shadow:none;width:100%}
+@media(prefers-reduced-motion:reduce){.slide{transition:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+<main class="stage" id="stage" aria-label="Product spotlight slideshow">
+<section class="slide intro active" data-ms="1800"><div class="eyebrow">Outdoor · Field · Preparedness</div><h1>Gear for the journey.</h1><p>A closer look at specific products listed in the Trail &amp; Terrain gear index.</p><div class="url">Trail &amp; Terrain · Product spotlight</div></section>
+<div id="product-slides"></div>
+<section class="slide outro" data-ms="2600"><div class="eyebrow">Find the exact item</div><h1>Explore the gear index.</h1><p>Each product shown here is matched to its catalog listing. Confirm the item, seller details and availability on the retailer's page.</p><div class="url">dragofire2164.github.io/trail-terrain</div></section>
+</main>
+<div class="controls"><button id="prev">← Back</button><button id="play">Ⅱ Pause</button><button id="next">Next →</button><button id="restart">↺ Restart</button><button id="record" class="record">● Record tab</button></div>
+<div id="status" class="status">Loading exact catalog listings…</div>
+<div class="hint">Vertical 9:16 slideshow. Record tab, select this tab in the browser prompt, then press S to stop and save WebM.</div>
+</div>
+<script>
+(()=>{
+'use strict';
+const wanted=[
+"Midland - ER310PRO",
+"Sawyer Products SP129 Squeeze Water Filtration System",
+"Garmin inReach® Mini 3 Plus",
+"NOCO Boost GBX155 4250A UltraSafe Jump Starter"
+];
+const host=document.getElementById('product-slides'),status=document.getElementById('status');
+const stage=document.getElementById('stage'),playBtn=document.getElementById('play'),recordBtn=document.getElementById('record');
+let slides=[],durations=[],index=0,playing=false,elapsed=0,started=0,raf=0,recorder=null,chunks=[];
+const safe=v=>{try{const u=new URL(String(v||''));return u.protocol==='https:'?u.href:''}catch{return ''}};
+function makeSlide(p){
+ const s=document.createElement('section');s.className='slide product';s.dataset.ms='4700';
+ const top=document.createElement('div');top.className='brandline';
+ const brand=document.createElement('span');brand.textContent='TRAIL & TERRAIN';const count=document.createElement('span');count.textContent='PRODUCT SPOTLIGHT';top.append(brand,count);
+ const photo=document.createElement('div');photo.className='photo';const src=safe(p.image);
+ if(src){const img=document.createElement('img');img.src=src;img.alt=p.imageAlt||p.name;img.loading='eager';img.addEventListener('error',()=>photo.replaceChildren(Object.assign(document.createElement('div'),{className:'fallback',textContent:'Catalog photo unavailable. No substitute image will be shown.'})),{once:true});photo.append(img)}
+ else photo.append(Object.assign(document.createElement('div'),{className:'fallback',textContent:'No catalog photo. No substitute image will be shown.'}));
+ const copy=document.createElement('div');copy.className='copy';
+ const cat=document.createElement('div');cat.className='category';cat.textContent=p.category||'Selected product';
+ const title=document.createElement('h2');title.textContent=p.name;
+ const model=document.createElement('div');model.className='model';model.textContent=[p.brand,p.model].filter(Boolean).join(' · ');
+ const desc=document.createElement('p');desc.className='desc';desc.textContent=p.description||'See retailer page for current details.';
+ const bottom=document.createElement('div');bottom.className='bottom';
+ const label=document.createElement('div');label.className='site';label.textContent='Listed at\nTrail & Terrain';
+ const offers=Array.isArray(p.offers)?p.offers:[];const primary=offers.find(o=>o&&o.primary)||offers[0];const href=safe(primary?.url||p.url);
+ const link=document.createElement('a');link.className='cta';link.textContent='View listing ↗';link.href=href||'shop.html';link.target='_blank';link.rel='sponsored nofollow noopener noreferrer';
+ bottom.append(label,link);
+ const note=document.createElement('div');note.className='disclosure';note.textContent='Affiliate link. Product photo from the matching catalog entry; no substitute product imagery used.';
+ copy.append(cat,title,model,desc,bottom,note);s.append(top,photo,copy);return s;
+}
+function build(list){
+ host.replaceChildren();for(const name of wanted){const p=list.find(x=>x&&x.name===name&&x.active!==false&&x.status!=='draft');if(!p)throw new Error('Catalog item not found: '+name);if(!safe(p.image))throw new Error('No valid catalog photo for: '+name);host.append(makeSlide(p))}
+ slides=[...stage.querySelectorAll('.slide')];durations=slides.map(s=>Number(s.dataset.ms)||4000);slides.forEach(s=>s.classList.remove('active'));index=0;slides[0].classList.add('active');
+ status.textContent='Four exact catalog items loaded. No stock footage or substitute product images.';
+ elapsed=0;started=performance.now();playing=true;playBtn.textContent='Ⅱ Pause';raf=requestAnimationFrame(tick);
+}
+const total=()=>durations.reduce((a,b)=>a+b,0);
+function at(t){let n=0;for(let i=0;i<durations.length;i++){if(t<n+durations[i])return i;n+=durations[i]}return 0}
+function tick(now){if(!playing)return;const t=(elapsed+now-started)%total(),i=at(t);if(i!==index){index=i;slides.forEach((s,n)=>s.classList.toggle('active',n===i))}raf=requestAnimationFrame(tick)}
+function pause(){if(!playing)return;elapsed=(elapsed+performance.now()-started)%total();playing=false;cancelAnimationFrame(raf);playBtn.textContent='▶ Play'}
+function play(){if(playing||!slides.length)return;started=performance.now();playing=true;playBtn.textContent='Ⅱ Pause';raf=requestAnimationFrame(tick)}
+function jump(d){if(!slides.length)return;pause();index=(index+d+slides.length)%slides.length;elapsed=durations.slice(0,index).reduce((a,b)=>a+b,0);slides.forEach((s,n)=>s.classList.toggle('active',n===index));play()}
+playBtn.addEventListener('click',()=>playing?pause():play());document.getElementById('prev').addEventListener('click',()=>jump(-1));document.getElementById('next').addEventListener('click',()=>jump(1));document.getElementById('restart').addEventListener('click',()=>{pause();index=0;elapsed=0;slides.forEach((s,n)=>s.classList.toggle('active',n===0));play()});
+document.addEventListener('keydown',e=>{if(recorder&&e.key.toLowerCase()==='s'){recorder.stop();return}if(e.code==='Space'&&!['BUTTON','A'].includes(e.target.tagName)){e.preventDefault();playing?pause():play()}if(e.key==='ArrowRight')jump(1);if(e.key==='ArrowLeft')jump(-1)});
+recordBtn.addEventListener('click',async()=>{
+ if(recorder){recorder.stop();return}
+ if(!navigator.mediaDevices?.getDisplayMedia||!window.MediaRecorder){status.textContent='Tab recording is not supported in this browser.';return}
+ try{const stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:false});chunks=[];
+ const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));recorder=new MediaRecorder(stream,mime?{mimeType:mime}:{});
+ recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
+ recorder.onstop=()=>{const blob=new Blob(chunks,{type:'video/webm'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='trail-terrain-product-spotlight.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);stream.getTracks().forEach(t=>t.stop());document.body.classList.remove('recording');recordBtn.textContent='● Record tab';recorder=null;status.textContent='WebM recording downloaded. Convert to MP4 in your editor if required.'};
+ recorder.start(250);document.body.classList.add('recording');recordBtn.textContent='■ Recording';status.textContent='Recording. Press S when the end card appears to save.';stream.getVideoTracks()[0].addEventListener('ended',()=>{if(recorder?.state!=='inactive')recorder?.stop()});
+ }catch(err){status.textContent='Recording was not started: '+err.message}
+});
+fetch('products.json?product-ad='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Catalog could not be loaded.');return r.json()}).then(data=>{const list=Array.isArray(data)?data:data.products;if(!Array.isArray(list))throw new Error('Invalid catalog format.');build(list)}).catch(e=>{status.textContent=e.message});
+})();
+</script>
+</body></html>
