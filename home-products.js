@@ -5,6 +5,12 @@
   const status = document.querySelector('#home-products-status');
   const DEPARTMENTS = { camp: 'Camping & Backpacking', field: 'Hunting & Field', range: 'Shooting Sports Accessories', ready: 'Survival & Preparedness' };
   const AVAILABILITY = { check: 'Check seller for current availability', 'in-stock': 'Marked in stock · verify with seller', 'out-of-stock': 'Marked out of stock', preorder: 'Pre-order · verify with seller', discontinued: 'Discontinued' };
+  const CATEGORY_PHOTOS = {
+    camp: 'https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=1000&q=82',
+    field: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1000&q=82',
+    range: 'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1000&q=82',
+    ready: 'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1000&q=82'
+  };
   const aliases = { camp: 'camp', camping: 'camp', 'camping & backpacking': 'camp', field: 'field', hunting: 'field', 'hunting & field': 'field', range: 'range', 'shooting sports': 'range', ready: 'ready', survival: 'ready', preparedness: 'ready' };
   const safeURL = (value) => { try { const url = new URL(String(value || '')); return url.protocol === 'https:' && url.hostname && !url.username && !url.password ? url.href : ''; } catch { return ''; } };
   const safeImage = (value) => { const text = String(value || '').trim(); if (/^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(text)) return text; const ext = safeURL(text); if (ext) return ext; return /^(?:assets|images)\/[a-z0-9._/-]+$/i.test(text) && !text.includes('..') ? text : ''; };
@@ -32,8 +38,8 @@
     img.loading = 'lazy'; img.decoding = 'async';
     img.alt = productImage
       ? (product.imageAlt || product.name)
-      : `${DEPARTMENTS[product.department]} category illustration; product photo not supplied for ${product.name}.`;
-    img.src = productImage || fallbackImage;
+      : DEPARTMENTS[product.department] + ' category photo; illustrative only, not a photograph of ' + product.name + '.';
+    img.src = productImage || CATEGORY_PHOTOS[product.department] || fallbackImage;
     img.addEventListener('error', () => {
       img.onerror = null;
       img.src = fallbackImage;
