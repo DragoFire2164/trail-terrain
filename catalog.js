@@ -98,20 +98,21 @@
     const card = make('article', 'catalog-card catalog-card-enhanced');
     const imageWrap = make('div', 'catalog-image');
     const image = make('img');
-    const fallbackImage = `assets/catalog-${product.department}.svg`;
     const hasProductImage = Boolean(product.image);
     image.loading = 'lazy'; image.decoding = 'async';
-    image.alt = hasProductImage
-      ? (product.imageAlt || product.name)
-      : product.name;
-    image.src = hasProductImage ? product.image : fallbackImage;
-    image.addEventListener('error', () => {
-      image.onerror = null;
-      image.src = fallbackImage;
-      image.alt = `${DEPARTMENTS[product.department]} category illustration; product photo unavailable.`;
-    }, { once: true });
+    image.alt = product.imageAlt || product.name;
+    if (hasProductImage) {
+      image.src = product.image;
+      image.addEventListener('error', () => {
+        image.remove();
+        imageWrap.prepend(make('div', 'catalog-image-empty', 'Product photo unavailable'));
+      }, { once: true });
+      imageWrap.append(image);
+    } else {
+      imageWrap.append(make('div', 'catalog-image-empty', 'Product photo unavailable'));
+    }
     const featured = make('span', 'catalog-type', product.featured ? 'Featured gear' : DEPARTMENTS[product.department]);
-    imageWrap.append(image, featured);
+    imageWrap.append(featured);
     const body = make('div', 'catalog-body');
     const meta = make('div', 'catalog-meta');
     meta.append(make('span', '', DEPARTMENTS[product.department]), make('span', '', product.category || 'Gear'));
