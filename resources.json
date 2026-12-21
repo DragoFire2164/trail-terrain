@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "site": "Trail & Terrain",
-  "exportedAt": "2026-12-20T22:00:00-07:00",
+  "exportedAt": "2026-12-20T22:10:00-07:00",
   "resources": [
     {
       "id": "3857e0bd-b337-4b4a-8c2b-dadfe2d0ac1b",
@@ -24,7 +24,7 @@
       "updatedAt": "2026-12-20T04:07:59.390Z"
     },
     {
-      "id": "tt-resource-az-hunting-regulations",
+      "id": "tt-resource-hunter-education-directory",
       "title": "Hunter Education & Safety Courses — Choose Your State",
       "url": "https://www.hunter-ed.com/",
       "sourceName": "Hunter-Ed / IHEA-USA and state wildlife agencies",
@@ -50,7 +50,7 @@
       "updatedAt": "2026-12-20T22:00:00-07:00"
     },
     {
-      "id": "tt-resource-az-wildlife-viewing",
+      "id": "tt-resource-usfws-wildlife-safety",
       "title": "Wildlife Safety Tips for Enjoying the Outdoors",
       "url": "https://www.fws.gov/story/wildlife-safety-tips-enjoying-great-outdoors",
       "sourceName": "U.S. Fish & Wildlife Service",
@@ -76,7 +76,7 @@
       "updatedAt": "2026-12-20T22:00:00-07:00"
     },
     {
-      "id": "tt-resource-saguaro-hiking-safety",
+      "id": "tt-resource-nps-ten-essentials",
       "title": "Ten Essentials for Hiking and Camping",
       "url": "https://www.nps.gov/articles/10essentials.htm",
       "sourceName": "National Park Service",
@@ -102,7 +102,7 @@
       "updatedAt": "2026-12-20T22:00:00-07:00"
     },
     {
-      "id": "tt-resource-nws-phoenix-heat",
+      "id": "tt-resource-national-weather-safety",
       "title": "National Weather Service — Weather Safety",
       "url": "https://www.weather.gov/safety",
       "sourceName": "National Weather Service",
@@ -128,7 +128,7 @@
       "updatedAt": "2026-12-20T22:00:00-07:00"
     },
     {
-      "id": "tt-resource-az-fire-restrictions",
+      "id": "tt-resource-usfa-wildfire-evacuation",
       "title": "Wildfire Evacuation Checklist",
       "url": "https://www.usfa.fema.gov/downloads/pdf/publications/wildfire-evacuation-checklist.pdf",
       "sourceName": "U.S. Fire Administration — FEMA",
@@ -385,7 +385,7 @@
       "updatedAt": "2026-12-20T21:00:00.000-07:00"
     },
     {
-      "id": "tt-resource-azein-emergency",
+      "id": "tt-resource-noaa-weather-radio",
       "title": "NOAA Weather Radio — All Hazards",
       "url": "https://www.weather.gov/nwr/allhazards",
       "sourceName": "NOAA / National Weather Service",
@@ -411,7 +411,7 @@
       "updatedAt": "2026-12-20T22:00:00-07:00"
     },
     {
-      "id": "tt-resource-azein-monsoon",
+      "id": "tt-resource-national-flood-safety",
       "title": "Flood Safety — Before, During and After a Flood",
       "url": "https://www.weather.gov/safety/flood",
       "sourceName": "National Weather Service",
@@ -437,7 +437,7 @@
       "updatedAt": "2026-12-20T22:00:00-07:00"
     },
     {
-      "id": "tt-resource-heat-az",
+      "id": "tt-resource-cdc-heat-health",
       "title": "Heat and Your Health",
       "url": "https://www.cdc.gov/extreme-heat/about/",
       "sourceName": "Centers for Disease Control and Prevention",
@@ -467,15 +467,16 @@
       "title": "Dust Storm and Haboob Safety",
       "url": "https://www.weather.gov/safety/wind-dust-storm",
       "sourceName": "National Weather Service",
-      "summary": "Southwest-focused advice for recognizing dust storms and reducing risk, especially when driving in sudden near-zero visibility.",
-      "description": "Review this before desert road trips and monsoon season. The National Weather Service explains how dust storms form, warning information and what motorists should do if dense dust approaches.",
+      "summary": "Guidance for recognizing dust storms and reducing risk, especially when driving in sudden near-zero visibility.",
+      "description": "Review this before travel in arid or windy regions. Dust storms can rapidly reduce visibility; check forecasts and warnings, and follow official road-safety guidance.",
       "category": "camping",
       "type": "Outdoor and road safety",
       "tags": [
-        "haboob",
         "dust storm",
+        "haboob",
         "driving safety",
-        "monsoon"
+        "wind hazards",
+        "weather"
       ],
       "author": "National Weather Service",
       "image": "",
@@ -590,7 +591,7 @@
       "updatedAt": "2026-12-20T21:00:00.000-07:00"
     },
     {
-      "id": "tt-resource-redcross-firstaid-az",
+      "id": "tt-resource-redcross-firstaid-national",
       "title": "First Aid Classes — Find Training",
       "url": "https://www.redcross.org/take-a-class/first-aid/first-aid-training/first-aid-classes",
       "sourceName": "American Red Cross",
@@ -666,7 +667,7 @@
       "updatedAt": "2026-12-20T21:00:00.000-07:00"
     },
     {
-      "id": "tt-resource-azgfd-ben-avery",
+      "id": "tt-resource-hunter-ed-range-safety",
       "title": "Firearm Safety at the Shooting Range",
       "url": "https://www.hunter-ed.com/national/studyGuide/Firearm-Safety-at-the-Shooting-Range/201099_92998/",
       "sourceName": "Hunter-Ed — National Hunter Safety Course",
